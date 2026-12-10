@@ -75,7 +75,11 @@ try {
 	$saved = wc_get_product( $variation );
 	pousta_test_check( $saved && $saved->get_parent_id() === $product && ! empty( $saved->get_attributes()['pa_size'] ), 'native size variation' );
 	$clean = pousta_sanitize_fields( $schema['merchandising']['fields'], array( 'featured' => array( (string) $product, (string) $product, '99999999' ) ) );
-	pousta_test_check( array( $product ) === $clean['featured'], 'product validation and deduplication' );
+	pousta_test_check( array() === $clean['featured'], 'draft product rejected' );
+	$parent->set_status( 'publish' );
+	$parent->save();
+	$clean = pousta_sanitize_fields( $schema['merchandising']['fields'], array( 'featured' => array( (string) $product, (string) $product, '99999999' ) ) );
+	pousta_test_check( array( $product ) === $clean['featured'], 'public product validation and deduplication' );
 } finally {
 	if ( $variation ) { wp_delete_post( $variation, true ); }
 	if ( $product ) { wp_delete_post( $product, true ); }

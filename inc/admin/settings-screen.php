@@ -79,6 +79,8 @@ function pousta_render_fields( $fields, $values, $prefix ) {
 			echo '</div><template>';
 			pousta_render_row( $field['fields'], array(), $name . '[__index__]' );
 			echo '</template><button type="button" class="button pousta-add">' . esc_html__( 'افزودن', 'pousta' ) . '</button></fieldset>';
+		} elseif ( 'bool' === $type && 'pousta_chat' === $prefix ) {
+			printf( '<label><input type="checkbox" disabled> %s</label>', esc_html( $field['label'] ) );
 		} elseif ( 'bool' === $type ) {
 			printf( '<label><input type="checkbox" name="%s" value="1" %s> %s</label>', esc_attr( $name ), checked( ! empty( $value ), true, false ), esc_html( $field['label'] ) );
 		} else {

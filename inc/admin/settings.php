@@ -6,6 +6,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Increment only with a reviewed, non-destructive migration for saved groups.
+const POUSTA_SETTINGS_SCHEMA_VERSION = 1;
+
 /** One source of truth for labels, field types and limits. */
 function pousta_settings_schema() {
 	$text     = static function ( $label, $max = 120 ) {
@@ -267,7 +270,32 @@ function pousta_get_settings( $group ) {
 	if ( ! isset( $schema[ $group ] ) ) {
 		return array(); }
 	$value = get_option( 'pousta_' . $group, array() );
-	return is_array( $value ) ? $value : array();
+	$value = is_array( $value ) ? $value : array();
+	if ( 'chat' === $group ) {
+		$value['enabled']     = false;
+		$value['integration'] = '';
+	}
+	if ( 'merchandising' === $group ) {
+		foreach ( array( 'featured', 'expert', 'seasonal_products' ) as $key ) {
+			if ( isset( $value[ $key ] ) && is_array( $value[ $key ] ) ) {
+				$value[ $key ] = array_values( array_filter( $value[ $key ], 'pousta_is_public_product' ) );
+			}
+		}
+	}
+	return $value;
+}
+
+/** Whether a selection is a publicly visible WC product.
+ *
+ * @param mixed $id Product ID.
+ * @return bool Whether it is suitable for storefront selection.
+ */
+function pousta_is_public_product( $id ) {
+	if ( ! is_scalar( $id ) || ! ctype_digit( (string) $id ) || ! function_exists( 'wc_get_product' ) ) {
+		return false;
+	}
+	$product = wc_get_product( (int) $id );
+	return $product && 'publish' === $product->get_status() && '' === get_post_field( 'post_password', (int) $id ) && 'hidden' !== $product->get_catalog_visibility();
 }
 
 /** Register one option per group so unrelated tabs are never overwritten. */
@@ -283,7 +311,12 @@ function pousta_register_settings() {
 					if ( ! pousta_valid_structure( $definition['fields'], $input ) ) {
 						add_settings_error( 'pousta', 'invalid', 'ساختار داده نامعتبر بود؛ تنظیمات قبلی حفظ شد.' );
 						return pousta_get_settings( $group ); }
-					return pousta_sanitize_fields( $definition['fields'], $input );
+					$clean = pousta_sanitize_fields( $definition['fields'], $input );
+					if ( 'chat' === $group ) {
+						$clean['enabled'] = false;
+						$clean['integration'] = '';
+					}
+					return $clean;
 				},
 			)
 		);
@@ -372,7 +405,7 @@ function pousta_sanitize_fields( $fields, $input ) {
 			$out[ $key ] = array();
 			if ( is_array( $value ) && function_exists( 'wc_get_product' ) ) {
 				foreach ( array_slice( $value, 0, $field['max'] ) as $id ) {
-					if ( is_scalar( $id ) && ctype_digit( (string) $id ) && wc_get_product( (int) $id ) ) {
+					if ( pousta_is_public_product( $id ) ) {
 						$out[ $key ][] = (int) $id; }
 				}
 			}

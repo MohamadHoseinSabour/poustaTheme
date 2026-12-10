@@ -37,7 +37,7 @@ a { color: var(--pousta-olive); }
 :focus-visible { outline: 3px solid #b65f45; outline-offset: 3px; }
 .skip-link { position: absolute; inset-block-start: -100px; inset-inline-start: 1rem; background: var(--pousta-surface); padding: .5rem; z-index: 100; }
 .skip-link:focus { inset-block-start: 1rem; }
-img { max-width: 100%; height: auto; }
+img, video { max-width: 100%; height: auto; }
 button, input, select, textarea { font: inherit; }
 input, select, textarea { max-width: 100%; border: 1px solid #6c7065; border-radius: var(--pousta-radius); padding: .65rem .8rem; }
 button { cursor: pointer; }
