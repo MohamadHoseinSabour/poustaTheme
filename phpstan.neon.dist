@@ -2,3 +2,5 @@
 parameters:
     level: 5
     tmpDir: .cache/phpstan
+    scanFiles:
+        - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php

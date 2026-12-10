@@ -6,4 +6,8 @@ At relevant phase boundaries, run scoped local browser checks, keyboard/accessib
 
 P00 smoke: jscpd intentionally detected one duplicate block; WPCS detected 8 errors and 1 warning in intentional bad PHP; PHPStan detected 1 intentional type error; Playwright/Edge loaded local site HTTP 200. These do not validate future theme code. No frontend implementation, E2E checkout, performance baseline, network waterfall or CI run is claimed.
 
+`jscpd . --config .jscpd.json --fail-on-empty` analyzed zero files and exited 1, as expected because P00 contains no authored PHP/JS/CSS. The displayed zero is not a measured duplication baseline.
+
 Project configuration smoke: `php vendor/bin/phpcs --standard=phpcs.xml.dist <temporary-file>` detected 4 intentional style errors; `php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress <temporary-file>` detected the intentional return-type error. Both samples were deleted. Composer `validate --no-check-publish` passed with a warning that the project license is unspecified; license has not been guessed.
+
+For WordPress-aware analysis, `php-stubs/wordpress-stubs` 7.2.0 matches the observed local core version and is included in `phpstan.neon.dist` via `scanFiles`. A probe using `get_bloginfo` passed, while a probe calling an invented function reported `function.notFound`. The first run exceeded the local 128 MB PHP memory limit; the successful repeat used `php vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=512M --no-progress <temporary-file>`. No global PHP configuration was changed. Reassess the stub version and PHPStan baseline when the supported runtime matrix is approved.
