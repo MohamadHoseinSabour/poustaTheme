@@ -1,6 +1,6 @@
 # Pousta Constitution
 
-Version 1.0.0 | Ratified for P00 2026-12-10 | Independent review pending
+Version 1.0.0 | Drafted for P00 2026-12-10 | Independent review pending
 
 1. **Phase gates:** Implement only the explicitly authorized phase. Stop for independent review; never self-approve. No storefront implementation in P00.
 2. **Reference fidelity:** Preserve the approved design and section order. The owner contract and approved phase specification override skill preferences; no generic redesign.
