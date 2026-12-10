@@ -1,5 +1,7 @@
 # P02 tasks
 
+Reviewer approval supplied in the P03 prompt applies to `93d0b4153bf341985bd1ac3b61b66e63b1e911f4`. Runtime evidence was agent-reported; WC-inactive was static only. Antigravity in-app and independent cold-start verification remain deferred.
+
 - [x] T01 MEDIUM — Close P01, verify ancestry and initialize phase artifacts.
 - [x] T02 MEDIUM — Create minimal native classic theme and safe WC guard; local activation succeeded, frontend template verification remains T05.
 - [x] T03 MEDIUM — Verify reference tokens and provision licensed local fonts without publishing binaries; browser font rendering remains T05.
