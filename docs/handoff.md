@@ -4,6 +4,7 @@
 
 - Theme root: WordPress `wp-content/themes/poustaTheme`; branch `phase/03-native-data-admin-settings`; active feature `specs/003-phase-03/`. Check actual Git status/log/remote before work.
 - Authorized next action: complete P03 native product data, admin settings and verification per the supplied phase prompt. No P03 merge, P04 or deployment is authorized.
+- T02 in progress: explicit native catalog reconciler and initial settings menu; local WP-CLI ran the reconciler three times, with seven attribute IDs and eight new category IDs stable, deferred terms created on the second request, and prior `ipsum` theme restored. Local catalog schema intentionally remains. The admin action, term-ID repeatability, conflicts, variation, settings, UI and full CI still need verification. PHP lint and WPCS passed for the new module; PHPStan lacks WC function symbols and is not passing for it yet. Do not mark T02 complete.
 - P01 detailed design/copy/interaction analysis is deferred to owning phases; see P01 report. Antigravity IDE and complete cold-start tests remain deferred; Codex-first approved. Font use confirmed; public redistribution not confirmed. Keep WOFF binaries ignored.
 - Last verified local state before P02: WP 7.2, WC 10.5.2, PHP CLI 8.2.29; active theme `ipsum`. Local guest checkout enabled; do not change it. `.htaccess` protection must remain intact.
 - Read `AGENTS.md`, contract, P02 spec/plan/tasks and relevant toolchain/quality docs. Update this checkpoint and tasks with actual evidence before pause/end; stop for independent P03 review.

@@ -7,6 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once get_template_directory() . '/inc/admin/catalog.php';
+require_once get_template_directory() . '/inc/admin/catalog-screen.php';
+
 /** Register core theme support. */
 function pousta_setup() {
 	load_theme_textdomain( 'pousta', get_template_directory() . '/languages' );
