@@ -1,0 +1,10 @@
+# Development files are not public theme assets. Apache 2.4, mod_rewrite.
+# Defense in depth only: production releases must contain runtime files only.
+Options -Indexes
+RewriteEngine On
+
+# Deny dot-path components and development-only directory trees.
+RewriteRule (^|/)(\.[^/]*|docs|specs|tests|vendor|node_modules|coverage|playwright-report|test-results|screenshots)(/|$) - [F,NC,L]
+
+# Deny development manifests and instructions without blocking runtime assets.
+RewriteRule (^|/)(AGENTS(?:\.override)?\.md|GEMINI\.md|README\.md|CHANGELOG\.md|composer\.(json|lock)|package(?:-lock)?\.json|phpcs\.xml(?:\.dist)?|phpstan\.neon(?:\.dist)?|wp-config\.php)$ - [F,NC,L]
