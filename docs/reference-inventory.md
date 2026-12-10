@@ -19,3 +19,18 @@ The supplied eight WOFF files are Thin, Light, Regular, SemiBold, Bold, ExtraBol
 A literal URL-domain scan of the nine HTML files found `lh3.googleusercontent.com` references in _1–_8 (1, 3, 5, 2, 2, 6, 24, 116 respectively); these are prototype references, not authorization to hotlink. Inline SVG counts were 17, 19, 22, 19, 17, 19, 18, 123 and 0 respectively; _8 contains two literal `localStorage` occurrences. This is a high-level scan, not a full dependency or browser network audit. Check links, CSS URLs, embedded data, scripts and component duplication in P01 before page work. External navigation and resource requests must be classified separately; no runtime network conclusions follow from this scan.
 
 Brand is Pousta / پوستا. Deleted features remain excluded as specified in the project contract. Asset rights besides owner-confirmed font use are not established.
+
+## Supplied font SHA-256
+
+| WOFF | SHA-256 |
+|---|---|
+| Black | F73BDFF3C6B188ED5FD7F8A02FB093B929A22447975224045F5C5BAED7C3B687 |
+| Bold | 4D10C204E0D475F96A6D366B71750367189A1AC89B9AFE0DD0AEFC6382E9E7EC |
+| ExtraBlack | 65CD867D0CDCEFDA3D966202BC883A33C8DF554DE5A1557F0E5610A0105972AD |
+| ExtraBold | 80CDF32A4171158C83451005CD4417BA1C4C54AEECDA048541066561FB286B5F |
+| Light | E112D9FECE4876221C77A0AAF4775BD9885BC5D9B441756CDE1D8B89A3139E2A |
+| Regular | CD45D3136DE265FDC422081C895A2046DA1BB9BBD75ADFBB55C60B3EC72D4D0B |
+| SemiBold | 6AAEBD2E0471C18A59466FC245617C228C6EE61230587E92EA0C077E88754E4E |
+| Thin | E97334F149255A90360F0EEC4EE606A5FEC95FACB4BC247CEA7EFD71D7C5DC72 |
+
+Each of the nine HTML inputs contains eight embedded WOFF data URLs; these make the prototype files themselves potentially redistributable font containers and reinforce the rule not to commit raw references. Each of _1–_8 also contains two local font preload links, while ui_ux has none. A literal attribute scan found external `src`/`srcset` counts of 1, 3, 1, 2, 2, 6, 0, 77, 0 respectively; external href and CSS url literals were zero in this scan. Some remote URLs occur in scripts or other markup, so the URL-domain counts above are larger and no full network inventory is implied. The _8 reference was opened successfully in headless Edge with HTTP(S) requests blocked. Detailed per-section analysis remains in P01.

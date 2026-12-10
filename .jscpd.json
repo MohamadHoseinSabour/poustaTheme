@@ -1,0 +1,5 @@
+{
+  "format": ["php", "javascript", "css"],
+  "ignore": ["**/vendor/**", "**/node_modules/**", "**/.agents/**", "**/.specify/**", "**/.private/**", "**/references/**", "**/build/**", "**/dist/**", "**/*.min.js", "**/*.min.css", "**/fixtures/**"],
+  "reporters": ["console"]
+}

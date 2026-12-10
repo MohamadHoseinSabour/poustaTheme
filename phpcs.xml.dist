@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset name="Pousta">
+  <description>WordPress coding standards for authored theme PHP.</description>
+  <rule ref="WordPress"/>
+  <file>.</file>
+  <exclude-pattern>*/vendor/*</exclude-pattern>
+  <exclude-pattern>*/node_modules/*</exclude-pattern>
+  <exclude-pattern>*/.agents/*</exclude-pattern>
+  <exclude-pattern>*/.specify/*</exclude-pattern>
+  <exclude-pattern>*/.private/*</exclude-pattern>
+  <exclude-pattern>*/tests/fixtures/*</exclude-pattern>
+</ruleset>

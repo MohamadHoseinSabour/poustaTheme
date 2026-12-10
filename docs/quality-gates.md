@@ -1,0 +1,9 @@
+# P00 quality gates and CI plan
+
+No CI workflow is introduced for an empty theme. When source exists, propose a lightweight PR/push workflow using pinned dependency lockfiles and caches: PHP lint, WPCS, PHPStan at an agreed compatible level, jscpd scoped to authored PHP/JS/CSS, and meaningful critical-logic tests. Do not silence issues or invent coverage. Add a real gate only when it tests real code. Windows paths and Linux case sensitivity must both be considered.
+
+At relevant phase boundaries, run scoped local browser checks, keyboard/accessibility and responsive checks; larger visual/E2E checks can be manual rather than a screenshot-heavy workflow on every commit. Inspect browser network with cache disabled and representative interactions; enumerate external origins, purpose and approved exceptions. Test offline while localhost stays available. Transactional integrations have narrowly documented exceptions; do not block required WooCommerce/payment traffic globally. No real SMS, payment, shipping mutations, or customer data in CI.
+
+P00 smoke: jscpd intentionally detected one duplicate block; WPCS detected 8 errors and 1 warning in intentional bad PHP; PHPStan detected 1 intentional type error; Playwright/Edge loaded local site HTTP 200. These do not validate future theme code. No frontend implementation, E2E checkout, performance baseline, network waterfall or CI run is claimed.
+
+Project configuration smoke: `php vendor/bin/phpcs --standard=phpcs.xml.dist <temporary-file>` detected 4 intentional style errors; `php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress <temporary-file>` detected the intentional return-type error. Both samples were deleted. Composer `validate --no-check-publish` passed with a warning that the project license is unspecified; license has not been guessed.

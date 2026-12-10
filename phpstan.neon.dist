@@ -1,0 +1,4 @@
+# Provisional P00 smoke level; choose a reviewed WordPress-aware baseline in P02.
+parameters:
+    level: 5
+    tmpDir: .cache/phpstan
