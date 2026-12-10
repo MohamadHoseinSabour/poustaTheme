@@ -1,0 +1,7 @@
+# Handoff: P00
+
+Status: BLOCKED / independent review not yet requested as complete. Branch `phase/00-environment-bootstrap`; base main `20a26e2d4b4bdfd2e28f5b83f2488c6d8441e240`. No reviewed phase SHA yet. One writer at a time; inspect git status, diff and log before work. Read AGENTS.md, project contract, P00 spec/plan/tasks, environment, references and toolchain first. Use the existing shared `.specify/` and `specs/`; do not reinitialize.
+
+Completed in part: safe environment discovery, reference hashes, safe initial main push, Spec Kit scaffold, selected local skills, jscpd/WPCS/PHPStan/Playwright smoke tests. Remaining: complete environment and reference inventory; validate Serena in the Codex session, Antigravity and fresh-session skill discovery; complete quality configuration and scope/privacy audit, documentation, commits, final push and verify draft PR. Draft: https://github.com/MohamadHoseinSabour/poustaTheme/pull/1. See the phase report for exact status; do not mark partial tasks complete. Resolve any changed state by inspecting Git rather than overwriting it.
+
+Reference inputs are outside webroot and outside Git; locate them through the owner. Public redistribution of provided font files is unresolved. No real SMS credentials or recipients should be requested in chat; payment/shipping remain WooCommerce/extension responsibilities. Consultation retention/schema and checkout email policy remain for their authorized phases. Do not start P01 or implement any theme feature before independent approval.
