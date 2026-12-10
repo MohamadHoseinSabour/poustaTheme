@@ -2,6 +2,8 @@
 
 Status: IN PROGRESS. Static extraction only; dispositions, data sources, copy, interactions, visual verification and other pages remain to be completed. Original inputs stay private.
 
+Read-only Playwright/Edge smoke on all nine local files at 390×900 and 1280×900 intercepted and aborted HTTP(S). All 18 DOM loads succeeded; `documentElement.scrollWidth > innerWidth` was false in each. The homepage had 39 DOM `section` elements at both widths. Remote asset requests were blocked (0–24 per load); missing imagery affects rendering. This automated DOM smoke is not visual comparison, interaction validation or proof of reference fidelity; visual inspection remains outstanding. No screenshots were saved.
+
 | Order | Source | ID | Class |
 |---:|---|---|---|
 | 1 | _8/code.html:1999 | `hero` | `` |
