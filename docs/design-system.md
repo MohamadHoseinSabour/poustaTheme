@@ -14,6 +14,8 @@ Status: IN PROGRESS; visual comparison, complete selectors and contrast validati
 
 The contract's approximate mobile padding 18px and separation 44–60px differ materially from this extracted `:root` (14px and 22/34px); inspect computed layout and guide before normalization, do not silently substitute values. Sand `#EFE2D4` is a contract token whose exact use still needs source confirmation. Desktop is an adaptation, not an independently supplied homepage reference.
 
+P02 foundation decision: both the guide `ui_ux/code.html:106` and actual `_8` CSS use 14px mobile padding. Playwright computed `_8` values at 390: 14px / section 22px / chapter 34px; at 1280: 32px / 48px / 64px. Use these source values in the foundation rather than approximate prior prose; this changes no approved page layout. Full section spacing and contrast remain with owning phases.
+
 Use locally authorized Yekan Bakh files only; public Git redistribution is unresolved. WOFF is supplied; WOFF2 only if supplied or legitimately converted. Avoid unnecessary preload, use local fallback, local SVG and approved WP media attachment IDs/responsive images. No CDN, hotlinks or remote font fallback. External transactional exceptions require exact necessity and domains, with no blanket network filter. Plan cache-disabled network/offline checks and measured LCP/CLS at P02/P12; budgets are provisional until a baseline exists.
 
 RTL logical properties and isolated numeric/Latin text; accessible labels, focus visibility, overlay escape/focus restore, keyboard operation, adequate touch targets and reduced motion are mandatory. Plan 360/390/430/768/1024/1280/1440 checks and intentional carousel overflow only. Contrast, exact z-index inventory, line heights and all states remain T03 work.

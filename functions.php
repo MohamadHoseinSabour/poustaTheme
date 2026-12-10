@@ -1,0 +1,36 @@
+<?php
+/**
+ * Theme setup and assets.
+ *
+ * @package Pousta
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/** Register core theme support. */
+function pousta_setup() {
+	load_theme_textdomain( 'pousta', get_template_directory() . '/languages' );
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'woocommerce' );
+	register_nav_menus( array( 'primary' => __( 'Primary menu', 'pousta' ) ) );
+}
+add_action( 'after_setup_theme', 'pousta_setup' );
+
+/** Enqueue the local foundation stylesheet. */
+function pousta_enqueue_assets() {
+	$theme_version = wp_get_theme()->get( 'Version' );
+	wp_enqueue_style( 'pousta-base', get_template_directory_uri() . '/assets/css/base.css', array(), $theme_version );
+}
+add_action( 'wp_enqueue_scripts', 'pousta_enqueue_assets' );
+
+/** Warn administrators when the required shop plugin is unavailable. */
+function pousta_woocommerce_notice() {
+	if ( class_exists( 'WooCommerce' ) || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+	?>
+	<div class="notice notice-warning"><p><?php esc_html_e( 'برای امکانات فروشگاه پوستا، ووکامرس باید فعال باشد.', 'pousta' ); ?></p></div>
+	<?php
+}
+add_action( 'admin_notices', 'pousta_woocommerce_notice' );
