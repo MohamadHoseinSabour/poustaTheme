@@ -1,0 +1,22 @@
+{
+    "name": "pousta/theme-dev",
+    "description": "Development tools for the Pousta theme",
+    "type": "project",
+    "authors": [
+        {
+            "name": "MohamadHosein Sabour",
+            "email": "mmhhss1384@gmail.com"
+        }
+    ],
+    "require": {},
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "require-dev": {
+        "wp-coding-standards/wpcs": "^3.0",
+        "phpstan/phpstan": "^2.1",
+        "php-stubs/wordpress-stubs": "7.2.0"
+    }
+}

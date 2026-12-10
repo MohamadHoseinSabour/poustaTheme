@@ -1,0 +1,4 @@
+[mcp_servers.serena]
+startup_timeout_sec = 60
+command = "uvx"
+args = ["--from", "git+https://github.com/oraios/serena@09b14b9bdb688bb911d7084b729283fe38de913c", "serena", "start-mcp-server", "--context=codex", "--agent-interface", "tools", "--project-from-cwd", "--enable-web-dashboard", "false", "--open-web-dashboard", "false"]

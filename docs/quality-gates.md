@@ -1,0 +1,25 @@
+# P00 quality gates and CI plan
+
+No CI workflow is introduced for an empty theme. When source exists, propose a lightweight PR/push workflow using pinned dependency lockfiles and caches: PHP lint, WPCS, PHPStan at an agreed compatible level, jscpd scoped to authored PHP/JS/CSS, and meaningful critical-logic tests. Do not silence issues or invent coverage. Add a real gate only when it tests real code. Windows paths and Linux case sensitivity must both be considered.
+
+At relevant phase boundaries, run scoped local browser checks, keyboard/accessibility and responsive checks; larger visual/E2E checks can be manual rather than a screenshot-heavy workflow on every commit. Inspect browser network with cache disabled and representative interactions; enumerate external origins, purpose and approved exceptions. Test offline while localhost stays available. Transactional integrations have narrowly documented exceptions; do not block required WooCommerce/payment traffic globally. No real SMS, payment, shipping mutations, or customer data in CI.
+
+P00 smoke: jscpd intentionally detected one duplicate block; WPCS detected 8 errors and 1 warning in intentional bad PHP; PHPStan detected 1 intentional type error; Playwright/Edge loaded local site HTTP 200. These do not validate future theme code. No frontend implementation, E2E checkout, performance baseline, network waterfall or CI run is claimed.
+
+`jscpd . --config .jscpd.json --fail-on-empty` analyzed zero files and exited 1, as expected because P00 contains no authored PHP/JS/CSS. The displayed zero is not a measured duplication baseline.
+
+Project configuration smoke: `php vendor/bin/phpcs --standard=phpcs.xml.dist <temporary-file>` detected 4 intentional style errors; `php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress <temporary-file>` detected the intentional return-type error. Both samples were deleted. Composer `validate --no-check-publish` passed with a warning that the project license is unspecified; license has not been guessed.
+
+For WordPress-aware analysis, `php-stubs/wordpress-stubs` 7.2.0 matches the observed local core version and is included in `phpstan.neon.dist` via `scanFiles`. A probe using `get_bloginfo` passed, while a probe calling an invented function reported `function.notFound`. The first run exceeded the local 128 MB PHP memory limit; the successful repeat used `php vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=512M --no-progress <temporary-file>`. No global PHP configuration was changed. Reassess the stub version and PHPStan baseline when the supported runtime matrix is approved.
+
+## Planned conventions for later authorized work
+
+No theme implementation examples exist in P00. Follow the contract: `pousta` prefix/text domain or `Pousta` namespace, thin classic templates and modular first-party code; native WP hooks, contextual escaping, sanitization, nonces and capability checks; WC public APIs and verified HPOS compatibility. Keep shared CSS tokens/components, mobile-first RTL logical properties, local assets and minimal JavaScript. Search with Serena or `rg` for existing capabilities before adding one. Do not suppress checks, weaken thresholds or invent examples to make an empty repository pass.
+
+From the root on Windows, use `php vendor/bin/phpcs --standard=phpcs.xml.dist <authored-path>`, `php vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=512M <authored-path>`, `.\node_modules\.bin\jscpd.cmd <authored-path> --config .jscpd.json --fail-on-empty`, and `php -l <file>` when authored code exists. `npx playwright --version` only checks availability; exercise actual approved flows in relevant phases. See `docs/toolchain.md` for tested P00 outcomes and local tool setup. Development documents, skills, config, caches and dependencies must be excluded from release archives; local Apache protection and its limits are described below.
+
+## Apache protection and release boundary
+
+P00 correction 01 adds the theme-root `.htaccess` for Apache 2.4 with `mod_rewrite` and `AllowOverride All`: deny dot-path components, development trees and selected manifest/instruction filenames, and disable indexes. On this Windows WAMP site existing protected files returned 403 without their markers, a temporary public CSS sentinel returned 200 with its bytes, and WP frontend/REST/admin remained 200/200/302. Case and encoded-dot probes returned 403. Remove only the theme-root `.htaccess` to roll back. This is defense in depth, dependent on Apache configuration; it is not protection on non-Apache hosts or when overrides are disabled.
+
+Production archives must be an explicit runtime allowlist, excluding `.git`, `.agents`, `.specify`, `.codex`, `.serena`, `.github`, `specs`, `docs`, tests, development manifests/configs, `vendor`/`node_modules` development dependencies, raw references, caches and secrets. For non-Apache use equivalent server protection or deploy a clean allowlisted release, never a Git checkout. Verify actual release packaging and HTTP access in the authorized release phase.

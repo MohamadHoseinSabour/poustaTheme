@@ -1,0 +1,14 @@
+# P00 environment discovery
+
+Observed 2026-12-10. Theme root is the repository root `wp-content/themes/poustaTheme`; WordPress root is `wp5`, under the WAMP web root. No parent Git repository was found. Existing active theme: ipsum 1.0. Do not overwrite or activate an incomplete theme.
+
+- Windows 11 build 26300; PowerShell 7.6.9; Git 2.53.0.windows.1.
+- Local WAMP Apache vhost: localhost, document root WAMP `www`. Running httpd and mysqld processes observed. `http://localhost/wp5/` HTTP 200; `/wp5/wp-admin/` HTTP 302; `/wp5/wp-json/` HTTP 200. No browser-authentication or checkout performed.
+- PHP CLI 8.2.29, WAMP php.ini, WP-CLI 2.12.0; php -m reported curl, dom, gd, intl, mbstring, mysqli, openssl, PDO MySQL and zip. Apache 2.4.65 configuration points to the PHP 8.2.29 Apache module and Apache bin php.ini; a live HTTP HEAD response reported `X-Powered-By: PHP/8.2.29`. This is a server-reported header, not a phpinfo inspection. CLI warned that Xdebug could not open its configured log in the restricted session.
+- `wp --path=<wp-root> core version`: 7.2. Home and site URL: `http://localhost/wp5`. Locale fa_IR. Permalinks `/%year%/%monthnum%/%day%/%postname%/`.
+- MySQL `SELECT VERSION()` using the WAMP mysql client: 8.4.7. After adding its bin directory to the command-local PATH, `wp db check` exited 0 with 54 table OK lines and no diagnostic lines. This is a table check, not a guarantee against every database problem.
+- WooCommerce 10.5.2 active; Persian WooCommerce 10.0.7 and Persian WooCommerce SMS 7.3.3 active. Akismet 5.7.2 and Hello 1.7.2 inactive. Currency IRR; HPOS option yes; cart, checkout and account page IDs 9, 10 and 11. A read-only WC API inspection returned registered payment IDs `bacs`, `cheque`, `cod` and `wc_zibal`, all disabled. It returned zero configured shipping zones and no methods for the rest-of-world zone. These reflect this local installation only; no gateway credentials or detailed settings were read or changed.
+- Guest checkout is currently enabled (`woocommerce_enable_guest_checkout=yes`), which conflicts with the approved future requirement to authenticate before order completion. P00 does not change that setting: resolve and test it in the authorized checkout/auth phases. An earlier combined WP-CLI eval returned a critical error; a later separate read-only `eval-file` inspection succeeded. The earlier error's precise cause was not determined.
+- Node 24.13.1, npm 11.8.0, Python 3.12.10, uv 0.11.7 (available outside restricted sandbox), Spec Kit 1.3.1. Composer, gh, PHPStan and phpcs absent from PATH at discovery. Separate tool verification is in toolchain.md.
+
+Reproduce with `wp --path=<wp-root> core version`, `wp --path=<wp-root> plugin list`, `wp --path=<wp-root> theme list`, and `wp --path=<wp-root> option get <option>`. Do not print wp-config, database credentials, secrets, customer data or full gateway settings.

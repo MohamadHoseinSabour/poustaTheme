@@ -17,3 +17,20 @@ references/
 *.zip
 assets/fonts/*.woff
 assets/fonts/*.woff2
+
+# Locally installed external agent skills; provision from pinned sources.
+.agents/skills/wordpress-router/
+.agents/skills/wp-*/
+.agents/skills/abilities-api-implement/
+.agents/skills/taste-skill/
+# Local WordPress and runtime data must never enter this theme repository.
+wp-admin/
+wp-includes/
+wp-content/uploads/
+wp-content/plugins/
+*.sqlite
+*.sqlite3
+*.local
+.serena/memories/
+.codex/*
+!.codex/config.toml
