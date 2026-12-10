@@ -36,7 +36,7 @@ Tasks use Spec Kit IDs and retain the owner's P00-T01–T07 grouping. A checked 
 - [x] T015 [US3] Publish logical task commits and a draft PR from the phase branch; record the base and PR in `docs/handoff.md` (P00-T03/T07; FR-003/009).
 - [x] T016 [US3] Audit tracked paths and common credential patterns; record the limits in `docs/reports/phase-00.md` (P00-T07; FR-008).
 - [x] T017 [US3] Update all A01–A11 evidence, known gaps, tests and handoff in `docs/reports/phase-00.md` and `docs/handoff.md` (P00-T07; FR-009).
-- [ ] T018 [US3] Commit and push final P00 evidence, verify remote SHA and stop for independent review using `docs/handoff.md` (P00-T07; FR-003/009).
+- [x] T018 [US3] Commit and push P00 evidence, verify remote SHA and stop for independent review using `docs/handoff.md` (P00-T07; FR-003/009).
 
 ## Dependencies and delivery
 
