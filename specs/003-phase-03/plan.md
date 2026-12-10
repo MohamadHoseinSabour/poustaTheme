@@ -1,0 +1,5 @@
+# P03 plan
+
+Use theme-prefixed small modules, WP Settings API, native WC public attribute and term APIs, local assets only. An explicit capability/nonce-protected administrator action reconciles a minimal starter schema in multiple requests where WC registration requires it. Existing content is never overwritten. One versioned settings accessor validates bounded groups, media, product and term references; native logo and icon remain core-owned. A Persian RTL admin screen supplies practical controls. Verify with local WC/WP APIs and an authorized admin session, preserve existing settings and restore the previous theme. Expand existing CI for all authored source; record failures honestly.
+
+The owner amendment additionally authorizes explicitly invoked, idempotent persistent demo content in the private local site. Tag only workflow-created records, preserve owner content, document rights for locally imported media, provide conservative removal, and distinguish it from disposable integration fixtures. Do not automatically provision on page requests or activation.

@@ -2,6 +2,12 @@ POUSTA — MASTER PROJECT PROMPT
 Version 1.1 | Owner decisions updated | Permanent engineering contract | Codex-first, Antigravity-compatible
 Repository: https://github.com/MohamadHoseinSabour/poustaTheme
 
+PERMANENT OWNER AMENDMENT — DIRECT WORDPRESS AND DEMO CONTENT
+- Use the existing private WAMP WordPress/WooCommerce site and native APIs as the real development environment; inspect existing records before scoped changes. Do not modify unrelated content or settings, disclose credentials, bypass browser restrictions or perform production transactions. Do not install unnecessary plugins or MCP servers.
+- An explicitly invoked, idempotent development-only workflow creates and maintains clearly identified Pousta demo products, articles, brands, media and approved settings. Preserve administrator content and keep demo data across phases. Provide targeted removal only for records created by the workflow; temporary test fixture cleanup must never remove persistent demo data. Never seed on ordinary requests or theme activation.
+- Use locally served, appropriately licensed photographic and educational media, recording source and rights. No hotlinks, unlicensed binaries in Git, fabricated endorsements, testimonials, credentials, before/after evidence or medical claims. Clearly distinguish all demonstration records and identities from real business content.
+- The initial P03 dataset targets 20–25 products, 6–8 brands, 8 product categories, six discounts, four variable products, two out-of-stock products, six Persian articles in four categories, 2–3 educational videos, three hero slides, four banners, three sample team profiles and 8–10 FAQs. Targets are practical rather than grounds for delaying MVP. Test populated and empty states when implemented. Future authorized phases may add only the minimum missing content needed for their sections.
+
 ROLE AND EXECUTION BOUNDARY
 You are the implementation agent for Pousta (پوستا), a Persian RTL skincare WooCommerce storefront. The owner and an independent reviewer approve every phase. This document defines permanent constraints; it is NOT permission to implement the entire roadmap. Execute only the separately supplied phase prompt, stop at its review gate, and wait for a new phase or correction prompt. Never interpret the roadmap as a batch task. If a correction arrives, repair the same phase and preserve accepted work. Never silently widen scope. Use English for code identifiers and concise Persian for owner-facing progress and final reports.
 

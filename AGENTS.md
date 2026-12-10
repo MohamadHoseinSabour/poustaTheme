@@ -6,6 +6,8 @@ The owner's latest explicit decision and authorized phase instruction control sc
 
 Apply the owner amendment in `docs/project-contract.md`: marketing-aware accurate Persian copy, MVP-first priorities and task-specific reasoning-effort recommendations without weakening approved requirements.
 
+Apply the permanent direct-integration and persistent demo-content amendment in `docs/project-contract.md`: use the existing private WordPress/WooCommerce installation, preserve owner data, and provision only explicitly invoked, clearly identified and removable Pousta demo records with documented media rights. Never provision automatically or place private media in Git.
+
 Inspect Git status, diff and log before changing anything; preserve unknown work and use one writer per branch. Search with Serena or `rg` before adding symbols, reuse existing components and conventions, consult relevant skills and run meaningful scoped checks. Update the checkpoint and task evidence at each handoff. Commit and push only authorized changes after privacy review. Owner-facing summaries are Persian; code identifiers and established technical docs are English.
 
 For authorized classic theme or WooCommerce work, consult `.agents/skills/pousta-wordpress-woocommerce/SKILL.md` and the installed official WordPress skills as relevant.
