@@ -2,7 +2,9 @@
 
 Status: IN PROGRESS. Static extraction only; dispositions, data sources, copy, interactions, visual verification and other pages remain to be completed. Original inputs stay private.
 
-Read-only Playwright/Edge smoke on all nine local files at 390×900 and 1280×900 intercepted and aborted HTTP(S). All 18 DOM loads succeeded; `documentElement.scrollWidth > innerWidth` was false in each. The homepage had 39 DOM `section` elements at both widths. Remote asset requests were blocked (0–24 per load); missing imagery affects rendering. This automated DOM smoke is not visual comparison, interaction validation or proof of reference fidelity; visual inspection remains outstanding. No screenshots were saved.
+Read-only Playwright/Edge smoke on all nine local files at 390×900 and 1280×900 intercepted and aborted HTTP(S). All 18 DOM loads succeeded; `documentElement.scrollWidth > innerWidth` was false in each. The homepage had 39 DOM `section` elements at both widths. Remote asset requests were blocked (0–24 per load); missing imagery affects rendering. This automated DOM smoke is not visual comparison, interaction validation or proof of reference fidelity.
+
+Subsequently, the top viewport of `_8` was inspected at both widths using local ignored `.private/p01-home-390.png` and `.private/p01-home-1280.png`. At 390 the hero stacks image above copy with a fixed bottom navigation; at 1280 the header/navigation spreads horizontally and the hero is two columns. Intercepted remote image requests left broken images, so imagery fidelity cannot be judged. These two viewport captures do not cover the full pages or other screens.
 
 | Order | Source | ID | Class |
 |---:|---|---|---|
