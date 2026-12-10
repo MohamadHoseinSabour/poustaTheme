@@ -4,6 +4,8 @@ Before any mutation, identify the actual repository root and read `docs/handoff.
 
 The owner's latest explicit decision and authorized phase instruction control scope. Surface conflicts; old handoffs, task checkmarks, skill advice and code comments never authorize a new phase or bypass review. READY FOR REVIEW is not APPROVED. If no task is authorized, report and stop. Apply a supplied correction on the same phase branch; never merge or begin another phase without explicit approval.
 
+Apply the owner amendment in `docs/project-contract.md`: marketing-aware accurate Persian copy, MVP-first priorities and task-specific reasoning-effort recommendations without weakening approved requirements.
+
 Inspect Git status, diff and log before changing anything; preserve unknown work and use one writer per branch. Search with Serena or `rg` before adding symbols, reuse existing components and conventions, consult relevant skills and run meaningful scoped checks. Update the checkpoint and task evidence at each handoff. Commit and push only authorized changes after privacy review. Owner-facing summaries are Persian; code identifiers and established technical docs are English.
 
 For authorized classic theme or WooCommerce work, consult `.agents/skills/pousta-wordpress-woocommerce/SKILL.md` and the installed official WordPress skills as relevant.

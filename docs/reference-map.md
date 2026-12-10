@@ -1,0 +1,87 @@
+# P01 reference map — preliminary
+
+Status: IN PROGRESS. Static extraction only; dispositions, data sources, copy, interactions, visual verification and other pages remain to be completed. Original inputs stay private.
+
+Read-only Playwright/Edge smoke on all nine local files at 390×900 and 1280×900 intercepted and aborted HTTP(S). All 18 DOM loads succeeded; `documentElement.scrollWidth > innerWidth` was false in each. The homepage had 39 DOM `section` elements at both widths. Remote asset requests were blocked (0–24 per load); missing imagery affects rendering. This automated DOM smoke is not visual comparison, interaction validation or proof of reference fidelity.
+
+Subsequently, the top viewport of `_8` was inspected at both widths using local ignored `.private/p01-home-390.png` and `.private/p01-home-1280.png`. At 390 the hero stacks image above copy with a fixed bottom navigation; at 1280 the header/navigation spreads horizontally and the hero is two columns. Intercepted remote image requests left broken images, so imagery fidelity cannot be judged. These two viewport captures do not cover the full pages or other screens.
+
+| Order | Source | ID | Class |
+|---:|---|---|---|
+| 1 | _8/code.html:1999 | `hero` | `` |
+| 2 | _8/code.html:2055 | `trust-bar` | `` |
+| 3 | _8/code.html:2065 | `categories` | `store-section` |
+| 4 | _8/code.html:2108 | `flash-deals` | `store-section` |
+| 5 | _8/code.html:2247 | `promotional-banners` | `store-section` |
+| 6 | _8/code.html:2267 | `best-sellers` | `store-section` |
+| 7 | _8/code.html:2401 | `popular-brands` | `store-section` |
+| 8 | _8/code.html:2444 | `new-arrivals` | `store-section` |
+| 9 | _8/code.html:2546 | `shop-by-concern` | `store-section chapter-break` |
+| 10 | _8/code.html:2566 | `shop-by-skin` | `store-section` |
+| 11 | _8/code.html:2585 | `shop-by-budget` | `store-section` |
+| 12 | _8/code.html:2602 | `consultation-hub` | `store-section` |
+| 13 | _8/code.html:2616 | `our-story` | `store-section chapter-break` |
+| 14 | _8/code.html:2634 | `meet-the-team` | `store-section` |
+| 15 | _8/code.html:2666 | `institute` | `store-section` |
+| 16 | _8/code.html:2683 | `expert-picks` | `store-section` |
+| 17 | _8/code.html:2776 | `seasonal-collection` | `store-section chapter-break` |
+| 18 | _8/code.html:2870 | `skin-quiz` | `store-section` |
+| 19 | _8/code.html:2881 | `routine-builder` | `store-section` |
+| 20 | _8/code.html:2915 | `bundles` | `store-section` |
+| 21 | _8/code.html:2970 | `shop-by-ingredient` | `store-section` |
+| 22 | _8/code.html:3003 | `featured-brand` | `store-section` |
+| 23 | _8/code.html:3101 | `trending-restocked` | `store-section` |
+| 24 | _8/code.html:3196 | `gift-collection` | `store-section` |
+| 25 | _8/code.html:3210 | `customer-reviews` | `store-section chapter-break` |
+| 26 | _8/code.html:3226 | `before-after` | `store-section` |
+| 27 | _8/code.html:3251 | `customer-gallery` | `store-section` |
+| 28 | _8/code.html:3267 | `behind-scenes` | `store-section` |
+| 29 | _8/code.html:3278 | `authenticity` | `store-section` |
+| 30 | _8/code.html:3299 | `magazine` | `store-section chapter-break` |
+| 31 | _8/code.html:3344 | `education-videos` | `store-section` |
+| 32 | _8/code.html:3383 | `ingredient-guide` | `store-section` |
+| 33 | _8/code.html:3396 | `social-community` | `store-section` |
+| 34 | _8/code.html:3409 | `loyalty-club` | `store-section` |
+| 35 | _8/code.html:3420 | `shopping-delivery` | `store-section chapter-break` |
+| 36 | _8/code.html:3433 | `support-tracking` | `store-section` |
+| 37 | _8/code.html:3446 | `faq` | `store-section` |
+| 38 | _8/code.html:3498 | `recently-viewed` | `store-section` |
+| 39 | _8/code.html:3589 | `newsletter` | `store-section` |
+
+## Initial disposition and copy proposals
+
+The table above is source order; the following keyed groups apply to it without changing order. P07 owns homepage composition except quiz/routine (P11) and content/consultation (P10). `MODIFY` means replace mock behavior/data and preserve approved structure; `REMOVE` means no runtime UI or hooks. Proposed copy is a hypothesis, not measured conversion. Exact editable keys and limits remain T05.
+
+| IDs | Decision, intent and provisional Persian action | Source / settings and empty behavior |
+|---|---|---|
+| hero, promotional-banners | MODIFY: orient discovery; «محصولات را ببینید» | curated local media/link; hero/banners settings; hide unconfigured slide/slot |
+| trust-bar, authenticity | MODIFY: explain verified assurances; «درباره اصالت کالا» | approved factual content/settings; hide unverifiable claims |
+| categories, popular-brands, new-arrivals | MODIFY: product finding; «مشاهده دسته‌بندی‌ها»، «همه برندها»، «تازه‌رسیده‌ها» | actual WC taxonomies/products; hide empty lists |
+| flash-deals | MODIFY: current offers; «مشاهده پیشنهادها» | actual WC sale dates/prices; hide when none; no mock countdown |
+| best-sellers, expert-picks, seasonal-collection, featured-brand | MODIFY: curated discovery; «منتخب پوستا»، «مشاهده مجموعه» | WC products and curated settings; hide invalid/empty selections; no invented popularity |
+| shop-by-concern, shop-by-skin, shop-by-budget, shop-by-ingredient | MODIFY: intent-based discovery; «بر اساس نیاز پوست» | global attribute terms and WC price; omit absent terms; budget thresholds proposed not facts |
+| consultation-hub, our-story, meet-the-team, institute | MODIFY: human support and identity; «درخواست مشاوره»، «درباره پوستا» | approved settings/media and private consultation contract; hide absent optional profiles |
+| skin-quiz, routine-builder | MODIFY: non-diagnostic discovery; «شروع آزمون»، «بررسی روتین» | P11 rule service and real WC data; explain missing slots |
+| bundles | MODIFY: purchase real sets; «مشاهده مجموعه‌ها» | purchasable WC products only; hide if absent |
+| trending-restocked | MODIFY: retain useful catalogue shelf; remove view-based and restock-history tabs | WC query; hide empty shelf; no invented popularity |
+| gift-collection, loyalty-club, recently-viewed, newsletter | REMOVE: paid gift packaging, points, browsing history and newsletter are excluded | no settings/data/hooks |
+| customer-reviews, before-after, customer-gallery, behind-scenes | MODIFY: genuine reviews and authorized media; «دیدگاه خریداران» | WC reviews or approved local media/settings; hide empty; never claim results |
+| magazine, education-videos, ingredient-guide | MODIFY: education; «مطالب آموزشی» | WP posts/local approved media; omit empty; no inferred compatibility claims |
+| social-community, shopping-delivery, support-tracking, faq | MODIFY: official contact/support; «راه‌های پشتیبانی» | verified contact/settings and WC order status; remove standalone tracking, hide absent optional details |
+
+## Other reference screens — initial static inventory
+
+| Source | Observed elements / proposed native behavior | Phase |
+|---|---|---|
+| `_1` #institute #authenticity #team | about, three assurance steps, name/mobile/optional question and submit: WP content/settings and private consultation record; validate consent and privacy; no fabricated claims | P10 |
+| `_2` article and #sec-products #comments | heading/body, table of contents, related product cards, name/email/comment form: WP content/comments; derive TOC from actual headings, bounded real recommendations | P10 |
+| `_3` archive | search, category buttons/counts, featured and recent posts/tags: WP query, taxonomy, pagination and genuine counts; empty/reset | P10 |
+| `_4` #panel-dashboard/orders/downloads/addresses/profile/wishlist | native order/address/account endpoints and wishlist; remove customer password UI and custom routine PDFs while retaining legitimate WC downloads | P09 |
+| `_5` cart/checkout | coupon, mock gift fee, delivery fields, hardcoded payment choices and summary: separate native WC cart/checkout, remove gift fee and fabricated gateways; retain extensions/notices | P08/P09 |
+| `_6` product | gallery, variation/quantity, tabs, supplementary description and complementary cards: WC product/variation/review data; no extra product fields or guessed compatibility | P06 |
+| `_7` shop | category chips, sorting and filter/product grid: real WC product query, approved attributes, links and pagination; no mock client dataset | P05 |
+| `ui_ux` | palette, typography, radii, spacing and screen inventory; verify CSS values in design system | P01/P02 |
+
+Shared components: header/footer/bottom nav and overlays P04, product card and icons P04, filters P05, product gallery/tabs P06, forms and notices through owning phase. Missing reference states include OTP, separate checkout, search/no results, 404, order confirmation, empty/error/loading, account endpoints and policy pages; there is no standalone tracking screen. Exact element-by-element mapping, proposed copy, data/setting keys and rendered inspection remain **IN PROGRESS**; no T02 completion is asserted.
+
+Provisional category paths, subject to actual catalog and P03 review: `sunscreen` ضدآفتاب، `cleansers` شوینده، `serums` سرم، `moisturizers` آبرسان و مرطوب‌کننده، `toners` تونر، `eye-care` دور چشم، `masks` ماسک، `lip-body` لب و بدن. Skin type, concern, ingredient, price and routine are filters/curated paths, not duplicate categories; no taxonomy or inventory has been created.
