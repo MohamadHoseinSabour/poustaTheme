@@ -45,3 +45,41 @@ Read-only Playwright/Edge smoke on all nine local files at 390×900 and 1280×90
 | 37 | _8/code.html:3446 | `faq` | `store-section` |
 | 38 | _8/code.html:3498 | `recently-viewed` | `store-section` |
 | 39 | _8/code.html:3589 | `newsletter` | `store-section` |
+
+## Initial disposition and copy proposals
+
+The table above is source order; the following keyed groups apply to it without changing order. P07 owns homepage composition except quiz/routine (P11) and content/consultation (P10). `MODIFY` means replace mock behavior/data and preserve approved structure; `REMOVE` means no runtime UI or hooks. Proposed copy is a hypothesis, not measured conversion. Exact editable keys and limits remain T05.
+
+| IDs | Decision, intent and provisional Persian action | Source / settings and empty behavior |
+|---|---|---|
+| hero, promotional-banners | MODIFY: orient discovery; «محصولات را ببینید» | curated local media/link; hero/banners settings; hide unconfigured slide/slot |
+| trust-bar, authenticity | MODIFY: explain verified assurances; «درباره اصالت کالا» | approved factual content/settings; hide unverifiable claims |
+| categories, popular-brands, new-arrivals | MODIFY: product finding; «مشاهده دسته‌بندی‌ها»، «همه برندها»، «تازه‌رسیده‌ها» | actual WC taxonomies/products; hide empty lists |
+| flash-deals | MODIFY: current offers; «مشاهده پیشنهادها» | actual WC sale dates/prices; hide when none; no mock countdown |
+| best-sellers, expert-picks, seasonal-collection, featured-brand | MODIFY: curated discovery; «منتخب پوستا»، «مشاهده مجموعه» | WC products and curated settings; hide invalid/empty selections; no invented popularity |
+| shop-by-concern, shop-by-skin, shop-by-budget, shop-by-ingredient | MODIFY: intent-based discovery; «بر اساس نیاز پوست» | global attribute terms and WC price; omit absent terms; budget thresholds proposed not facts |
+| consultation-hub, our-story, meet-the-team, institute | MODIFY: human support and identity; «درخواست مشاوره»، «درباره پوستا» | approved settings/media and private consultation contract; hide absent optional profiles |
+| skin-quiz, routine-builder | MODIFY: non-diagnostic discovery; «شروع آزمون»، «بررسی روتین» | P11 rule service and real WC data; explain missing slots |
+| bundles | MODIFY: purchase real sets; «مشاهده مجموعه‌ها» | purchasable WC products only; hide if absent |
+| trending-restocked | MODIFY: retain useful catalogue shelf; remove view-based and restock-history tabs | WC query; hide empty shelf; no invented popularity |
+| gift-collection, loyalty-club, recently-viewed, newsletter | REMOVE: paid gift packaging, points, browsing history and newsletter are excluded | no settings/data/hooks |
+| customer-reviews, before-after, customer-gallery, behind-scenes | MODIFY: genuine reviews and authorized media; «دیدگاه خریداران» | WC reviews or approved local media/settings; hide empty; never claim results |
+| magazine, education-videos, ingredient-guide | MODIFY: education; «مطالب آموزشی» | WP posts/local approved media; omit empty; no inferred compatibility claims |
+| social-community, shopping-delivery, support-tracking, faq | MODIFY: official contact/support; «راه‌های پشتیبانی» | verified contact/settings and WC order status; remove standalone tracking, hide absent optional details |
+
+## Other reference screens — initial static inventory
+
+| Source | Observed elements / proposed native behavior | Phase |
+|---|---|---|
+| `_1` #institute #authenticity #team | about, three assurance steps, name/mobile/optional question and submit: WP content/settings and private consultation record; validate consent and privacy; no fabricated claims | P10 |
+| `_2` article and #sec-products #comments | heading/body, table of contents, related product cards, name/email/comment form: WP content/comments; derive TOC from actual headings, bounded real recommendations | P10 |
+| `_3` archive | search, category buttons/counts, featured and recent posts/tags: WP query, taxonomy, pagination and genuine counts; empty/reset | P10 |
+| `_4` #panel-dashboard/orders/downloads/addresses/profile/wishlist | native order/address/account endpoints and wishlist; remove customer password UI and custom routine PDFs while retaining legitimate WC downloads | P09 |
+| `_5` cart/checkout | coupon, mock gift fee, delivery fields, hardcoded payment choices and summary: separate native WC cart/checkout, remove gift fee and fabricated gateways; retain extensions/notices | P08/P09 |
+| `_6` product | gallery, variation/quantity, tabs, supplementary description and complementary cards: WC product/variation/review data; no extra product fields or guessed compatibility | P06 |
+| `_7` shop | category chips, sorting and filter/product grid: real WC product query, approved attributes, links and pagination; no mock client dataset | P05 |
+| `ui_ux` | palette, typography, radii, spacing and screen inventory; verify CSS values in design system | P01/P02 |
+
+Shared components: header/footer/bottom nav and overlays P04, product card and icons P04, filters P05, product gallery/tabs P06, forms and notices through owning phase. Missing reference states include OTP, separate checkout, search/no results, 404, order confirmation, empty/error/loading, account endpoints and policy pages; there is no standalone tracking screen. Exact element-by-element mapping, proposed copy, data/setting keys and rendered inspection remain **IN PROGRESS**; no T02 completion is asserted.
+
+Provisional category paths, subject to actual catalog and P03 review: `sunscreen` ضدآفتاب، `cleansers` شوینده، `serums` سرم، `moisturizers` آبرسان و مرطوب‌کننده، `toners` تونر، `eye-care` دور چشم، `masks` ماسک، `lip-body` لب و بدن. Skin type, concern, ingredient, price and routine are filters/curated paths, not duplicate categories; no taxonomy or inventory has been created.

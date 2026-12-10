@@ -1,0 +1,19 @@
+# P01 design system — evidence and provisional adaptation
+
+Status: IN PROGRESS; visual comparison, complete selectors and contrast validation remain outstanding. Values below are source observations, not approval to alter the design.
+
+| Source `_8/code.html` | Observed |
+|---|---|
+| `:root` lines 69–88 | background `#F8F5EE`, surface `#FFFFFF`, muted surface `#EFECE3`, pale olive `#E7EBD9`, olive `#55643C`, dark olive `#3B4729`, ink `#23261E`, muted `#6C7065`; border rgba(35,38,30,.06); soft shadow 0 6px 20px rgba(35,38,30,.045) |
+| header line 352 | `#2A3520`; radius 26px |
+| `:root` lines 89–108 | nav 0.6875rem; xs/sm .75rem; base/price .875rem; product .8125rem; h2 1.125rem; hero/editorial 1.25rem; logo 1.5rem; radii 10/14/18/22/9999px |
+| `:root` lines 109–145 | gutter 10px, page padding 14px, section gap 22px, chapter gap 34px, max container 1280px; below 360 padding 12px; at 768 padding 24/gutter 16/gaps 40/56; at 1024 padding 32/gaps 48/64 |
+| `:root` lines 117–120 | easing cubic-bezier(.2,0,0,1), 150ms/240ms; honor reduced motion |
+| body line 169 | line-height 1.8; other local headings vary |
+| `@font-face` lines 11–65 | WOFF weights 100, 300, 400, 600, 700, 800, 900, 950; font-display swap |
+
+The contract's approximate mobile padding 18px and separation 44–60px differ materially from this extracted `:root` (14px and 22/34px); inspect computed layout and guide before normalization, do not silently substitute values. Sand `#EFE2D4` is a contract token whose exact use still needs source confirmation. Desktop is an adaptation, not an independently supplied homepage reference.
+
+Use locally authorized Yekan Bakh files only; public Git redistribution is unresolved. WOFF is supplied; WOFF2 only if supplied or legitimately converted. Avoid unnecessary preload, use local fallback, local SVG and approved WP media attachment IDs/responsive images. No CDN, hotlinks or remote font fallback. External transactional exceptions require exact necessity and domains, with no blanket network filter. Plan cache-disabled network/offline checks and measured LCP/CLS at P02/P12; budgets are provisional until a baseline exists.
+
+RTL logical properties and isolated numeric/Latin text; accessible labels, focus visibility, overlay escape/focus restore, keyboard operation, adequate touch targets and reduced motion are mandatory. Plan 360/390/430/768/1024/1280/1440 checks and intentional carousel overflow only. Contrast, exact z-index inventory, line heights and all states remain T03 work.
