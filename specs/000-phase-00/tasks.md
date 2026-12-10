@@ -41,3 +41,10 @@ Tasks use Spec Kit IDs and retain the owner's P00-T01–T07 grouping. A checked 
 ## Dependencies and delivery
 
 T001–T003 precede the story work. US1 supplies environment and rights evidence used by US2 and US3; US2's smoke results feed US3. T016–T018 follow all independent checks. Independent read-only inventory and tool investigations can be performed separately, but no parallel writers alter the branch. No later product phase is included.
+
+## Reviewer correction 01
+
+- [x] C01 Protect existing theme-local development files with Apache rules and verify actual GET markers and site baseline; see `docs/reports/phase-00.md`.
+- [x] C02 Replace the incompatible active project skill selection with validated Pousta-specific classic theme guidance and document the versioned source check; see `docs/toolchain.md`.
+- [ ] C03 Verify actual Antigravity IDE skill discovery and Serena connection only when the owner supplies authenticated access; deferred by owner. T010 remains open.
+- [x] C04 Record correction evidence and review gate in `docs/reports/phase-00.md` and `docs/handoff.md`; final commit SHA is verified externally to avoid self-reference.
