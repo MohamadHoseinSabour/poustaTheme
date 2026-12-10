@@ -9,12 +9,15 @@ defined( 'ABSPATH' ) || exit;
 
 require_once get_template_directory() . '/inc/admin/catalog.php';
 require_once get_template_directory() . '/inc/admin/catalog-screen.php';
+require_once get_template_directory() . '/inc/admin/settings.php';
+require_once get_template_directory() . '/inc/admin/settings-screen.php';
 
 /** Register core theme support. */
 function pousta_setup() {
 	load_theme_textdomain( 'pousta', get_template_directory() . '/languages' );
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'custom-logo' );
 	add_theme_support( 'woocommerce' );
 	register_nav_menus( array( 'primary' => __( 'Primary menu', 'pousta' ) ) );
 }

@@ -17,6 +17,7 @@
     "require-dev": {
         "wp-coding-standards/wpcs": "^3.0",
         "phpstan/phpstan": "^2.1",
-        "php-stubs/wordpress-stubs": "7.2.0"
+        "php-stubs/wordpress-stubs": "7.2.0",
+        "php-stubs/woocommerce-stubs": "11.3.1"
     }
 }

@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 function pousta_catalog_dictionary() {
 	return array(
 		'size'              => array(
-			'label' => 'اندازه',
+			'label' => 'حجم و وزن',
 			'terms' => array(),
 		),
 		'skin-type'         => array(
@@ -25,7 +25,11 @@ function pousta_catalog_dictionary() {
 		),
 		'skin-concern'      => array(
 			'label' => 'نیاز پوست',
-			'terms' => array(),
+			'terms' => array(
+				'hydration'    => 'آبرسانی',
+				'oil-control'  => 'کنترل چربی',
+				'barrier-care' => 'مراقبت از سد پوستی',
+			),
 		),
 		'active-ingredient' => array(
 			'label' => 'ماده مؤثر',

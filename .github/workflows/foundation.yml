@@ -24,11 +24,16 @@ jobs:
           cache: npm
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: npm ci
-      - name: PHP syntax
-        run: for file in functions.php header.php footer.php index.php; do php -l "$file" || exit 1; done
-      - name: WordPress coding standards
-        run: php vendor/bin/phpcs --standard=phpcs.xml.dist functions.php header.php footer.php index.php
-      - name: PHPStan
-        run: php vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=512M --no-progress functions.php header.php footer.php index.php
-      - name: Duplicate scan
-        run: npx --no-install jscpd functions.php header.php footer.php index.php assets/css --config .jscpd.json --fail-on-empty --no-colors --no-tips
+      - name: Authored source checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' -t php_files < <(git ls-files -z -- '*.php' ':(exclude)vendor/**' ':(exclude)node_modules/**' ':(exclude).agents/**' ':(exclude).specify/**' ':(exclude)tests/**' ':(exclude)references/**')
+          mapfile -d '' -t js_files < <(git ls-files -z -- '*.js' ':(exclude)vendor/**' ':(exclude)node_modules/**' ':(exclude).agents/**' ':(exclude).specify/**' ':(exclude)tests/**' ':(exclude)references/**' ':(exclude)*.min.js')
+          mapfile -d '' -t source_files < <(git ls-files -z -- '*.php' '*.css' '*.js' ':(exclude)vendor/**' ':(exclude)node_modules/**' ':(exclude).agents/**' ':(exclude).specify/**' ':(exclude)tests/**' ':(exclude)references/**' ':(exclude)*.min.js' ':(exclude)*.min.css')
+          ((${#php_files[@]} > 0 && ${#source_files[@]} > 0))
+          for file in "${php_files[@]}"; do php -l "$file"; done
+          for file in "${js_files[@]}"; do node --check "$file"; done
+          php vendor/bin/phpcs --standard=phpcs.xml.dist "${php_files[@]}"
+          php vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=512M --no-progress "${php_files[@]}"
+          npx --no-install jscpd "${source_files[@]}" --config .jscpd.json --fail-on-empty --no-colors --no-tips

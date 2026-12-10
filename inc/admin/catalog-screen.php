@@ -22,6 +22,7 @@ function pousta_catalog_screen() {
 	?>
 	<div class="wrap" dir="rtl">
 		<h1><?php esc_html_e( 'تنظیمات پوستا', 'pousta' ); ?></h1>
+		<?php pousta_settings_screen(); ?>
 		<?php if ( is_array( $messages ) ) : ?>
 			<div class="notice notice-info"><ul>
 				<?php foreach ( $messages as $message ) : ?>
@@ -50,7 +51,7 @@ function pousta_catalog_setup_action() {
 	if ( empty( $messages ) ) {
 		$messages[] = 'ساختار اولیه بررسی شد و مورد معوقی وجود ندارد.';
 	}
-	set_transient( 'pousta_catalog_' . get_current_user_id(), $messages, MINUTE_IN_SECONDS );
+	set_transient( 'pousta_catalog_' . get_current_user_id(), $messages, 60 );
 	wp_safe_redirect( admin_url( 'admin.php?page=pousta-settings' ) );
 	exit;
 }
