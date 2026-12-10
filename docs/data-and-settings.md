@@ -6,9 +6,9 @@ Native WC `product_brand` is reused. The private development site initially had 
 
 | Attribute slug | Persian label | Meaning and initial terms | Cardinality and use |
 |---|---|---|---|
-| size | اندازه | Explicit product volume/weight with units; no invented terms | one or more; native variations and filtering where appropriate |
+| size | حجم و وزن (existing local label «اندازه» preserved) | Explicit product volume/weight with units | one or more; native variations and filtering where appropriate |
 | skin-type | نوع پوست | normal, dry, oily, combination, suitable-all | multiple where explicitly supported; filter |
-| skin-concern | نیاز پوست | Shopping preferences; no diagnostic claims or preseeded terms | multiple; filter |
+| skin-concern | نیاز پوست | Shopping preferences; hydration, oil-control, barrier-care; not diagnostic claims | multiple; filter |
 | active-ingredient | ماده مؤثر | Product-supported ingredients only; initially no terms | multiple; filter |
 | routine-step | مرحله روتین | cleanser, moisturizer, sunscreen | multiple when supported; filter |
 | time-of-use | زمان استفاده | am, pm, both | one or more only when supported; future routine/filter |
@@ -18,7 +18,7 @@ Starter product-type category slugs: `sunscreen` ضدآفتاب, `cleansers` ش�
 
 Private WAMP integration on 2026-12-11 used the same reconciliation function called by the administrator action: three WP-CLI requests, first creating seven attributes and eight categories, second creating deferred terms, third confirming no reported changes. Attribute IDs 1–7 and new category IDs 16–23 remained stable across all three; default category 15 was retained. Theme `ipsum` was restored. Setup remains intentionally on the local site. This is not yet a test of the administrator action, conflicts, individual term IDs or variations.
 
-All keys below are proposed for review, not existing options. Use native `custom_logo` and `site_icon` as the sole logo/icon authority. Grouped versioned options use capability `manage_options`, Settings API/nonce and non-autoloaded storage for potentially large content. Empty default means optional output hidden; unknown product/media/term IDs are discarded or shown as unset in admin, never substituted with fake content. Repeaters have proposed caps to be confirmed against real content. All output is escaped in context; URLs allow only intended safe schemes and internal destinations where required.
+The settings schema is version 1 in `inc/admin/settings.php`: each group is a separate Settings API option, and the accessor `pousta_get_settings()` enforces disabled unapproved chat and filters non-public product selections. Future schema changes require a reviewed non-destructive migration; never wipe saved options. Use native `custom_logo` and `site_icon` as the sole logo/icon authority. Empty defaults mean optional output hidden. Controls and verification still require independent review; actual field names are defined by the schema, while the following table summarizes their purpose.
 
 | Proposed group.key | Type / maximum / default | Validation and consumer |
 |---|---|---|
@@ -40,3 +40,16 @@ All keys below are proposed for review, not existing options. Use native `custom
 | chat.enabled,mount | bool and allowlisted registered integration ID / false, empty | no arbitrary shortcode or HTML; disabled until a real plugin is explicitly approved |
 
 Proposed limits are implementation review points, not owner-approved content constraints. Check URLs, references and MIME on save and render; increment schema version and migrate non-destructively. Do not add settings for excluded features, duplicate WC currency/payment/shipping settings or expose colors, fonts, layout, arbitrary code or drag-and-drop. Specific provider secrets stay outside public source and normal content fields. See `docs/architecture.md` for product attributes and `docs/feature-contracts.md` for private records.
+
+## Persistent private development demo
+
+On local `http://localhost/wp5`, explicitly invoked `tests/pousta-demo-provision.php` produced 24 tagged products (4 variable, 6 discounted, 2 out of stock, all 8 categories), 6 fictional brands, 6 tagged posts across 4 tagged categories, 3 photographs and 2 educational videos, plus 3 hero slides, 4 banners, 3 clearly fictional team profiles and 8 FAQs. No demo reviews, real orders or real identities were created. Products and copy explicitly say they are samples; photographs are conceptual, not actual product packshots. A second invocation returned the same IDs. All media are local uploads; `.private/demo-media/` is ignored and is not part of Git. Active theme at the start and end of this work was `poustaTheme`.
+
+Media attribution is stored in each attachment; any future frontend displaying CC BY/CC BY-SA photos must visibly provide author, source, license link and modification status. Existing demo video posts already display their credits. Sources:
+
+- stux, [Cream in round container](https://commons.wikimedia.org/wiki/File:Cream_in_round_container.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- Shixart1985, [serum photograph](https://commons.wikimedia.org/wiki/File:Woman_applying_serum_on_her_face_closeup.jpg) and [cream photograph](https://commons.wikimedia.org/wiki/File:Woman_applying_cream_on_her_arm_in_a_bathroom.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/); resized by Wikimedia thumbnail service.
+- Ewoud fotografie, [sunscreen video](https://commons.wikimedia.org/wiki/File:(Full-spectrum-_Ultraviolet)_-_Applying_sunscreen_-_Kolari_Vision_UV_bandpass.webm), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), unchanged.
+- Ilya at Simpleshow Foundation, [sunburn video](https://commons.wikimedia.org/wiki/File:Simpleshow-foundation_Why_does_sunburn_hurt_.webm), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), unchanged; English-language demo material.
+
+Run provisioning only on authorized localhost after supplying the documented files under ignored `.private/demo-media/`: `$env:POUSTA_DEMO_ALLOW='local-development'; wp --path=<local-root> --user=<administrator> eval-file tests/pousta-demo-provision.php`. It skips existing tagged records and never replaces existing option groups. For removal preview, run `tests/pousta-demo-remove.php` with the same environment variable; actual removal additionally requires `POUSTA_DEMO_REMOVE=1`. It deletes only tagged demo posts/products and unchanged demo-owned settings, and empty tagged terms. It deliberately preserves media for manual dependency review, because owner content may reference it; inspect tagged attachment IDs in the preview and remove only confirmed-unused demo attachments through WordPress. The removal path has been previewed, not executed against the persistent data.
