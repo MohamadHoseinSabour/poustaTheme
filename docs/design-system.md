@@ -30,3 +30,8 @@ Reference header/card/footer and menu/catalog/cart drawers were rendered locally
 ## P05 catalog
 
 The reference sand panel groups the native archive heading and category chips; CSS retains the existing responsive container tokens. Real WC cards form two columns on phones, three at 768 and four at 1024. Price, stock and selection controls remain native-data based. Mobile and desktop use the shared accessible dialog for filters; a native disclosure/form supplies a no-JavaScript fallback. On native product archives, demo image attribution is consolidated into the footer details rather than repeated in each card; individual product cards elsewhere retain the credit.
+
+
+## P06 single product
+
+The local WC gallery is enclosed in a white rounded panel with 58px thumbnail targets, native slider and keyboard support; actual variation images/prices remain WC-controlled. The title and brand lead into a sand buy panel with visible native quantity label and olive cart action; tabs and real metadata remain WC-native. Product-only CSS uses a single mobile flow and two desktop columns, with safe scroll clearance for the bottom bar. Shelves use the shared card and contextual h3. Attribution of currently displayed gallery, variation and recommendation images is collected once in the footer. No separate framework or gallery library was added.
