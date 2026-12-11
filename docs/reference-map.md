@@ -99,3 +99,52 @@ Private `_7/code.html` was opened in Edge at 390 and 1280 with remote prototype 
 ## P06 product reference
 
 Private `_6` and shared `_7`/`_8` reference and guide were inspected, including `_6` rendered at 390 and 1280 with remote prototype assets blocked. Native WC 10.5.4 single-product and content templates (versions 1.6.4 and 3.6.0) remain unmodified: gallery, summary, variation, quantity, notices, tabs/reviews and metadata use their original hooks. A sand buying panel, brand, local native gallery controls, shared cards and bounded recommendation shelves adapt the reference; mock benefits, ratings, inventory and price are not copied. Native upsell/related callbacks are replaced by the automatic service; extension actions remain. The P05 catalog and real sample product screenshots remain local and ignored.
+
+
+## P07 final source-order coverage
+
+The order number below is the 39-section owner inventory; source `data-section-id` is order + 2 because the original includes announcement/header before the hero. Every optional section requires its named toggle where one exists and hides when valid data are absent. Hero/promotions/curated shelf have their own enabled/content fields. Four explicitly removed entries never render. Actual local state is shown, not an assertion that empty entries are complete business content.
+
+| Order / source ID | Section | Decision and real data / concise copy | Local state |
+|---|---|---|---|
+| 01 / 03 | `hero` | MODIFY: hero.slides; fallback shop; «دیدن محصولات» | rendered |
+| 02 / 04 | `trust-bar` | MODIFY: contact.hours when configured; «اطلاعات پاسخگویی» | hidden: no hours |
+| 03 / 05 | `categories` | KEEP: product_cat terms and archive links; «دسته‌بندی محصولات» | rendered |
+| 04 / 06 | `flash-deals` | MODIFY: bounded recent WC products filtered by current sale; «پیشنهادهای دارای تخفیف» | rendered |
+| 05 / 07 | `promotional-banners` | MODIFY: promotion.slots enabled image/link; «پیشنهادهای منتخب» | rendered |
+| 06 / 08 | `best-sellers` | MODIFY: merchandising.featured, eligible products; «منتخب پوستا» | rendered |
+| 07 / 09 | `popular-brands` | MODIFY: product_brand terms; «برندهای کاتالوگ» | rendered |
+| 08 / 10 | `new-arrivals` | KEEP: bounded published WC chronology; «تازه‌ترین محصولات» | rendered |
+| 09 / 11 | `shop-by-concern` | KEEP: pa_skin-concern and pousta_concern; «بر اساس نیاز پوست» | rendered |
+| 10 / 12 | `shop-by-skin` | KEEP: pa_skin-type and pousta_skin; «بر اساس نوع پوست» | rendered |
+| 11 / 13 | `shop-by-budget` | MODIFY: median display price from up to 24 eligible recent products and WC max_price; «خرید با توجه به بودجه» | rendered |
+| 12 / 14 | `consultation-hub` | DEFER-FUNCTION: contact.phone only; no P10 form; «راه ارتباط با پوستا» | hidden: no phone |
+| 13 / 15 | `our-story` | KEEP: contact.about; «درباره پوستا» | rendered demo |
+| 14 / 16 | `meet-the-team` | KEEP: contact.team; «آشنایی با مجموعه» | rendered fictional |
+| 15 / 17 | `institute` | KEEP: contact.institute; «معرفی مجموعه» | hidden: empty |
+| 16 / 18 | `expert-picks` | MODIFY: merchandising.expert; «پیشنهادهای منتخب مجموعه» | rendered |
+| 17 / 19 | `seasonal-collection` | KEEP: merchandising seasonal fields; «مشاهده مجموعه» | rendered demo |
+| 18 / 20 | `skin-quiz` | DEFER-FUNCTION: P11 honest unavailable text; «آزمون شناخت پوست» | rendered shell |
+| 19 / 21 | `routine-builder` | DEFER-FUNCTION: P11 honest unavailable text; «چیدمان روتین مراقبت» | rendered shell |
+| 20 / 22 | `bundles` | MODIFY: native purchasable products in bundles category only; «مجموعه محصولات» | hidden: no category |
+| 21 / 23 | `shop-by-ingredient` | KEEP: pa_active-ingredient and pousta_ingredient; «مواد مؤثر» | rendered |
+| 22 / 24 | `featured-brand` | KEEP: merchandising.featured_brand, actual term/products; «مشاهده محصولات برند» | rendered |
+| 23 / 25 | `trending-restocked` | MODIFY: bounded WC shelf and shop link; «محصولات دیگر فروشگاه»; no history or claims | rendered |
+| 24 / 26 | `gift-collection` | REMOVE: excluded gift packaging/fee | removed |
+| 25 / 27 | `customer-reviews` | KEEP: approved native WC review comments on public products; «دیدگاه خریداران» | hidden: none |
+| 26 / 28 | `before-after` | MODIFY: configured media pairs, captions and explicit verified consent attachment metadata; «تصاویر ثبت‌شده» | hidden: none |
+| 27 / 29 | `customer-gallery` | KEEP: configured media.gallery and captions; «گالری تصاویر» | hidden: empty |
+| 28 / 30 | `behind-scenes` | MODIFY: configured local gallery with explicit behind-scenes caption; «پشت صحنه» | hidden: empty |
+| 29 / 31 | `authenticity` | MODIFY: configured official footer badges/links only; «پیوندهای رسمی» | hidden: empty |
+| 30 / 32 | `magazine` | KEEP: published WP posts and real single-post URLs; «از مجله پوستا» | rendered |
+| 31 / 33 | `education-videos` | KEEP: configured local video/poster and source credit; «ویدئوی آموزشی» | rendered |
+| 32 / 34 | `ingredient-guide` | MODIFY: existing WP article; «مطالعه درباره مراقبت پوست» | rendered |
+| 33 / 35 | `social-community` | KEEP: configured contact.social links; «شبکه‌های اجتماعی» | hidden: empty |
+| 34 / 36 | `loyalty-club` | REMOVE: excluded points/rewards | removed |
+| 35 / 37 | `shopping-delivery` | MODIFY: actual published privacy policy; «اطلاعات خرید» | hidden: disabled/unconfigured |
+| 36 / 38 | `support-tracking` | MODIFY: contact.phone or actual WC account; no tracking form; «پشتیبانی و حساب کاربری» | hidden: disabled |
+| 37 / 39 | `faq` | KEEP: faq.items native details; «پرسش‌های متداول» | rendered |
+| 38 / 40 | `recently-viewed` | REMOVE: excluded browsing-history widget | removed |
+| 39 / 41 | `newsletter` | REMOVE: excluded email collection | removed |
+
+Before/after attachments require `_pousta_consent_verified` = `1` on both images, factual caption and the existing enabled setting; no consent is inferred from a demo image. Consultation remains P10, quiz/routine P11. The site uses posts on the front, so the former homepage-as-magazine link is omitted; actual post links work and no reading option is changed. Native sale and budget scans are bounded to 24 recent eligible products, so very large catalogs may need an indexed query in a later phase.

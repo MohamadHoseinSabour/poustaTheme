@@ -35,3 +35,8 @@ The reference sand panel groups the native archive heading and category chips; C
 ## P06 single product
 
 The local WC gallery is enclosed in a white rounded panel with 58px thumbnail targets, native slider and keyboard support; actual variation images/prices remain WC-controlled. The title and brand lead into a sand buy panel with visible native quantity label and olive cart action; tabs and real metadata remain WC-native. Product-only CSS uses a single mobile flow and two desktop columns, with safe scroll clearance for the bottom bar. Shelves use the shared card and contextual h3. Attribution of currently displayed gallery, variation and recommendation images is collected once in the footer. No separate framework or gallery library was added.
+
+
+## P07 homepage
+
+The reference `_8` was rendered locally at 390/1280 with remote prototype assets blocked. The page uses the P02 logical container/spacing tokens, P04 shell, a white responsive hero with real local imagery and manual controls, horizontal term/product rails, native cards, alternating olive/sand editorial panels and accessible FAQ disclosures. There is no automatic hero motion. Long screenshot crops and the original reference remain ignored private files. Existing saved section toggles suppress optional blocks; empty content is omitted. No independent visual sign-off is implied by this implementation.
