@@ -1,0 +1,3 @@
+# Phase 06 plan
+
+Inspect installed native single-product templates and private _6, guide and shared references. Preserve WC hooks, forms, price/variation behavior and reviews. Add only scoped presentation, native gallery and a bounded deterministic recommendation service using approved canonical terms. Correct only verifiably script-owned demo routine data; use explicitly invoked idempotent local-only enrichment. Test actual WC product/variation/cart behavior and positive/negative recommendations with disposable fixtures. Review real 390/1280 screenshots and responsive, security and quality gates; document limitations, push and stop for independent review.
