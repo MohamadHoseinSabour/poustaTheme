@@ -11,6 +11,7 @@ require_once get_template_directory() . '/inc/admin/catalog.php';
 require_once get_template_directory() . '/inc/admin/catalog-screen.php';
 require_once get_template_directory() . '/inc/admin/settings.php';
 require_once get_template_directory() . '/inc/admin/settings-screen.php';
+require_once get_template_directory() . '/inc/storefront.php';
 
 /** Register core theme support. */
 function pousta_setup() {
@@ -19,7 +20,12 @@ function pousta_setup() {
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'custom-logo' );
 	add_theme_support( 'woocommerce' );
-	register_nav_menus( array( 'primary' => __( 'Primary menu', 'pousta' ) ) );
+	register_nav_menus(
+		array(
+			'primary' => __( 'Primary menu', 'pousta' ),
+			'footer'  => __( 'Footer menu', 'pousta' ),
+		)
+	);
 }
 add_action( 'after_setup_theme', 'pousta_setup' );
 
@@ -27,6 +33,8 @@ add_action( 'after_setup_theme', 'pousta_setup' );
 function pousta_enqueue_assets() {
 	$theme_version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-base', get_template_directory_uri() . '/assets/css/base.css', array(), $theme_version );
+	wp_enqueue_style( 'pousta-shell', get_template_directory_uri() . '/assets/css/shell.css', array( 'pousta-base' ), $theme_version );
+	wp_enqueue_script( 'pousta-drawers', get_template_directory_uri() . '/assets/js/drawers.js', array(), $theme_version, true );
 }
 add_action( 'wp_enqueue_scripts', 'pousta_enqueue_assets' );
 
