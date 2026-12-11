@@ -40,6 +40,51 @@ function pousta_checkout_require_authentication() {
 }
 add_action( 'woocommerce_before_checkout_process', 'pousta_checkout_require_authentication', 1 );
 
+/** Whether a physical cart has no active shipping methods at all.
+ *
+ * @return bool True when configuration cannot offer a delivery method.
+ */
+function pousta_checkout_missing_shipping() {
+	if ( ! pousta_cart_available() || ! function_exists( 'wc_get_shipping_method_count' ) || ( wc_shipping_enabled() && wc_get_shipping_method_count( true ) > 0 ) ) {
+		return false;
+	}
+	foreach ( WC()->cart->get_cart() as $item ) {
+		if ( isset( $item['data'] ) && $item['data']->needs_shipping() ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** Show a truthful missing-delivery state in the native checkout. */
+function pousta_checkout_missing_shipping_notice() {
+	if ( pousta_checkout_missing_shipping() ) {
+		wc_print_notice( __( 'روش ارسال برای کالاهای سبد تنظیم نشده است؛ برای ادامه با فروشگاه تماس بگیرید.', 'pousta' ), 'notice' );
+	}
+}
+add_action( 'woocommerce_before_checkout_form', 'pousta_checkout_missing_shipping_notice', 5 );
+
+/** Stop classic checkout when physical products have no configured delivery method. */
+function pousta_checkout_validate_shipping() {
+	if ( pousta_checkout_missing_shipping() ) {
+		wc_add_notice( __( 'روش ارسال برای کالاهای سبد تنظیم نشده است.', 'pousta' ), 'error' );
+	}
+}
+add_action( 'woocommerce_checkout_process', 'pousta_checkout_validate_shipping', 1 );
+
+/** Stop the new-order Store API before payment when no shipping method exists.
+ *
+ * @param WC_Order        $order Native draft order.
+ * @param WP_REST_Request $request Store API request.
+ * @throws Automattic\WooCommerce\StoreApi\Exceptions\RouteException When delivery is unavailable.
+ */
+function pousta_store_checkout_validate_shipping( $order, $request ) {
+	if ( 'POST' === $request->get_method() && '/wc/store/v1/checkout' === untrailingslashit( $request->get_route() ) && pousta_checkout_missing_shipping() ) {
+		throw new Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'pousta_shipping_unavailable', esc_html__( 'روش ارسال برای کالاهای سبد تنظیم نشده است.', 'pousta' ), 400 );
+	}
+}
+add_action( 'woocommerce_store_api_checkout_update_order_from_request', 'pousta_store_checkout_validate_shipping', 1, 2 );
+
 /** Deny only the new-cart checkout route before it creates or updates a draft.
  *
  * @param mixed           $result Existing dispatch result.
