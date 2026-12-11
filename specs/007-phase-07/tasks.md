@@ -7,3 +7,11 @@
 - [x] T05 MEDIUM — Actual posts, local video, FAQ and support paths; four exclusions removed; before/after requires verified attachment consent; timed video captions remain unavailable.
 - [x] T06 HIGH — Edge at 360/390/430/768/1024/1280/1440, real links/cart, settings restore, no-JS, protected paths, screenshots and scoped visual review. Taste first `FAIL 124`, final quick `122`, not a pass; see report.
 - [x] T07 LOW — PHP lint, WPCS, PHPStan, JS and jscpd passed; report/map/handoff and draft PR prepared. Verify final remote SHA and CI after this documentation commit and record in PR; independent review only.
+
+## P07 correction 01
+
+- [x] C01 MEDIUM — Configurable benefits and shopping/consultation/support content, backward-compatible section toggles, public posts and incomplete-media guards.
+- [x] C02 MEDIUM — Hash-guarded persistent demo set, institute, gallery, sample copy and locally imported licensed photos; repeat zero changes.
+- [x] C03 HIGH — Focused reference comparison and mobile/desktop visual pass; remaining design findings recorded rather than treated as a pass.
+- [ ] C04 HIGH — Runtime regression and design evaluator recorded; video remains hidden pending a verified full text alternative or captions, so accessible educational media acceptance remains open.
+- [x] C05 LOW — Screenshot ZIP, map and handoff prepared; exact final pushed SHA and CI are recorded in the PR after the commit.

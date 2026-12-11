@@ -11,13 +11,26 @@ $merch   = pousta_get_settings( 'merchandising' );
 $contact = pousta_get_settings( 'contact' );
 $media   = pousta_get_settings( 'media' );
 $faq     = pousta_get_settings( 'faq' );
+$home    = pousta_get_settings( 'homepage' );
 $recent  = pousta_home_products( array( 'limit' => 24 ) );
 // 01 hero. 02 trust requires verified service content and is omitted when absent.
 pousta_home_hero();
 $footer_settings = pousta_get_settings( 'footer' );
-if ( ! empty( $contact['hours'] ) ) {
-	pousta_home_start( 'trust-bar', 'اطلاعات پاسخگویی' );
-	echo '<p>' . esc_html( $contact['hours'] ) . '</p></section>';
+if ( pousta_home_enabled( 'trust-bar' ) && ! empty( $home['benefits'] ) && is_array( $home['benefits'] ) ) {
+	$benefits = array_filter(
+		array_slice( $home['benefits'], 0, 4 ),
+		static function ( $item ) {
+			return ! empty( $item['text'] );
+		}
+	);
+	if ( $benefits ) {
+		pousta_home_start( 'trust-bar', 'همراه شما در خرید' );
+		echo '<ul class="home-benefits">';
+		foreach ( $benefits as $benefit ) {
+			echo '<li>' . esc_html( $benefit['text'] ) . '</li>';
+		}
+		echo '</ul></section>';
+	}
 }
 // 03 categories and 04 current native sale products.
 pousta_home_terms( 'categories', 'product_cat', 'دسته‌بندی محصولات' );
@@ -37,7 +50,7 @@ pousta_home_shelf( 'flash-deals', 'پیشنهادهای دارای تخفیف', 
 // 05–08 configured campaigns, curated products, real brands and recent products.
 pousta_home_promotions();
 $featured = pousta_home_curated( isset( $merch['featured'] ) && is_array( $merch['featured'] ) ? $merch['featured'] : array() );
-pousta_home_shelf( 'best-sellers', 'منتخب پوستا', $featured, false );
+pousta_home_shelf( 'best-sellers', 'منتخب پوستا', $featured );
 pousta_home_terms( 'popular-brands', 'product_brand', 'برندهای کاتالوگ' );
 pousta_home_shelf( 'new-arrivals', 'تازه‌ترین محصولات', array_slice( $recent, 0, 8 ) );
 // 09–11 discovery links use the actual P05 filter vocabulary and configured currency.
@@ -63,9 +76,13 @@ if ( pousta_home_enabled( 'shop-by-budget' ) && $shop && function_exists( 'wc_pr
 	}
 }
 // 12 consultation: actual contact only, no submission process.
-if ( pousta_home_enabled( 'consultation-hub' ) && ! empty( $contact['phone'] ) ) {
+if ( pousta_home_enabled( 'consultation-hub' ) && ( ! empty( $home['consultation'] ) || ! empty( $contact['phone'] ) ) ) {
 	pousta_home_start( 'consultation-hub', 'راه ارتباط با پوستا', 'home-olive' );
-	echo '<p>' . esc_html( $contact['phone'] ) . '</p></section>';
+	if ( ! empty( $home['consultation'] ) ) {
+		echo '<p>' . esc_html( $home['consultation'] ) . '</p>'; }
+	if ( ! empty( $contact['phone'] ) ) {
+		echo '<p>' . esc_html( $contact['phone'] ) . '</p>'; }
+	echo '</section>';
 }
 // 13–15 story, fictional or actual configured team, and institute introduction.
 if ( pousta_home_enabled( 'our-story' ) && ! empty( $contact['about'] ) ) {
@@ -137,7 +154,7 @@ if ( pousta_home_enabled( 'featured-brand' ) && ! empty( $merch['featured_brand'
 }
 // 23 useful catalog shelf with no invented popularity; 24 gift packaging removed.
 $other_products = array_slice( $recent, 8, 4 );
-if ( $shop && $other_products ) {
+if ( pousta_home_enabled( 'trending-restocked' ) && $shop && $other_products ) {
 	pousta_home_start( 'trending-restocked', 'محصولات دیگر فروشگاه' );
 	pousta_home_cards( $other_products );
 	printf( '<a class="home-action" href="%s">%s</a>', esc_url( $shop ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
@@ -253,6 +270,7 @@ $pousta_posts = get_posts(
 		'post_status'         => 'publish',
 		'numberposts'         => 4,
 		'ignore_sticky_posts' => true,
+		'has_password'        => false,
 	)
 );
 if ( pousta_home_enabled( 'magazine' ) && $pousta_posts ) {
@@ -269,9 +287,9 @@ if ( pousta_home_enabled( 'magazine' ) && $pousta_posts ) {
 		echo '</article>';
 	} echo '</div></section>';
 }
-if ( pousta_home_enabled( 'education-videos' ) && ! empty( $media['video'] ) && str_starts_with( (string) get_post_mime_type( (int) $media['video'] ), 'video/' ) ) {
+if ( pousta_home_enabled( 'education-videos' ) && ! empty( $home['video_text'] ) && ! empty( $media['video'] ) && str_starts_with( (string) get_post_mime_type( (int) $media['video'] ), 'video/' ) && is_file( (string) get_attached_file( (int) $media['video'] ) ) ) {
 	$video  = wp_get_attachment_url( (int) $media['video'] );
-	$poster = ! empty( $media['poster'] ) ? wp_get_attachment_image_url( (int) $media['poster'], 'large' ) : '';
+	$poster = ! empty( $media['poster'] ) && wp_attachment_is_image( (int) $media['poster'] ) && is_file( (string) get_attached_file( (int) $media['poster'] ) ) ? wp_get_attachment_image_url( (int) $media['poster'], 'large' ) : '';
 	if ( $video ) {
 		pousta_home_start( 'education-videos', 'ویدئوی آموزشی', 'home-sand' );
 		pousta_credit_images( (int) $media['video'] );
@@ -281,6 +299,7 @@ if ( pousta_home_enabled( 'education-videos' ) && ! empty( $media['video'] ) && 
 		$video_caption = get_post_field( 'post_title', (int) $media['video'] );
 		if ( $video_caption ) {
 			echo '<p>' . esc_html( $video_caption ) . '</p>'; }
+		echo '<p class="home-video-text">' . esc_html( $home['video_text'] ) . '</p>';
 		echo '</section>'; }
 }
 // 32 ingredient education uses actual articles rather than invented compatibility claims.
@@ -298,12 +317,14 @@ if ( pousta_home_enabled( 'social-community' ) && ! empty( $contact['social'] ) 
 	} echo '</section>';
 }
 // 35–36 only configured truthful information and existing account route.
-if ( pousta_home_enabled( 'shopping-delivery' ) && get_privacy_policy_url() ) {
+if ( pousta_home_enabled( 'shopping-delivery' ) && ! empty( $home['shopping'] ) ) {
 	pousta_home_start( 'shopping-delivery', 'اطلاعات خرید' );
-	printf( '<a href="%s">%s</a>', esc_url( get_privacy_policy_url() ), esc_html__( 'حریم خصوصی', 'pousta' ) );
+	echo '<p>' . esc_html( $home['shopping'] ) . '</p>';
 	echo '</section>'; }
-if ( pousta_home_enabled( 'support-tracking' ) && ( ! empty( $contact['phone'] ) || pousta_wc_page_url( 'myaccount' ) ) ) {
+if ( pousta_home_enabled( 'support-tracking' ) && ( ! empty( $home['support'] ) || ! empty( $contact['phone'] ) || pousta_wc_page_url( 'myaccount' ) ) ) {
 	pousta_home_start( 'support-tracking', 'پشتیبانی و حساب کاربری', 'home-sand' );
+	if ( ! empty( $home['support'] ) ) {
+		echo '<p>' . esc_html( $home['support'] ) . '</p>'; }
 	if ( ! empty( $contact['phone'] ) ) {
 		echo '<p>' . esc_html( $contact['phone'] ) . '</p>';
 	} if ( pousta_wc_page_url( 'myaccount' ) ) {

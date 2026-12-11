@@ -33,7 +33,7 @@ function pousta_home_enabled( $key ) {
  * @param array  $attrs Image attributes.
  */
 function pousta_home_image( $id, $size = 'large', $attrs = array() ) {
-	if ( $id && wp_attachment_is_image( $id ) ) {
+	if ( $id && wp_attachment_is_image( $id ) && is_file( (string) get_attached_file( $id ) ) ) {
 		pousta_credit_images( $id );
 		echo wp_get_attachment_image( $id, $size, false, $attrs );
 	}
@@ -148,7 +148,7 @@ function pousta_home_brand_products( $brand ) {
  * @param string $param Optional catalog filter parameter.
  */
 function pousta_home_terms( $section, $taxonomy, $title, $param = '' ) {
-	if ( ! pousta_home_enabled( $section ) || ! taxonomy_exists( $taxonomy ) ) {
+	if ( ! pousta_home_enabled( $section ) || ! taxonomy_exists( $taxonomy ) || ( $param && ! pousta_wc_page_url( 'shop' ) ) ) {
 		return; }
 	$terms = get_terms(
 		array(
@@ -192,9 +192,9 @@ function pousta_home_hero() {
 	echo '<div class="home-track" id="home-track" tabindex="0" aria-label="' . esc_attr__( 'اسلایدهای معرفی', 'pousta' ) . '">';
 	foreach ( $slides as $index => $slide ) {
 		echo '<article class="home-slide"><div class="home-slide-media">';
-		$desktop    = ! empty( $slide['desktop'] ) ? (int) $slide['desktop'] : (int) $slide['mobile'];
+		$desktop    = ! empty( $slide['desktop'] ) ? (int) $slide['desktop'] : ( ! empty( $slide['mobile'] ) ? (int) $slide['mobile'] : 0 );
 		$mobile     = ! empty( $slide['mobile'] ) ? (int) $slide['mobile'] : $desktop;
-		$mobile_src = wp_get_attachment_image_src( $mobile, 'large' );
+		$mobile_src = $mobile && wp_attachment_is_image( $mobile ) && is_file( (string) get_attached_file( $mobile ) ) ? wp_get_attachment_image_src( $mobile, 'large' ) : false;
 		if ( $mobile !== $desktop && $mobile_src ) {
 			pousta_credit_images( $mobile );
 			echo '<picture><source media="(max-width: 767px)" srcset="' . esc_url( $mobile_src[0] ) . '">'; }
@@ -227,6 +227,9 @@ function pousta_home_hero() {
 
 /** Configured promotional images and links. */
 function pousta_home_promotions() {
+	if ( ! pousta_home_enabled( 'promotional-banners' ) ) {
+		return;
+	}
 	$settings = pousta_get_settings( 'promotion' );
 	$slots    = isset( $settings['slots'] ) && is_array( $settings['slots'] ) ? array_slice( $settings['slots'], 0, 8 ) : array();
 	$slots    = array_filter(
