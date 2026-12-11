@@ -89,3 +89,8 @@ Provisional category paths, subject to actual catalog and P03 review: `sunscreen
 ## P04 shared elements (supersedes the historical preliminary status above)
 
 Actual `_8` header/footer/card and menu/catalog/cart drawers were inspected in local Edge; shared header/footer/card/bottom-nav markup was also located in `_1`–`_7`, and the guide and `_7` were inspected. P04 maps the dark rounded header, centered identity, local search, reference order of mobile home/shop/routine/cart/account, compact card and dark footer to `header.php`, `footer.php`, `template-parts/storefront/navigation.php` and `template-parts/product/card.php`. Native routes and bounded category/brand term links replace prototype anchors/mock data. Unavailable wishlist and routine use honest dialogs. The catalog drawer exposes existing category/brand links; full product filtering/catalog belongs to P05. Cart uses WC mini-cart and its nonce-bearing native removal link with full reload. No full homepage or later feature was implemented. Original demo/reference photos were not imported from the prototype.
+
+
+## P05 catalog adaptation
+
+Private `_7/code.html` was opened in Edge at 390 and 1280 with remote prototype assets blocked, alongside source and shared guide inspection. The native catalog keeps the breadcrumb, sand heading panel, contextual category chips, real WC count/sort and two/four-column cards; an accessible filter dialog adds a missing real state. Prototype prices, promises and client-only data are not copied. Product image credits are consolidated in the footer on catalog screens. The prototype sample assets and screenshots remain private.
