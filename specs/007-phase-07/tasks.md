@@ -15,3 +15,12 @@
 - [x] C03 HIGH — Focused reference comparison and mobile/desktop visual pass; remaining design findings recorded rather than treated as a pass.
 - [ ] C04 HIGH — Runtime regression and design evaluator recorded; video remains hidden pending a verified full text alternative or captions, so accessible educational media acceptance remains open.
 - [x] C05 LOW — Screenshot ZIP, map and handoff prepared; exact final pushed SHA and CI are recorded in the PR after the commit.
+
+## P07 correction 02
+
+- [x] D01 MEDIUM — Inspected reviewed branch, private reference and baseline captures; no uncommitted owner changes.
+- [ ] D02 HIGH — Compact benefits, native category thumbnails/fallback, hero controls and search completed; fuller reference hero accent/composition remains for visual review.
+- [ ] D03 HIGH — Card spacing, prices and sparse shelves improved; 25 demo products still share 9 distinct source photos, with conceptual lifestyle images rather than distinct packshots.
+- [ ] D04 MEDIUM — Optional owned illustrative split media, featured article, gallery crop and clay routine panel added; additional visual refinement and safe business content remain.
+- [ ] D05 HIGH — Scoped browser and automated checks, touch swipe, button index and two native variation selections/reset passed; broader visual/accessibility checks remain open. Video remains hidden until actual P10/release verification.
+- [x] D06 LOW — Report, map, handoff and private screenshot ZIP updated; final remote SHA and CI results must be recorded in PR after commit.

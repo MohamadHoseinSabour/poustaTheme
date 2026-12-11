@@ -165,9 +165,31 @@ function pousta_home_terms( $section, $taxonomy, $title, $param = '' ) {
 		$url = $param ? add_query_arg( $param, $term->term_id, pousta_wc_page_url( 'shop' ) ) : get_term_link( $term );
 		if ( is_wp_error( $url ) || ! $url ) {
 			continue; }
-		printf( '<li><a href="%s">%s</a></li>', esc_url( $url ), esc_html( $term->name ) );
+		echo '<li><a href="' . esc_url( $url ) . '">';
+		if ( 'product_cat' === $taxonomy ) {
+			$thumbnail = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+			echo '<span class="home-term-image">';
+			if ( $thumbnail ) {
+				pousta_home_image(
+					$thumbnail,
+					'thumbnail',
+					array(
+						'alt'     => '',
+						'loading' => 'lazy',
+					)
+				);
+			} else {
+				echo '<span aria-hidden="true">' . esc_html( mb_substr( $term->name, 0, 1 ) ) . '</span>';
+			}
+			echo '</span>';
+		}
+		echo '<span>' . esc_html( $term->name ) . '</span></a></li>';
 	}
-	echo '</ul></section>';
+	echo '</ul>';
+	if ( 'product_cat' === $taxonomy && pousta_wc_page_url( 'shop' ) ) {
+		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( pousta_wc_page_url( 'shop' ) ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
+	}
+	echo '</section>';
 }
 
 /** Render the configured hero; scrolling works without JavaScript. */
@@ -220,7 +242,7 @@ function pousta_home_hero() {
 	}
 	echo '</div>';
 	if ( count( $slides ) > 1 ) {
-		echo '<div class="home-slider-controls" hidden><button type="button" data-hero-prev aria-label="' . esc_attr__( 'اسلاید قبلی', 'pousta' ) . '">‹</button><span data-hero-status aria-live="polite"></span><button type="button" data-hero-next aria-label="' . esc_attr__( 'اسلاید بعدی', 'pousta' ) . '">›</button></div>';
+		echo '<div class="home-slider-controls" hidden><button type="button" data-hero-prev aria-label="' . esc_attr__( 'اسلاید قبلی', 'pousta' ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><span data-hero-status aria-live="polite" dir="ltr"></span><button type="button" data-hero-next aria-label="' . esc_attr__( 'اسلاید بعدی', 'pousta' ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>';
 	}
 	echo '</section>';
 }
@@ -272,5 +294,8 @@ function pousta_home_shelf( $id, $title, $products, $optional = true ) {
 		return; }
 	pousta_home_start( $id, $title );
 	pousta_home_cards( $products );
+	if ( pousta_wc_page_url( 'shop' ) ) {
+		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( pousta_wc_page_url( 'shop' ) ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
+	}
 	echo '</section>';
 }

@@ -109,7 +109,7 @@ The order number below is the 39-section owner inventory; source `data-section-i
 |---|---|---|---|
 | 01 / 03 | `hero` | MODIFY: hero.slides; fallback shop; «دیدن محصولات» | rendered |
 | 02 / 04 | `trust-bar` | MODIFY: up to four truthful homepage.benefits, toggle | rendered: four demo entries |
-| 03 / 05 | `categories` | KEEP: product_cat terms and archive links; «دسته‌بندی محصولات» | rendered |
+| 03 / 05 | `categories` | KEEP: product_cat terms, native thumbnails when configured, labeled circular fallback and real shop link | rendered; local terms without thumbnails use fallback |
 | 04 / 06 | `flash-deals` | MODIFY: bounded recent WC products filtered by current sale; «پیشنهادهای دارای تخفیف» | rendered |
 | 05 / 07 | `promotional-banners` | MODIFY: promotion.slots enabled image/link; «پیشنهادهای منتخب» | rendered |
 | 06 / 08 | `best-sellers` | MODIFY: merchandising.featured, eligible products; «منتخب پوستا» | rendered |
@@ -137,7 +137,7 @@ The order number below is the 39-section owner inventory; source `data-section-i
 | 28 / 30 | `behind-scenes` | MODIFY: configured local gallery with explicit behind-scenes caption; «پشت صحنه» | hidden: empty |
 | 29 / 31 | `authenticity` | MODIFY: configured official footer badges/links only; «پیوندهای رسمی» | hidden: empty |
 | 30 / 32 | `magazine` | KEEP: published WP posts and real single-post URLs; «از مجله پوستا» | rendered |
-| 31 / 33 | `education-videos` | MODIFY: configured local video/poster, source credit and complete verified text alternative | hidden: audio content and alternative not verified |
+| 31 / 33 | `education-videos` | DEFER-FUNCTION: P10 and release gate must verify captions and full media-specific text alternative; arbitrary text does not enable video | hidden |
 | 32 / 34 | `ingredient-guide` | MODIFY: existing WP article; «مطالعه درباره مراقبت پوست» | rendered |
 | 33 / 35 | `social-community` | KEEP: configured contact.social links; «شبکه‌های اجتماعی» | hidden: empty |
 | 34 / 36 | `loyalty-club` | REMOVE: excluded points/rewards | removed |

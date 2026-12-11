@@ -221,11 +221,13 @@ function pousta_settings_schema() {
 		'homepage'      => array(
 			'label'  => 'محتوای صفحه اصلی',
 			'fields' => array(
-				'benefits'     => $repeat( 'چهار مزیت واقعی فروشگاه', 4, array( 'text' => $text( 'متن مزیت', 120 ) ) ),
-				'shopping'     => $area( 'اطلاعات خرید و ارسال', 1200 ),
-				'consultation' => $area( 'معرفی مشاوره', 800 ),
-				'support'      => $area( 'معرفی پشتیبانی', 800 ),
-				'video_text'   => $area( 'متن جایگزین کامل و تأییدشده ویدیو', 3000 ),
+				'benefits'        => $repeat( 'چهار مزیت واقعی فروشگاه', 4, array( 'text' => $text( 'متن مزیت', 120 ) ) ),
+				'shopping'        => $area( 'اطلاعات خرید و ارسال', 1200 ),
+				'consultation'    => $area( 'معرفی مشاوره', 800 ),
+				'support'         => $area( 'معرفی پشتیبانی', 800 ),
+				'story_image'     => $image( 'تصویر مفهومی داستان پوستا' ),
+				'institute_image' => $image( 'تصویر مفهومی معرفی مجموعه' ),
+				'video_text'      => $area( 'متن جایگزین کامل و تأییدشده ویدیو', 3000 ),
 			),
 		),
 		'footer'        => array(

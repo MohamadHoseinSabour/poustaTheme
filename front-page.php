@@ -27,7 +27,7 @@ if ( pousta_home_enabled( 'trust-bar' ) && ! empty( $home['benefits'] ) && is_ar
 		pousta_home_start( 'trust-bar', 'همراه شما در خرید' );
 		echo '<ul class="home-benefits">';
 		foreach ( $benefits as $benefit ) {
-			echo '<li>' . esc_html( $benefit['text'] ) . '</li>';
+			echo '<li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg><span>' . esc_html( $benefit['text'] ) . '</span></li>';
 		}
 		echo '</ul></section>';
 	}
@@ -87,7 +87,18 @@ if ( pousta_home_enabled( 'consultation-hub' ) && ( ! empty( $home['consultation
 // 13–15 story, fictional or actual configured team, and institute introduction.
 if ( pousta_home_enabled( 'our-story' ) && ! empty( $contact['about'] ) ) {
 	pousta_home_start( 'our-story', 'درباره پوستا', 'home-sand' );
-	echo '<p>' . esc_html( $contact['about'] ) . '</p></section>';
+	echo '<div class="home-split"><div>';
+	echo '<p>' . esc_html( $contact['about'] ) . '</p></div>';
+	if ( ! empty( $home['story_image'] ) ) {
+		pousta_home_image(
+			(int) $home['story_image'],
+			'large',
+			array(
+				'loading' => 'lazy',
+			)
+		);
+	}
+	echo '</div></section>';
 }
 if ( pousta_home_enabled( 'meet-the-team' ) && ! empty( $contact['team'] ) && is_array( $contact['team'] ) ) {
 	pousta_home_start( 'meet-the-team', 'آشنایی با مجموعه' );
@@ -109,7 +120,17 @@ if ( pousta_home_enabled( 'meet-the-team' ) && ! empty( $contact['team'] ) && is
 }
 if ( pousta_home_enabled( 'institute' ) && ! empty( $contact['institute'] ) ) {
 	pousta_home_start( 'institute', 'معرفی مجموعه', 'home-olive' );
-	echo '<p>' . esc_html( $contact['institute'] ) . '</p></section>'; }
+	echo '<div class="home-split"><div><p>' . esc_html( $contact['institute'] ) . '</p></div>';
+	if ( ! empty( $home['institute_image'] ) ) {
+		pousta_home_image(
+			(int) $home['institute_image'],
+			'large',
+			array(
+				'loading' => 'lazy',
+			)
+		);
+	}
+	echo '</div></section>'; }
 // 16–17 selected and seasonal products.
 $expert = pousta_home_curated( isset( $merch['expert'] ) && is_array( $merch['expert'] ) ? $merch['expert'] : array() );
 pousta_home_shelf( 'expert-picks', 'پیشنهادهای منتخب مجموعه', $expert );
@@ -287,21 +308,7 @@ if ( pousta_home_enabled( 'magazine' ) && $pousta_posts ) {
 		echo '</article>';
 	} echo '</div></section>';
 }
-if ( pousta_home_enabled( 'education-videos' ) && ! empty( $home['video_text'] ) && ! empty( $media['video'] ) && str_starts_with( (string) get_post_mime_type( (int) $media['video'] ), 'video/' ) && is_file( (string) get_attached_file( (int) $media['video'] ) ) ) {
-	$video  = wp_get_attachment_url( (int) $media['video'] );
-	$poster = ! empty( $media['poster'] ) && wp_attachment_is_image( (int) $media['poster'] ) && is_file( (string) get_attached_file( (int) $media['poster'] ) ) ? wp_get_attachment_image_url( (int) $media['poster'], 'large' ) : '';
-	if ( $video ) {
-		pousta_home_start( 'education-videos', 'ویدئوی آموزشی', 'home-sand' );
-		pousta_credit_images( (int) $media['video'] );
-		if ( ! empty( $media['poster'] ) ) {
-			pousta_credit_images( (int) $media['poster'] );
-		} printf( '<video controls preload="none" src="%s"%s></video>', esc_url( $video ), $poster ? ' poster="' . esc_url( $poster ) . '"' : '' );
-		$video_caption = get_post_field( 'post_title', (int) $media['video'] );
-		if ( $video_caption ) {
-			echo '<p>' . esc_html( $video_caption ) . '</p>'; }
-		echo '<p class="home-video-text">' . esc_html( $home['video_text'] ) . '</p>';
-		echo '</section>'; }
-}
+// P10/release gate must verify captions and the complete alternative against the actual media.
 // 32 ingredient education uses actual articles rather than invented compatibility claims.
 if ( pousta_home_enabled( 'ingredient-guide' ) && $pousta_posts ) {
 	pousta_home_start( 'ingredient-guide', 'مطالعه درباره مراقبت پوست', 'home-olive' );
