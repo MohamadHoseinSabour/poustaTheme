@@ -101,6 +101,18 @@ function pousta_media_credit( $attachment_id ) {
 	printf( '<small class="pousta-credit">%s · <a href="%s">%s</a> · <a href="%s">%s</a>%s</small>', esc_html( $parts[0] ), esc_url( $parts[2] ), esc_html__( 'منبع تصویر', 'pousta' ), esc_url( $licenses[ $parts[1] ] ), esc_html( $parts[1] ), 'CC BY 2.0' === $parts[1] ? esc_html__( ' · نسخه کوچک‌شده', 'pousta' ) : '' );
 }
 
+/** Collect attachment IDs displayed by reusable product cards.
+ *
+ * @param int $id Attachment ID, or zero to read the list.
+ * @return int[] Collected IDs.
+ */
+function pousta_credit_images( $id = 0 ) {
+	static $images = array();
+	if ( $id > 0 ) {
+		$images[] = $id; }
+	return $images;
+}
+
 /** Keep credits reachable on native WooCommerce views using demo images. */
 function pousta_demo_image_credits() {
 	global $wp_query;
@@ -116,6 +128,19 @@ function pousta_demo_image_credits() {
 		foreach ( WC()->cart->get_cart() as $item ) {
 			if ( isset( $item['data'] ) && $item['data'] instanceof WC_Product ) {
 				$images[] = (int) $item['data']->get_image_id();
+			}
+		}
+	}
+	if ( function_exists( 'is_product' ) && is_product() && function_exists( 'wc_get_product' ) ) {
+		$single = wc_get_product( get_queried_object_id() );
+		if ( $single ) {
+			$images = array_merge( $images, $single->get_gallery_image_ids(), pousta_credit_images() );
+			if ( $single->is_type( 'variable' ) ) {
+				foreach ( array_slice( $single->get_children(), 0, 40 ) as $child_id ) {
+					$child = wc_get_product( $child_id );
+					if ( $child ) {
+						$images[] = (int) $child->get_image_id(); }
+				}
 			}
 		}
 	}
