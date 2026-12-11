@@ -11,11 +11,11 @@ $account = pousta_wc_page_url( 'myaccount' );
 $journal = pousta_journal_url();
 ?>
 <nav class="bottom-nav" aria-label="<?php esc_attr_e( 'ناوبری سریع موبایل', 'pousta' ); ?>">
-	<a href="<?php echo esc_url( home_url( '/' ) ); ?>" <?php echo is_front_page() ? 'aria-current="page"' : ''; ?>><?php pousta_icon( 'home' ); ?><span><?php esc_html_e( 'خانه', 'pousta' ); ?></span></a>
+	<a href="<?php echo esc_url( home_url( '/' ) ); ?>" <?php echo is_front_page() && ! ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) ? 'aria-current="page"' : ''; ?>><?php pousta_icon( 'home' ); ?><span><?php esc_html_e( 'خانه', 'pousta' ); ?></span></a>
 	<?php
 	if ( $shop ) :
 		?>
-		<a href="<?php echo esc_url( $shop ); ?>" <?php echo function_exists( 'is_shop' ) && is_shop() ? 'aria-current="page"' : ''; ?>><?php pousta_icon( 'shop' ); ?><span><?php esc_html_e( 'فروشگاه', 'pousta' ); ?></span></a>
+		<a href="<?php echo esc_url( $shop ); ?>" <?php echo function_exists( 'is_woocommerce' ) && is_woocommerce() ? 'aria-current="page"' : ''; ?>><?php pousta_icon( 'shop' ); ?><span><?php esc_html_e( 'فروشگاه', 'pousta' ); ?></span></a>
 		<?php
 else :
 	?>

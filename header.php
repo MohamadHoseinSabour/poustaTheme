@@ -93,7 +93,7 @@ endif;
 			</nav>
 			<form class="shell-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 				<label class="shell-search-label" for="pousta-search"><?php esc_html_e( 'جستجو', 'pousta' ); ?></label>
-				<input id="pousta-search" type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'محصول یا برند…', 'pousta' ); ?>">
+				<input id="pousta-search" type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'جستجوی محصول…', 'pousta' ); ?>">
 				<?php
 				if ( function_exists( 'WC' ) ) :
 					?>

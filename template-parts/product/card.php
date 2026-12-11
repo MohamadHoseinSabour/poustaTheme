@@ -31,7 +31,7 @@ $pousta_brands      = get_the_terms( $pousta_product_id, 'product_brand' );
 		<button class="card-wish" type="button" data-drawer="pousta-wishlist" aria-controls="pousta-wishlist" aria-expanded="false" aria-label="<?php esc_attr_e( 'علاقه‌مندی‌ها هنوز در دسترس نیست', 'pousta' ); ?>"><?php pousta_icon( 'heart' ); ?></button>
 	</div>
 	<?php
-	if ( $pousta_image ) {
+	if ( $pousta_image && ! ( function_exists( 'is_woocommerce' ) && is_woocommerce() && ! is_product() ) ) {
 		pousta_media_credit( $pousta_image ); }
 	?>
 	<div class="card-copy">
@@ -39,7 +39,7 @@ $pousta_brands      = get_the_terms( $pousta_product_id, 'product_brand' );
 		if ( is_array( $pousta_brands ) && ! empty( $pousta_brands ) ) :
 			?>
 			<span class="card-brand"><?php echo esc_html( $pousta_brands[0]->name ); ?></span><?php endif; ?>
-		<h3><a href="<?php echo esc_url( $pousta_product_url ); ?>"><?php echo esc_html( $pousta_product->get_name() ); ?></a></h3>
+		<h2><a href="<?php echo esc_url( $pousta_product_url ); ?>"><?php echo esc_html( $pousta_product->get_name() ); ?></a></h2>
 		<?php if ( $pousta_product->get_rating_count() > 0 && function_exists( 'wc_get_rating_html' ) ) : ?>
 			<?php echo wp_kses_post( wc_get_rating_html( $pousta_product->get_average_rating(), $pousta_product->get_rating_count() ) ); ?>
 		<?php endif; ?>
