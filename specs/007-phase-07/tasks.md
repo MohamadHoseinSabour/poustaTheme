@@ -18,6 +18,8 @@
 
 ## P07 correction 02
 
+Reviewer accepts the functional MVP for continuation at `a692748e88857918694aaa121cecf942e14fdf3d`; the unchecked items below are explicitly deferred to P10/P11/P12 and release, not represented as passed or waived.
+
 - [x] D01 MEDIUM — Inspected reviewed branch, private reference and baseline captures; no uncommitted owner changes.
 - [ ] D02 HIGH — Compact benefits, native category thumbnails/fallback, hero controls and search completed; fuller reference hero accent/composition remains for visual review.
 - [ ] D03 HIGH — Card spacing, prices and sparse shelves improved; 25 demo products still share 9 distinct source photos, with conceptual lifestyle images rather than distinct packshots.
