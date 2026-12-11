@@ -94,3 +94,4 @@ html { scrollbar-gutter: stable; }
 @media (max-width: 782px) { .admin-bar .skip-link:focus { inset-block-start: calc(1rem + 46px); } }
 
 .card-copy h2 a { display: flex; align-items: center; min-height: 44px; }
+.wc-block-components-notice-banner:focus-visible { outline: 3px solid #b65f45; outline-offset: 3px; }
