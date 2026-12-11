@@ -11,11 +11,12 @@ foreach ( $options as $name => $hash ) {
 	delete_option( $name );
 }
 delete_option( '_pousta_demo_settings' );
+delete_option( '_pousta_demo_p07c01' );
 foreach ( $posts as $id ) {
 	if ( ! get_post( $id ) || 'attachment' === get_post_type( $id ) || ! get_post_meta( $id, '_pousta_demo_key', true ) ) { continue; }
 	wp_delete_post( $id, true );
 }
-foreach ( array( 'product_brand', 'pa_size', 'category' ) as $taxonomy ) {
+foreach ( array( 'product_brand', 'product_cat', 'pa_size', 'category' ) as $taxonomy ) {
 	$terms = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false, 'meta_key' => '_pousta_demo', 'meta_value' => '1' ) );
 	if ( is_wp_error( $terms ) ) { continue; }
 	foreach ( $terms as $term ) { if ( 0 === (int) $term->count ) { wp_delete_term( $term->term_id, $taxonomy ); } }

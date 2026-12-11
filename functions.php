@@ -15,6 +15,7 @@ require_once get_template_directory() . '/inc/storefront.php';
 require_once get_template_directory() . '/inc/catalog.php';
 require_once get_template_directory() . '/inc/recommendations.php';
 require_once get_template_directory() . '/inc/product.php';
+require_once get_template_directory() . '/inc/home.php';
 
 /** Register core theme support. */
 function pousta_setup() {

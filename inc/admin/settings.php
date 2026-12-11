@@ -68,6 +68,10 @@ function pousta_settings_schema() {
 	);
 	$sections = array();
 	foreach ( array(
+		'trust-bar'           => 'مزیت‌های فروشگاه',
+		'promotional-banners' => 'بنرهای صفحه اصلی',
+		'best-sellers'        => 'محصولات منتخب',
+		'trending-restocked'  => 'محصولات دیگر',
 		'categories'          => 'دسته‌بندی‌ها',
 		'flash-deals'         => 'پیشنهادها',
 		'popular-brands'      => 'برندها',
@@ -214,6 +218,18 @@ function pousta_settings_schema() {
 				),
 			),
 		),
+		'homepage'      => array(
+			'label'  => 'محتوای صفحه اصلی',
+			'fields' => array(
+				'benefits'        => $repeat( 'چهار مزیت واقعی فروشگاه', 4, array( 'text' => $text( 'متن مزیت', 120 ) ) ),
+				'shopping'        => $area( 'اطلاعات خرید و ارسال', 1200 ),
+				'consultation'    => $area( 'معرفی مشاوره', 800 ),
+				'support'         => $area( 'معرفی پشتیبانی', 800 ),
+				'story_image'     => $image( 'تصویر مفهومی داستان پوستا' ),
+				'institute_image' => $image( 'تصویر مفهومی معرفی مجموعه' ),
+				'video_text'      => $area( 'متن جایگزین کامل و تأییدشده ویدیو', 3000 ),
+			),
+		),
 		'footer'        => array(
 			'label'  => 'پاورقی',
 			'fields' => array(
@@ -271,6 +287,10 @@ function pousta_get_settings( $group ) {
 		return array(); }
 	$value = get_option( 'pousta_' . $group, array() );
 	$value = is_array( $value ) ? $value : array();
+	if ( 'sections' === $group ) {
+		// Preserve the previously unconditional sections for existing installations.
+		$value += array_fill_keys( array( 'trust-bar', 'promotional-banners', 'best-sellers', 'trending-restocked' ), true );
+	}
 	if ( 'chat' === $group ) {
 		$value['enabled']     = false;
 		$value['integration'] = '';
