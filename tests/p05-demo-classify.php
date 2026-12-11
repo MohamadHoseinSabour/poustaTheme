@@ -32,6 +32,7 @@ for ( $n = 1; $n <= 12; $n++ ) {
 	$attributes = $product->get_attributes();
 	$updated = array();
 	foreach ( $map as $taxonomy => $terms ) {
+		if ( in_array( $taxonomy, array( 'pa_routine-step', 'pa_time-of-use' ), true ) && get_post_meta( $product->get_id(), '_pousta_p06_routine_reviewed', true ) ) { continue; }
 		$current = wp_get_object_terms( $product->get_id(), $taxonomy, array( 'fields' => 'ids' ) );
 		if ( is_wp_error( $current ) || ! empty( $current ) || isset( $attributes[ $taxonomy ] ) ) { continue; }
 		$attribute = new WC_Product_Attribute();

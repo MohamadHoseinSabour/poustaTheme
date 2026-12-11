@@ -13,6 +13,8 @@ require_once get_template_directory() . '/inc/admin/settings.php';
 require_once get_template_directory() . '/inc/admin/settings-screen.php';
 require_once get_template_directory() . '/inc/storefront.php';
 require_once get_template_directory() . '/inc/catalog.php';
+require_once get_template_directory() . '/inc/recommendations.php';
+require_once get_template_directory() . '/inc/product.php';
 
 /** Register core theme support. */
 function pousta_setup() {

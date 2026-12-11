@@ -1,0 +1,32 @@
+<?php
+/** Local-only deterministic recommendation integration test; creates and removes only tagged fixtures. */
+if ( ! defined('WP_CLI') || ! WP_CLI || 'localhost' !== wp_parse_url(home_url(),PHP_URL_HOST) || 'local-development' !== getenv('POUSTA_DEMO_ALLOW') ) { throw new Exception('Authorized local WP-CLI only.'); }
+function p06_expect($condition,$label){if(!$condition){throw new Exception('FAIL '.$label);}echo 'PASS '.$label.PHP_EOL;}
+$source=array('category'=>array(1),'skin'=>array('dry'),'concern'=>array('a','b','c'),'ingredient'=>array('x','y','z'),'step'=>array('cleanser'),'time'=>array('both'));
+$candidate=array('category'=>array(1),'skin'=>array('dry'),'concern'=>array('a','b','c'),'ingredient'=>array('x','y','z'),'step'=>array('moisturizer'),'time'=>array('both'));
+$rank=pousta_recommend_score($source,$candidate);p06_expect($rank && 13===$rank['score'],'weights and caps');
+$none=$candidate;$none['category']=array(99);$none['concern']=array();$none['ingredient']=array();p06_expect(null===pousta_recommend_score($source,$none),'no meaningful similarity yields no result');
+$mismatch=$candidate;$mismatch['skin']=array('oily');p06_expect(null===pousta_recommend_score($source,$mismatch),'explicit skin mismatch');
+$unknown=$candidate;$unknown['skin']=array();$rank=pousta_recommend_score($source,$unknown);p06_expect($rank && 10===$rank['score'] && !in_array('نوع پوست مشترک',$rank['reasons'],true),'unknown is not skin match');
+$all=$candidate;$all['skin']=array('suitable-all');p06_expect(pousta_recommend_skin_match($source['skin'],$all['skin']),'explicit suitable-all');
+p06_expect(pousta_recommend_routine_match($source,$candidate,'pm'),'PM cleanser moisturizer');$sun=$candidate;$sun['step']=array('sunscreen');p06_expect(!pousta_recommend_routine_match($source,$sun,'pm') && pousta_recommend_routine_match($source,$sun,'am'),'AM sunscreen not PM');
+$unknown['step']=array('pousta-demo-care');p06_expect(!pousta_recommend_routine_match($source,$unknown),'unknown and obsolete slugs excluded');$bad=$candidate;$bad['concern']=array('other');p06_expect(!pousta_recommend_routine_match($source,$bad),'concern mismatch');
+$marker='pousta-p06-recommend-fixture';$found=get_posts(array('post_type'=>array('product','product_variation'),'post_status'=>'any','numberposts'=>1,'fields'=>'ids','meta_key'=>'_pousta_p06_fixture','meta_value'=>$marker));if($found){throw new Exception('Existing fixtures; refusing test.');}
+$made=array();$out=array();
+try {
+	$base=wc_get_product(25);$category=$base->get_category_ids();$term_skin=get_term_by('slug','dry','pa_skin-type');$term_concern=get_term_by('slug','hydration','pa_skin-concern');
+	foreach(array('tie-a','tie-b','hidden','search','draft','password','out','backorder','no-price','variable-out','variable-ok') as $kind){
+		$is_var=0===strpos($kind,'variable-');$p=$is_var?new WC_Product_Variable():new WC_Product_Simple();$p->set_name('P06 temporary '.$kind);$p->set_status('draft'===$kind?'draft':'publish');$p->set_catalog_visibility(in_array($kind,array('hidden','search'),true)?$kind:'visible');$p->set_category_ids($category);if(!$is_var && 'no-price'!==$kind){$p->set_regular_price('100000');}$p->set_stock_status('out'===$kind?'outofstock':('backorder'===$kind?'onbackorder':'instock'));
+		if($is_var){$size=get_term_by('slug','pousta-demo-50ml','pa_size');$a=new WC_Product_Attribute();$a->set_id(wc_attribute_taxonomy_id_by_name('pa_size'));$a->set_name('pa_size');$a->set_options(array($size->term_id));$a->set_visible(true);$a->set_variation(true);$p->set_attributes(array($a));}
+		$id=$p->save();update_post_meta($id,'_pousta_p06_fixture',$marker);$made[]=$id;$out[$kind]=$id;wp_set_object_terms($id,array((int)$term_skin->term_id),'pa_skin-type');wp_set_object_terms($id,array((int)$term_concern->term_id),'pa_skin-concern');
+		if('password'===$kind){wp_update_post(array('ID'=>$id,'post_password'=>'temporary-p06-test'));}
+		if($is_var){$v=new WC_Product_Variation();$v->set_parent_id($id);$v->set_attributes(array('pa_size'=>'pousta-demo-50ml'));$v->set_regular_price('100000');$v->set_manage_stock(true);$v->set_stock_quantity('variable-out'===$kind?0:2);$vid=$v->save();update_post_meta($vid,'_pousta_p06_fixture',$marker);$made[]=$vid;WC_Product_Variable::sync($id);}
+	}
+	$exclude=array_map(function($p){return $p->get_id();},wc_get_products(array('limit'=>100,'status'=>'publish','return'=>'objects','exclude'=>array_values($out))));
+	$r=pousta_recommend_products($base,'related',array('exclude'=>$exclude));$ids=array_map(function($x){return $x['product']->get_id();},$r);
+	p06_expect(in_array($out['tie-a'],$ids,true)&&in_array($out['tie-b'],$ids,true),'eligible published candidates');p06_expect(array_search($out['tie-a'],$ids,true)<array_search($out['tie-b'],$ids,true),'stable ID tie break');
+	foreach(array('hidden','search','draft','password','out','backorder','no-price','variable-out') as $kind){p06_expect(!in_array($out[$kind],$ids,true),'excluded '.$kind);}p06_expect(pousta_recommend_eligible(wc_get_product($out['variable-ok'])),'eligible variable child');p06_expect(!pousta_recommend_eligible(wc_get_product($out['variable-out'])),'out-of-stock variation');p06_expect(!pousta_recommend_eligible(wc_get_product($out['variable-ok']),50000),'budget excludes variation');
+	p06_expect(!pousta_recommend_products($base,'complementary',array('time'=>'invalid')),'invalid selected time fails closed');p06_expect(!pousta_recommend_products($base,'related',array('max_price'=>-1)),'invalid selected budget fails closed');
+	$real=pousta_recommend_products($base,'complementary',array('time'=>'am'));$real_ids=array_map(function($x){return $x['product']->get_id();},$real);p06_expect(in_array(37,$real_ids,true)&&in_array(42,$real_ids,true),'real AM demo routine');p06_expect(!pousta_recommend_products($base,'complementary',array('time'=>'pm')),'sunscreen has no PM routine');$none=wc_get_product(39);p06_expect(!pousta_recommend_products($none,'complementary'),'treatment missing routine metadata');
+	$r=pousta_recommend_products($base,'related',array('exclude'=>array(37,42,41,28,31)));foreach($r as $entry){p06_expect(!in_array($entry['product']->get_id(),array(37,42,41,28,31),true),'explicit duplicate exclusions');}
+} finally {foreach(array_reverse($made) as $id){if('pousta-p06-recommend-fixture'!==get_post_meta($id,'_pousta_p06_fixture',true)){throw new Exception('Refusing unknown cleanup');}$p=wc_get_product($id);if($p){$p->delete(true);}}echo 'CLEANED '.count($made).' tagged fixture records'.PHP_EOL;}

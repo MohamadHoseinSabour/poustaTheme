@@ -94,3 +94,8 @@ Actual `_8` header/footer/card and menu/catalog/cart drawers were inspected in l
 ## P05 catalog adaptation
 
 Private `_7/code.html` was opened in Edge at 390 and 1280 with remote prototype assets blocked, alongside source and shared guide inspection. The native catalog keeps the breadcrumb, sand heading panel, contextual category chips, real WC count/sort and two/four-column cards; an accessible filter dialog adds a missing real state. Prototype prices, promises and client-only data are not copied. Product image credits are consolidated in the footer on catalog screens. The prototype sample assets and screenshots remain private.
+
+
+## P06 product reference
+
+Private `_6` and shared `_7`/`_8` reference and guide were inspected, including `_6` rendered at 390 and 1280 with remote prototype assets blocked. Native WC 10.5.4 single-product and content templates (versions 1.6.4 and 3.6.0) remain unmodified: gallery, summary, variation, quantity, notices, tabs/reviews and metadata use their original hooks. A sand buying panel, brand, local native gallery controls, shared cards and bounded recommendation shelves adapt the reference; mock benefits, ratings, inventory and price are not copied. Native upsell/related callbacks are replaced by the automatic service; extension actions remain. The P05 catalog and real sample product screenshots remain local and ignored.
