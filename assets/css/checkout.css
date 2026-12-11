@@ -1,0 +1,23 @@
+.woocommerce-cart main, .woocommerce-checkout main { padding-block: 20px 70px; }
+.woocommerce-cart main > article > h1, .woocommerce-checkout main > article > h1 { font-size: clamp(1.3rem, 3vw, 2rem); }
+.woocommerce-cart .woocommerce, .woocommerce-checkout .woocommerce { color: var(--pousta-header); }
+.woocommerce-cart .wc-block-cart, .woocommerce-checkout form.checkout, .pousta-auth-required, .woocommerce-order { background: #fff; padding: 20px; border-radius: 22px; }
+.pousta-auth-required { line-height: 2; }
+.pousta-auth-required a.button { display: inline-flex; background: #55643c; color: #fff; padding: 10px 20px; border-radius: 999px; text-decoration: none; }
+.woocommerce-checkout input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), .woocommerce-checkout select, .woocommerce-checkout textarea { max-width: 100%; min-height: 44px; border: 1px solid #d6d8ca; border-radius: 14px; padding: 8px; }
+.woocommerce-checkout .form-row { scroll-margin-block: 24px 100px; }
+.woocommerce-checkout .woocommerce-checkout-review-order-table, .woocommerce-order table { width: 100%; }
+.woocommerce-cart .wc-block-components-totals-wrapper, .woocommerce-checkout #order_review { border-radius: 18px; }
+.woocommerce-cart .wc-block-components-product-price, .woocommerce-checkout .amount { unicode-bidi: isolate; }
+.woocommerce-cart :focus-visible, .woocommerce-checkout :focus-visible { outline: 3px solid #b66347; outline-offset: 3px; }
+.woocommerce-cart .site-header :focus-visible, .woocommerce-checkout .site-header :focus-visible { outline-color: #fff; }
+.woocommerce-cart .wc-block-components-notice-banner:focus { outline: 3px solid #55643c; outline-offset: 3px; }
+.woocommerce-cart ul.wc-block-grid__products { margin-inline: 0; width: 100%; }
+.woocommerce-checkout #payment #place_order, .woocommerce-cart .wc-block-cart__submit-button { background: #55643c; color: #fff; border-radius: 999px; min-height: 44px; }
+.woocommerce-checkout #payment { background: #f3f4ea; border-radius: 16px; }
+.woocommerce-checkout #customer_details .col-1, .woocommerce-checkout #customer_details .col-2 { float: none; width: 100%; }
+@media (min-width: 900px) {
+  .woocommerce-checkout form.checkout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 12px 32px; align-items: start; }
+  .woocommerce-checkout #customer_details { grid-row: span 2; }
+  .woocommerce-checkout #order_review_heading, .woocommerce-checkout #order_review { grid-column: 2; }
+}
