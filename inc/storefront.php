@@ -21,7 +21,7 @@ function pousta_wc_page_url( $page ) {
 /** Return the actual posts index URL when it is publicly reachable. */
 function pousta_journal_url() {
 	if ( 'posts' === get_option( 'show_on_front' ) ) {
-		return home_url( '/' );
+		return file_exists( get_template_directory() . '/front-page.php' ) ? '' : home_url( '/' );
 	}
 	$id = (int) get_option( 'page_for_posts' );
 	if ( $id > 0 && 'publish' === get_post_status( $id ) ) {
@@ -93,8 +93,10 @@ function pousta_media_credit( $attachment_id ) {
 	$credit   = get_post_field( 'post_excerpt', $attachment_id );
 	$parts    = array_map( 'trim', explode( ';', $credit ) );
 	$licenses = array(
-		'CC0'       => 'https://creativecommons.org/publicdomain/zero/1.0/',
-		'CC BY 2.0' => 'https://creativecommons.org/licenses/by/2.0/',
+		'CC0'          => 'https://creativecommons.org/publicdomain/zero/1.0/',
+		'CC BY 2.0'    => 'https://creativecommons.org/licenses/by/2.0/',
+		'CC BY 3.0'    => 'https://creativecommons.org/licenses/by/3.0/',
+		'CC BY-SA 3.0' => 'https://creativecommons.org/licenses/by-sa/3.0/',
 	);
 	if ( count( $parts ) < 3 || ! isset( $licenses[ $parts[1] ] ) ) {
 		return; }
@@ -144,6 +146,7 @@ function pousta_demo_image_credits() {
 			}
 		}
 	}
+	$images = array_merge( $images, pousta_credit_images() );
 	$images = array_filter(
 		array_unique( $images ),
 		static function ( $image ) {

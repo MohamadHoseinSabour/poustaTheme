@@ -32,7 +32,7 @@ $pousta_title_tag   = isset( $args['heading_level'] ) && 3 === (int) $args['head
 		<button class="card-wish" type="button" data-drawer="pousta-wishlist" aria-controls="pousta-wishlist" aria-expanded="false" aria-label="<?php esc_attr_e( 'علاقه‌مندی‌ها هنوز در دسترس نیست', 'pousta' ); ?>"><?php pousta_icon( 'heart' ); ?></button>
 	</div>
 	<?php
-	if ( $pousta_image && function_exists( 'is_product' ) && is_product() ) {
+	if ( $pousta_image && ( is_front_page() || ( function_exists( 'is_product' ) && is_product() ) ) ) {
 		pousta_credit_images( $pousta_image );
 	} elseif ( $pousta_image && ! ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) ) {
 		pousta_media_credit( $pousta_image );
