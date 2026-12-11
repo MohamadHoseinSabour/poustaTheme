@@ -1,5 +1,7 @@
 # P08 tasks
 
+Owner-supplied P09 instruction accepts functional MVP at `c09accadc1e0e29fc90f1508ae2619f4bc20ac17` for continuation only. Unverified provider, callback, order-pay and full authenticated Store API shipping paths remain explicit release gates, not passes.
+
 - [x] T01 MEDIUM — P07 reviewed a692748, docs-only closeout 61a8d7a, successful CI 48785852004/48785860196, merged f5d7e3a; new branch from main.
 - [x] T02 MEDIUM — Inspect _5 and real WC configuration; cart Block, classic checkout, HPOS, no enabled gateway/shipping, SMS plugin active.
 - [x] T03 MEDIUM — Native Cart Block retained; simple/variable cart, quantity, totals, valid/invalid coupon, removal and overstock rejection tested.
