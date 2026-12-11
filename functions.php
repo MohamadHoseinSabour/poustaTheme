@@ -12,6 +12,7 @@ require_once get_template_directory() . '/inc/admin/catalog-screen.php';
 require_once get_template_directory() . '/inc/admin/settings.php';
 require_once get_template_directory() . '/inc/admin/settings-screen.php';
 require_once get_template_directory() . '/inc/storefront.php';
+require_once get_template_directory() . '/inc/catalog.php';
 
 /** Register core theme support. */
 function pousta_setup() {
@@ -33,6 +34,7 @@ add_action( 'after_setup_theme', 'pousta_setup' );
 function pousta_enqueue_assets() {
 	$theme_version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-base', get_template_directory_uri() . '/assets/css/base.css', array(), $theme_version );
+	wp_enqueue_style( 'pousta-catalog', get_template_directory_uri() . '/assets/css/catalog.css', array( 'pousta-shell' ), $theme_version );
 	wp_enqueue_style( 'pousta-shell', get_template_directory_uri() . '/assets/css/shell.css', array( 'pousta-base' ), $theme_version );
 	wp_enqueue_script( 'pousta-drawers', get_template_directory_uri() . '/assets/js/drawers.js', array(), $theme_version, true );
 }

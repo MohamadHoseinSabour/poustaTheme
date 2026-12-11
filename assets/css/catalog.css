@@ -1,0 +1,27 @@
+.pousta-catalog-page ul.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 22px 0; list-style: none; }
+.pousta-catalog-page ul.products[class*="columns-"] li.product, .pousta-catalog-page ul.products li.product { float: none; width: 100%; margin: 0; min-width: 0; }
+.catalog-filter-button, .catalog-apply { min-height: 44px; padding: 9px 20px; border: 0; border-radius: 12px; background: var(--pousta-olive); color: #fff; }
+.catalog-filter-form { display: grid; gap: 10px; }
+.catalog-filter-form label { font-weight: 700; }
+.catalog-filter-form select, .catalog-filter-form input:not([type="checkbox"]) { width: 100%; }
+.catalog-stock { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.catalog-filter-form a { padding-block: 10px; }
+.pousta-catalog-page .woocommerce-result-count, .pousta-catalog-page .woocommerce-ordering { float: none; display: inline-block; margin-inline: 8px; }
+@media (min-width: 768px) { .pousta-catalog-page ul.products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+@media (min-width: 1024px) { .pousta-catalog-page ul.products { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.catalog-intro { color: #4e5944; margin: 0 0 14px; }
+.catalog-categories { display: flex; gap: 8px; overflow-x: auto; padding-block: 4px 12px; }
+.catalog-categories a { display: inline-flex; align-items: center; min-height: 44px; flex: none; padding: 8px 14px; border-radius: 30px; background: #fff; color: var(--pousta-ink); text-decoration: none; }
+.catalog-categories a[aria-current="page"] { background: var(--pousta-olive); color: #fff; }
+.pousta-catalog-page ul.products::before, .pousta-catalog-page ul.products::after { display: none; }
+
+.catalog-heading { background: var(--pousta-sand); border-radius: 24px; padding: 20px; margin-block: 22px; }
+.catalog-heading h1 { font-size: clamp(1.2rem, 2.5vw, 1.7rem); margin: 8px 0; }
+.catalog-eyebrow { display: inline-block; background: #fffaf4; padding: 2px 12px; border-radius: 20px; color: #536049; font-size: .8rem; }
+.catalog-heading .catalog-categories { padding-block-end: 0; }
+
+.pousta-catalog-page .woocommerce-breadcrumb, .pousta-catalog-page .woocommerce-breadcrumb a { color: #4c5942; }
+.pousta-catalog-page nav.woocommerce-pagination ul li span.current { color: #fff; background: var(--pousta-olive-dark); }
+.pousta-catalog-page .woocommerce-ordering label { margin-inline-end: 8px; }
+.catalog-filter-button { border-radius: 30px; }
