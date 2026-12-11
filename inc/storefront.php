@@ -18,6 +18,18 @@ function pousta_wc_page_url( $page ) {
 	return $id > 0 && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 }
 
+/** Return the actual posts index URL when it is publicly reachable. */
+function pousta_journal_url() {
+	if ( 'posts' === get_option( 'show_on_front' ) ) {
+		return home_url( '/' );
+	}
+	$id = (int) get_option( 'page_for_posts' );
+	if ( $id > 0 && 'publish' === get_post_status( $id ) ) {
+		return (string) get_permalink( $id );
+	}
+	return '';
+}
+
 /** Render one decorative icon from the local sprite.
  *
  * @param string $name Icon identifier.

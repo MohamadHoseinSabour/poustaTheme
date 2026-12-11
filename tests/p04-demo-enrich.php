@@ -39,4 +39,20 @@ foreach ( $images as $slug => $image ) {
 		$product->set_image_id( $image ); $product->save(); $changed[] = $product->get_id();
 	}
 }
-echo wp_json_encode( array( 'media' => $images, 'updated_demo_products' => $changed ), JSON_UNESCAPED_UNICODE ) . PHP_EOL;
+$names = array(
+	'product-19' => array( 'نمونه نمایشی — ماسک صورت 1', 'نمونه نمایشی — ماسک کرمی', 'نمونهٔ ماسک کرمی؛ تصویر مفهومی و قیمت آزمایشی است.' ),
+	'product-20' => array( 'نمونه نمایشی — ماسک صورت 2', 'نمونه نمایشی — ماسک ژلی', 'نمونهٔ ماسک ژلی برای بررسی چیدمان فروشگاه است.' ),
+	'product-21' => array( 'نمونه نمایشی — ماسک صورت 3', 'نمونه نمایشی — ماسک ورقه‌ای', 'نمونهٔ ماسک ورقه‌ای؛ مشخصات نهایی ارائه نشده است.' ),
+	'product-22' => array( 'نمونه نمایشی — مراقبت لب و بدن 1', 'نمونه نمایشی — کرم بدن', 'نمونهٔ کرم بدن؛ تصویر نشان‌دهندهٔ بسته‌بندی واقعی نیست.' ),
+	'product-23' => array( 'نمونه نمایشی — مراقبت لب و بدن 2', 'نمونه نمایشی — بالم لب', 'نمونهٔ بالم لب برای نمایش وضعیت ناموجود است.' ),
+	'product-24' => array( 'نمونه نمایشی — مراقبت لب و بدن 3', 'نمونه نمایشی — کرم دست', 'نمونهٔ کرم دست؛ موجودی و قیمت آزمایشی هستند.' ),
+);
+$renamed = array();
+foreach ( $names as $key => $labels ) {
+	$ids = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_pousta_demo_key', 'meta_value' => $key ) );
+	if ( ! $ids ) { continue; }
+	$product = wc_get_product( $ids[0] );
+	if ( ! $product || $product->get_name() !== $labels[0] || 'نمونه توسعه؛ قابل سفارش واقعی نیست.' !== $product->get_short_description() ) { continue; }
+	$product->set_name( $labels[1] ); $product->set_short_description( $labels[2] ); $product->save(); $renamed[] = $product->get_id();
+}
+echo wp_json_encode( array( 'media' => $images, 'updated_demo_products' => $changed, 'renamed_demo_products' => $renamed ), JSON_UNESCAPED_UNICODE ) . PHP_EOL;

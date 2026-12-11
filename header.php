@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 $pousta_identity     = pousta_get_settings( 'identity' );
 $pousta_announcement = pousta_get_settings( 'announcement' );
 $pousta_shop         = pousta_wc_page_url( 'shop' );
+$pousta_journal      = pousta_journal_url();
 if ( ! empty( $pousta_announcement['enabled'] ) && ! empty( $pousta_announcement['text'] ) ) :
 	?>
 	<div class="pousta-announcement"><div class="container">
@@ -84,6 +85,10 @@ endif;
 							<a href="<?php echo esc_url( $pousta_shop ); ?>"><?php esc_html_e( 'فروشگاه', 'pousta' ); ?></a><?php endif; ?>
 					<button type="button" data-drawer="pousta-catalog" aria-controls="pousta-catalog" aria-expanded="false"><?php esc_html_e( 'برندها', 'pousta' ); ?></button>
 					<span class="unavailable"><?php esc_html_e( 'روتین پوست · به‌زودی', 'pousta' ); ?></span>
+						<?php
+						if ( $pousta_journal ) :
+							?>
+							<a href="<?php echo esc_url( $pousta_journal ); ?>"><?php esc_html_e( 'مجله پوستا', 'pousta' ); ?></a><?php endif; ?>
 								<?php endif; ?>
 			</nav>
 			<form class="shell-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">

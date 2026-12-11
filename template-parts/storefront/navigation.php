@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 $shop    = pousta_wc_page_url( 'shop' );
 $cart    = pousta_wc_page_url( 'cart' );
 $account = pousta_wc_page_url( 'myaccount' );
+$journal = pousta_journal_url();
 ?>
 <nav class="bottom-nav" aria-label="<?php esc_attr_e( 'ناوبری سریع موبایل', 'pousta' ); ?>">
 	<a href="<?php echo esc_url( home_url( '/' ) ); ?>" <?php echo is_front_page() ? 'aria-current="page"' : ''; ?>><?php pousta_icon( 'home' ); ?><span><?php esc_html_e( 'خانه', 'pousta' ); ?></span></a>
@@ -55,6 +56,10 @@ else :
 					?>
 					<p><a href="<?php echo esc_url( $shop ); ?>"><?php esc_html_e( 'مشاهده فروشگاه', 'pousta' ); ?></a></p><?php endif; ?>
 				<?php pousta_discovery_links(); ?>
+			<?php
+			if ( $journal ) :
+				?>
+				<p><a href="<?php echo esc_url( $journal ); ?>"><?php esc_html_e( 'مجله پوستا', 'pousta' ); ?></a></p><?php endif; ?>
 		<?php endif; ?>
 </dialog>
 <dialog class="pousta-drawer" id="pousta-catalog" aria-labelledby="pousta-catalog-title">
