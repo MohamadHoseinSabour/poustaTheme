@@ -17,6 +17,10 @@ require_once get_template_directory() . '/inc/recommendations.php';
 require_once get_template_directory() . '/inc/product.php';
 require_once get_template_directory() . '/inc/home.php';
 require_once get_template_directory() . '/inc/checkout.php';
+require_once get_template_directory() . '/inc/phone.php';
+require_once get_template_directory() . '/inc/otp.php';
+require_once get_template_directory() . '/inc/account.php';
+require_once get_template_directory() . '/inc/wishlist.php';
 
 /** Register core theme support. */
 function pousta_setup() {

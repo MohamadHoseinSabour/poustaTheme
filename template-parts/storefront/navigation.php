@@ -80,7 +80,7 @@ else :
 </dialog>
 <dialog class="pousta-drawer" id="pousta-wishlist" aria-labelledby="pousta-wishlist-title">
 	<div class="drawer-head"><h2 id="pousta-wishlist-title"><?php esc_html_e( 'علاقه‌مندی‌ها', 'pousta' ); ?></h2><button type="button" data-close-drawer aria-label="<?php esc_attr_e( 'بستن', 'pousta' ); ?>"><?php pousta_icon( 'close' ); ?></button></div>
-	<p><?php esc_html_e( 'این امکان هنوز آماده نیست.', 'pousta' ); ?></p>
+	<?php pousta_wishlist_view(); ?>
 </dialog>
 <dialog class="pousta-drawer" id="pousta-routine" aria-labelledby="pousta-routine-title">
 	<div class="drawer-head"><h2 id="pousta-routine-title"><?php esc_html_e( 'روتین پوست', 'pousta' ); ?></h2><button type="button" data-close-drawer aria-label="<?php esc_attr_e( 'بستن', 'pousta' ); ?>"><?php pousta_icon( 'close' ); ?></button></div>
