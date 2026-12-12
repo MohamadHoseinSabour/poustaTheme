@@ -4,7 +4,16 @@
 - [ ] T02 HIGH — Local identity and SMS integration inspected; official pattern-request example identified. Production provider account, response semantics and authorized real delivery remain unverified.
 - [x] T03 HIGH — P09-A local core: keyed challenge storage, unique identity, database locks/conditional consume, bounded rates/attempts, collision and privileged-account refusal, native session proof, same-origin/CSRF endpoints and WP-CLI-only guarded fake. Actual WP integration and two-process race tests pass. Real SMS adapter remains disabled/unimplemented pending verified provider response contract; this is not production readiness.
 - [x] T03a HIGH — P09-A finalization: independent persistent identity key and versioned fail-closed legacy migration boundary, focused legacy-collision matching, actual HTTP cookie/nonce/logout tests using a temporary loopback-only private theme copy, isolated expiry cleanup tests. No live provider or full P09 approval.
-- [ ] T04 HIGH — OTP proof now issued and checked against native session and identity in local integration tests; customer-facing account UI, browser checkout and cart/coupon preservation remain open. Ordinary HTTP has no SMS provider enabled and new checkout remains unavailable.
+- [x] T04 HIGH — P09-B OTP UI, native account presentation and checkout entry implemented and verified in isolated Edge; ordinary HTTP still has no enabled SMS provider, so production checkout is unavailable until release blockers are resolved.
 - [ ] T05 MEDIUM/HIGH — Bounded private wishlist, guest merge and ownership.
 - [ ] T06 HIGH — Adversarial, concurrency, real browser and isolated WC integration tests.
 - [ ] T07 LOW — Report, handoff, PR and exact-head CI; stop for review.
+
+## P09-B bounded package
+
+- [x] B01 — Accessible Persian OTP interface, real endpoints, digit normalization, safe return, errors, resend and cooldown.
+- [x] B02 — Native account dashboard, orders, addresses, details and logout with verified-session guards; no identity change or password customer UI.
+- [x] B03 — Checkout OTP entry and guarded cart/coupon preservation; native existing-order routes retained. Actual external gateway callbacks remain unverified.
+- [x] B04 — RTL responsive interface with local design assets; private mobile and desktop screenshots captured. Independent visual approval remains separate.
+- [x] B05 — Real isolated Edge OTP and native password login, profile validation, order ownership, proof expiry and logout; fake provider denied in production. External gateway callbacks were not exercised.
+- [x] B06 — Scoped PHP/JS, WordPress integration and duplication checks; handoff and report updated. Final SHA/CI recorded in PR after push.

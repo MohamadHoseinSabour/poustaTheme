@@ -41,17 +41,7 @@ function pousta_checkout_guest_content( $content ) {
 	if ( is_admin() || ! in_the_loop() || ! is_main_query() || pousta_checkout_has_otp_proof() || ! function_exists( 'is_checkout' ) || ! is_checkout() || is_checkout_pay_page() || is_order_received_page() ) {
 		return $content;
 	}
-	$checkout = pousta_wc_page_url( 'checkout' );
-	$account  = $checkout ? wp_login_url( $checkout ) : '';
-	$cart     = pousta_wc_page_url( 'cart' );
-	$html     = '<section class="pousta-auth-required"><h2>' . esc_html__( 'برای ادامه وارد حساب کاربری شوید', 'pousta' ) . '</h2><p>' . esc_html__( 'سبد خرید شما حفظ می‌شود. ورود با کد پیامکی هنوز در دسترس نیست.', 'pousta' ) . '</p>';
-	if ( $account ) {
-		$html .= '<a class="button" href="' . esc_url( $account ) . '">' . esc_html__( 'ورود به حساب کاربری', 'pousta' ) . '</a>';
-	}
-	if ( $cart ) {
-		$html .= ' <a href="' . esc_url( $cart ) . '">' . esc_html__( 'بازگشت به سبد خرید', 'pousta' ) . '</a>';
-	}
-	return $html . '</section>';
+	return pousta_auth_form( 'checkout' );
 }
 add_filter( 'the_content', 'pousta_checkout_guest_content', 20 );
 

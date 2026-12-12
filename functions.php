@@ -19,6 +19,7 @@ require_once get_template_directory() . '/inc/home.php';
 require_once get_template_directory() . '/inc/checkout.php';
 require_once get_template_directory() . '/inc/phone.php';
 require_once get_template_directory() . '/inc/otp.php';
+require_once get_template_directory() . '/inc/account.php';
 
 /** Register core theme support. */
 function pousta_setup() {
