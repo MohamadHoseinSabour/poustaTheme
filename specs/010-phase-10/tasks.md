@@ -5,6 +5,8 @@
 - [x] T03 — P10-A magazine and article routing, genuine selected products, TOC and native comments completed and locally verified; scoped Taste findings remain for independent visual review.
 - [ ] T04 — P10-B about/contact and informational consultation entry completed locally; actual submission remains P10-C.
 - [ ] T05 — Private submission and administrator workflow.
+
+P10-C: private CPT declaration and bounded field validation have been drafted and tested in isolation; they are not loaded or connected. Form, CSRF/abuse protection, durable storage, administration/history, privacy/deletion and mandatory integration/security/browser tests remain outstanding.
 - [ ] T06 — Actual functional, security, visual and regression tests.
 - [ ] T07 — Reports, handoff, PR and exact-head CI; independent review.
 
