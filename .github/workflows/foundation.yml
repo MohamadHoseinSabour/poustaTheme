@@ -28,6 +28,8 @@ jobs:
         run: php tests/p09-phone.php
       - name: Checkout session guard checks
         run: php tests/p09-session-guard.php
+      - name: Legacy phone comparison checks
+        run: php tests/p09-legacy-matching.php
       - name: Authored source checks
         shell: bash
         run: |

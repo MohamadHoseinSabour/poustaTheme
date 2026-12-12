@@ -24,8 +24,11 @@ if ( is_wp_error( $id ) ) {
 $cleanup = false;
 $identity = bin2hex( random_bytes( 32 ) );
 $tables = pousta_otp_tables();
+$original_key_id = get_option( 'pousta_otp_identity_key_id', '' );
+$original_env = getenv( 'POUSTA_OTP_IDENTITY_KEY' );
+if ( '' === $original_key_id && false === $original_env ) { putenv( 'POUSTA_OTP_IDENTITY_KEY=' . bin2hex( random_bytes( 32 ) ) ); }
 try {
-	if ( ! pousta_otp_install() || 1 !== $GLOBALS['wpdb']->insert( $tables['identity'], array( 'phone' => $identity, 'user_id' => $id ) ) ) {
+	if ( ! pousta_otp_install() || '' === pousta_otp_identity_key() || 1 !== $GLOBALS['wpdb']->insert( $tables['identity'], array( 'phone' => $identity, 'user_id' => $id, 'key_version' => 1 ) ) ) {
 		throw new RuntimeException( 'Disposable identity creation failed.' );
 	}
 	$manager = WP_Session_Tokens::get_instance( $id );
@@ -79,6 +82,8 @@ try {
 	wp_set_current_user( 0 );
 	unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
 	$GLOBALS['wpdb']->delete( $tables['identity'], array( 'phone' => $identity, 'user_id' => $id ) );
+	if ( '' === $original_key_id ) { delete_option( 'pousta_otp_identity_key_id' ); }
+	if ( false === $original_env ) { putenv( 'POUSTA_OTP_IDENTITY_KEY' ); } else { putenv( 'POUSTA_OTP_IDENTITY_KEY=' . $original_env ); }
 	$cleanup = wp_delete_user( $id );
 	if ( ! $cleanup ) {
 		fwrite( STDERR, "Disposable user cleanup failed.\n" );

@@ -26,7 +26,7 @@ function pousta_otp_tables() {
 function pousta_otp_install() {
 	global $wpdb;
 	$tables = pousta_otp_tables();
-	if ( '2' === get_option( 'pousta_otp_schema' ) ) {
+	if ( '3' === get_option( 'pousta_otp_schema' ) ) {
 		return true;
 	}
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -49,6 +49,7 @@ function pousta_otp_install() {
 		"CREATE TABLE {$tables['identity']} (
 		phone char(64) NOT NULL,
 		user_id bigint unsigned NOT NULL,
+		key_version tinyint unsigned NOT NULL DEFAULT 0,
 		PRIMARY KEY  (phone),
 		UNIQUE KEY user_id (user_id)
 	) $charset;"
@@ -98,7 +99,12 @@ function pousta_otp_install() {
 			}
 		}
 	}
-	update_option( 'pousta_otp_schema', '2', false );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify legacy rows retain version zero.
+	$column = $wpdb->get_row( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $tables['identity'], 'key_version' ), 'ARRAY_A' );
+	if ( ! is_array( $column ) || '0' !== (string) $column['Default'] ) {
+		return false;
+	}
+	update_option( 'pousta_otp_schema', '3', false );
 	return true;
 }
 
@@ -110,6 +116,52 @@ function pousta_otp_install() {
  */
 function pousta_otp_hash( $purpose, $value ) {
 	return hash_hmac( 'sha256', $purpose . "\0" . $value, wp_salt( 'auth' ) );
+}
+
+/** Obtain the separately configured, persistent identity key.
+ *
+ * Existing salt-derived identities cannot be migrated without verified phone
+ * ownership. Leave them untouched and refuse all identity operations until an
+ * owner-assisted migration is available. Never generate a replacement key.
+ *
+ * @return string Identity key, or empty string when recovery is required.
+ */
+function pousta_otp_identity_key() {
+	global $wpdb;
+	$key = getenv( 'POUSTA_OTP_IDENTITY_KEY' );
+	if ( ! is_string( $key ) || ! preg_match( '/^[a-fA-F0-9]{64}$/D', $key ) ) {
+		return '';
+	}
+	$key         = strtolower( $key );
+	$fingerprint = hash( 'sha256', 'pousta-identity-key-v1:' . $key );
+	$table       = pousta_otp_tables()['identity'];
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fail closed whenever any old identity needs migration.
+	$legacy = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE key_version<>1 OR key_version IS NULL', $table ) );
+	if ( null === $legacy || 0 !== (int) $legacy ) {
+		return '';
+	}
+	$stored = get_option( 'pousta_otp_identity_key_id', '' );
+	if ( is_string( $stored ) && '' !== $stored ) {
+		return hash_equals( $stored, $fingerprint ) ? $key : '';
+	}
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Legacy identities must be detected before initializing a key.
+	$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
+	if ( null === $count || 0 !== (int) $count ) {
+		return '';
+	}
+	add_option( 'pousta_otp_identity_key_id', $fingerprint, '', false );
+	$stored = get_option( 'pousta_otp_identity_key_id', '' );
+	return is_string( $stored ) && hash_equals( $stored, $fingerprint ) ? $key : '';
+}
+
+/** Hash a canonical phone with the independently managed identity key.
+ *
+ * @param string $phone Canonical phone.
+ * @return string Hash, or empty when identity recovery is required.
+ */
+function pousta_otp_identity_hash( $phone ) {
+	$key = pousta_otp_identity_key();
+	return $key ? hash_hmac( 'sha256', "pousta-phone-v1\0" . $phone, hex2bin( $key ) ) : '';
 }
 
 /** Check the database state after a platform query.
@@ -179,8 +231,6 @@ function pousta_otp_rate( $kind, $value, $limit ) {
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic security state must not be cached.
 	$count = $wpdb->get_var( $wpdb->prepare( 'SELECT amount FROM %i WHERE bucket_key=%s AND bucket=%d', $table, $key, $bucket ) );
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic security state must not be cached.
-	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE bucket < %d LIMIT 50', $table, $bucket - 1 ) );
 	return null !== $count && (int) $count <= $limit;
 }
 
@@ -242,9 +292,12 @@ function pousta_otp_begin( $phone, $flow, $ip, $operation ) {
 	if ( ! $ip_allowed || ! $phone_allowed ) {
 		return false;
 	}
-	$phone_hash = pousta_otp_hash( 'phone', $phone );
-	$flow_hash  = pousta_otp_hash( 'flow', $flow );
-	$locks      = pousta_otp_lock( array( 'phone:' . $phone_hash, 'flow:' . $flow_hash ) );
+	$phone_hash = pousta_otp_identity_hash( $phone );
+	if ( ! $phone_hash ) {
+		return false;
+	}
+	$flow_hash = pousta_otp_hash( 'flow', $flow );
+	$locks     = pousta_otp_lock( array( 'phone:' . $phone_hash, 'flow:' . $flow_hash ) );
 	return false === $locks ? false : array(
 		'phone'      => $phone,
 		'phone_hash' => $phone_hash,
@@ -289,21 +342,28 @@ function pousta_otp_request_code( $phone, $flow, $ip ) {
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic security state must not be cached.
 		$ok = $wpdb->query( $wpdb->prepare( 'INSERT INTO %i (flow,phone,challenge,digest,sent_at,expires,attempts,consumed) VALUES (%s,%s,%s,%s,%d,%d,0,0) ON DUPLICATE KEY UPDATE phone=VALUES(phone),challenge=VALUES(challenge),digest=VALUES(digest),sent_at=VALUES(sent_at),expires=VALUES(expires),attempts=0,consumed=0', $table, $flow_hash, $phone_hash, $challenge, $digest, $now, $now + 300 ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic security state must not be cached.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE expires < %d LIMIT 50', $table, $now - 3600 ) );
 		return false !== $ok;
 	} finally {
 		pousta_otp_unlock( $context['locks'] );
 	}
 }
 
-/** Reject legacy values whose ownership cannot be compared safely.
+/** Detect exact or potentially matching malformed legacy phone values.
  *
- * @param mixed $value Stored metadata value.
- * @return bool Whether the value needs owner review.
+ * @param mixed  $value Stored metadata value.
+ * @param string $phone Canonical mobile.
+ * @return bool Whether the value may refer to this mobile.
  */
-function pousta_otp_legacy_value_ambiguous( $value ) {
-	return ! is_string( $value ) || ( '' !== trim( $value ) && ! pousta_normalize_mobile( $value ) );
+function pousta_otp_legacy_value_matches( $value, $phone ) {
+	if ( ! is_string( $value ) ) {
+		return false;
+	}
+	if ( pousta_normalize_mobile( $value ) === $phone ) {
+		return true;
+	}
+	$digits = pousta_ascii_digits( $value );
+	$digits = preg_replace( '/[^0-9]/', '', $digits );
+	return is_string( $digits ) && false !== strpos( $digits, substr( $phone, -8 ) );
 }
 
 /** Detect unverified phone metadata or login-name collisions without linking them.
@@ -329,21 +389,14 @@ function pousta_otp_legacy_collision( $phone, $allowed = 0 ) {
 			if ( pousta_normalize_mobile( $user->user_login ) === $phone ) {
 				return true;
 			}
-			$metadata = get_user_meta( $user->ID );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Check only phone metadata without a stale identity cache.
+			$metadata = $wpdb->get_col( $wpdb->prepare( 'SELECT meta_value FROM %i WHERE user_id=%d AND (LOWER(meta_key) LIKE %s OR LOWER(meta_key) LIKE %s)', $wpdb->usermeta, $user->ID, '%phone%', '%mobile%' ) );
 			if ( pousta_otp_database_failed() || ! is_array( $metadata ) ) {
 				return true;
 			}
-			foreach ( $metadata as $key => $values ) {
-				if ( ! preg_match( '/phone|mobile/i', $key ) ) {
-					continue;
-				}
-				foreach ( $values as $value ) {
-					if ( pousta_otp_legacy_value_ambiguous( $value ) ) {
-						return true;
-					}
-					if ( pousta_normalize_mobile( $value ) === $phone ) {
-						return true;
-					}
+			foreach ( $metadata as $value ) {
+				if ( pousta_otp_legacy_value_matches( $value, $phone ) ) {
+					return true;
 				}
 			}
 		}
@@ -380,7 +433,10 @@ function pousta_otp_customer_eligible( $user ) {
 function pousta_otp_customer( $phone ) {
 	global $wpdb;
 	$table = pousta_otp_tables()['identity'];
-	$hash  = pousta_otp_hash( 'phone', $phone );
+	$hash  = pousta_otp_identity_hash( $phone );
+	if ( ! $hash ) {
+		return false;
+	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic security state must not be cached.
 	$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM %i WHERE phone=%s', $table, $hash ) );
 	if ( $wpdb->last_error ) {
@@ -415,10 +471,11 @@ function pousta_otp_customer( $phone ) {
 	$ok = $wpdb->insert(
 		$table,
 		array(
-			'phone'   => $hash,
-			'user_id' => $id,
+			'phone'       => $hash,
+			'user_id'     => $id,
+			'key_version' => 1,
 		),
-		array( '%s', '%d' )
+		array( '%s', '%d', '%d' )
 	);
 	if ( 1 !== $ok ) {
 		require_once ABSPATH . 'wp-admin/includes/user.php';
@@ -437,7 +494,7 @@ function pousta_otp_customer( $phone ) {
  */
 function pousta_otp_identity_valid( $user_id, $phone_hash ) {
 	global $wpdb;
-	if ( ! is_string( $phone_hash ) || ! preg_match( '/^[a-f0-9]{64}$/D', $phone_hash ) ) {
+	if ( ! pousta_otp_identity_key() || ! is_string( $phone_hash ) || ! preg_match( '/^[a-f0-9]{64}$/D', $phone_hash ) ) {
 		return false;
 	}
 	$table = pousta_otp_tables()['identity'];

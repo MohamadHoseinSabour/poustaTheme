@@ -37,6 +37,13 @@ function p09_rest( $method, $route, $body = null, $csrf = '' ) {
 }
 global $wpdb;
 p09_check( pousta_otp_install(), 'Schema installation failed.' );
+$original_key_id = get_option( 'pousta_otp_identity_key_id', '' );
+$original_env = getenv( 'POUSTA_OTP_IDENTITY_KEY' );
+if ( '' === $original_key_id && false === $original_env ) {
+	putenv( 'POUSTA_OTP_IDENTITY_KEY=' . bin2hex( random_bytes( 32 ) ) );
+}
+p09_check( '' !== pousta_otp_identity_key(), 'Identity key unavailable or legacy migration required.' );
+$test_key = getenv( 'POUSTA_OTP_IDENTITY_KEY' );
 $tables = pousta_otp_tables();
 $ip = '198.18.0.17';
 $_SERVER['REMOTE_ADDR'] = $ip;
@@ -48,9 +55,11 @@ for ( $i = 0; $i < 7; ++$i ) {
 $flows = array();
 $users = array();
 $legacy_id = 0;
+$salt_filter = null;
 $initial_users = array_map( 'intval', get_users( array( 'fields' => 'ID' ) ) );
 $other_ip = '198.18.0.18';
 $unexpected_hash = bin2hex( random_bytes( 32 ) );
+$legacy_key_hash = bin2hex( random_bytes( 32 ) );
 $prune_hash = bin2hex( random_bytes( 32 ) );
 $prune_flow = bin2hex( random_bytes( 32 ) );
 try {
@@ -80,10 +89,34 @@ try {
 	p09_check( pousta_checkout_has_otp_proof(), 'Genuine OTP session failed checkout guard.' );
 	pousta_checkout_require_authentication();
 	p09_check( null === pousta_store_checkout_require_authentication( null, null, new WP_REST_Request( 'POST', '/wc/store/v1/checkout' ) ), 'Verified session was rejected by Store API guard.' );
-	$identity_hash = pousta_otp_hash( 'phone', pousta_normalize_mobile( $phones[0] ) );
+	$identity_hash = pousta_otp_identity_hash( pousta_normalize_mobile( $phones[0] ) );
+	$auth_hash_before = pousta_otp_hash( 'test-salt', 'rotation' );
+	$salt_filter = static function ( $salt, $scheme ) { return 'auth' === $scheme ? $salt . '-synthetic-rotation' : $salt; };
+	add_filter( 'salt', $salt_filter, 10, 2 );
+	p09_check( $auth_hash_before !== pousta_otp_hash( 'test-salt', 'rotation' ), 'Authentication salt simulation did not change.' );
+	p09_check( $identity_hash === pousta_otp_identity_hash( pousta_normalize_mobile( $phones[0] ) ) && pousta_otp_identity_valid( $first_id, $identity_hash ), 'WordPress salt rotation changed identity.' );
+	$rotated_user = pousta_otp_customer( pousta_normalize_mobile( $phones[0] ) );
+	p09_check( $rotated_user && $first_id === $rotated_user->ID, 'Salt rotation created or disconnected a customer.' );
+	remove_filter( 'salt', $salt_filter, 10 );
+	$active_key = getenv( 'POUSTA_OTP_IDENTITY_KEY' );
+	putenv( 'POUSTA_OTP_IDENTITY_KEY' );
+	p09_check( '' === pousta_otp_identity_hash( pousta_normalize_mobile( $phones[0] ) ), 'Missing identity key did not fail closed.' );
+	putenv( 'POUSTA_OTP_IDENTITY_KEY=' . bin2hex( random_bytes( 32 ) ) );
+	p09_check( '' === pousta_otp_identity_hash( pousta_normalize_mobile( $phones[0] ) ) && ! pousta_otp_customer( pousta_normalize_mobile( $phones[0] ) ), 'Wrong identity key did not fail closed.' );
+	putenv( 'POUSTA_OTP_IDENTITY_KEY=' . $active_key );
+	p09_check( 1 === $wpdb->insert( $tables['identity'], array( 'phone' => $legacy_key_hash, 'user_id' => 0, 'key_version' => 0 ) ), 'Legacy key fixture failed.' );
+	p09_check( '' === pousta_otp_identity_hash( pousta_normalize_mobile( $phones[0] ) ), 'Legacy identity did not require migration.' );
+	p09_check( 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE phone=%s AND key_version=0', $tables['identity'], $legacy_key_hash ) ), 'Legacy identity was changed or removed.' );
+	$wpdb->delete( $tables['identity'], array( 'phone' => $legacy_key_hash, 'user_id' => 0 ) );
+	if ( '' === $original_key_id ) {
+		$fingerprint = get_option( 'pousta_otp_identity_key_id' );
+		delete_option( 'pousta_otp_identity_key_id' );
+		p09_check( '' === pousta_otp_identity_hash( pousta_normalize_mobile( $phones[0] ) ), 'Missing key fingerprint with existing identity did not fail closed.' );
+		add_option( 'pousta_otp_identity_key_id', $fingerprint, '', false );
+	}
 	$wpdb->delete( $tables['identity'], array( 'phone' => $identity_hash, 'user_id' => $first_id ) );
 	p09_check( ! pousta_checkout_has_otp_proof(), 'Removed identity did not revoke proof.' );
-	p09_check( 1 === $wpdb->insert( $tables['identity'], array( 'phone' => $identity_hash, 'user_id' => $first_id ) ), 'Could not restore disposable identity.' );
+	p09_check( 1 === $wpdb->insert( $tables['identity'], array( 'phone' => $identity_hash, 'user_id' => $first_id, 'key_version' => 1 ) ), 'Could not restore disposable identity.' );
 	p09_check( pousta_checkout_has_otp_proof(), 'Restored identity proof failed.' );
 	$manager = WP_Session_Tokens::get_instance( $first_id );
 	$first_token = wp_get_session_token();
@@ -138,7 +171,11 @@ try {
 	p09_check( ! pousta_otp_customer_eligible( $legacy_user ), 'Customer with privileged capability accepted.' );
 	$legacy_user->remove_cap( 'manage_options' );
 	update_user_meta( $legacy_id, 'contact_phone', 'unrecognized-test-value' );
-	p09_check( pousta_otp_legacy_collision( pousta_normalize_mobile( $phones[6] ) ), 'Ambiguous legacy phone metadata was ignored.' );
+	p09_check( ! pousta_otp_legacy_collision( pousta_normalize_mobile( $phones[6] ) ), 'Unrelated malformed phone blocked authentication.' );
+	update_user_meta( $legacy_id, 'contact_phone', $phones[6] . ' ext 42' );
+	p09_check( pousta_otp_legacy_collision( pousta_normalize_mobile( $phones[6] ) ), 'Potentially matching malformed phone was ignored.' );
+	update_user_meta( $legacy_id, 'contact_phone', substr( $phones[6], -8 ) );
+	p09_check( pousta_otp_legacy_collision( pousta_normalize_mobile( $phones[6] ) ), 'Ambiguous matching phone fragment was ignored.' );
 	delete_user_meta( $legacy_id, 'contact_phone' );
 	$wpdb->update( $tables['challenge'], array( 'sent_at' => time() - 61 ), array( 'flow' => pousta_otp_hash( 'flow', $flow5 ) ) );
 	p09_check( pousta_otp_request_code( $phones[4], $flow5, $ip ), 'Legacy customer fixture resend failed.' );
@@ -174,26 +211,41 @@ try {
 	}
 	sort( $outcomes );
 	p09_check( array( 'rejected', 'success' ) === $outcomes, 'Concurrent challenge consumption was not single-use.' );
-	$race_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM %i WHERE phone=%s', $tables['identity'], pousta_otp_hash( 'phone', pousta_normalize_mobile( $phones[6] ) ) ) );
+	$race_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM %i WHERE phone=%s', $tables['identity'], pousta_otp_identity_hash( pousta_normalize_mobile( $phones[6] ) ) ) );
 	if ( $race_id ) { $users[] = $race_id; }
 	p09_check( $race_id > 0, 'Concurrent registration did not create identity.' );
 	$old_suppress = $wpdb->suppress_errors( true );
-	$duplicate = $wpdb->insert( $tables['identity'], array( 'phone' => pousta_otp_hash( 'phone', pousta_normalize_mobile( $phones[6] ) ), 'user_id' => $first_id ) );
-	$duplicate_owner = $wpdb->insert( $tables['identity'], array( 'phone' => $unexpected_hash, 'user_id' => $first_id ) );
+	$duplicate = $wpdb->insert( $tables['identity'], array( 'phone' => pousta_otp_identity_hash( pousta_normalize_mobile( $phones[6] ) ), 'user_id' => $first_id, 'key_version' => 1 ) );
+	$duplicate_owner = $wpdb->insert( $tables['identity'], array( 'phone' => $unexpected_hash, 'user_id' => $first_id, 'key_version' => 1 ) );
 	$wpdb->suppress_errors( $old_suppress );
 	p09_check( false === $duplicate, 'Duplicate identity database constraint failed.' );
 	p09_check( false === $duplicate_owner, 'Duplicate customer identity database constraint failed.' );
 	p09_check( (bool) wp_next_scheduled( 'pousta_otp_cleanup' ), 'Expiry cleanup was not scheduled.' );
-	$wpdb->insert( $tables['rate'], array( 'bucket_key' => $prune_hash, 'bucket' => (int) floor( time() / 3600 ) - 3, 'amount' => 1 ) );
-	$wpdb->insert( $tables['challenge'], array( 'flow' => $prune_flow, 'phone' => $prune_hash, 'challenge' => str_repeat( 'a', 32 ), 'digest' => str_repeat( 'b', 64 ), 'sent_at' => time() - 8000, 'expires' => time() - 7200, 'attempts' => 0, 'consumed' => 1 ) );
-	pousta_otp_cleanup();
-	p09_check( 0 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE bucket_key=%s', $tables['rate'], $prune_hash ) ), 'Expired rate not removed.' );
-	p09_check( 0 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE flow=%s', $tables['challenge'], $prune_flow ) ), 'Expired challenge not removed.' );
+	$old_prefix = $wpdb->prefix;
+	$wpdb->prefix = $old_prefix . 'p09tmp_' . bin2hex( random_bytes( 4 ) ) . '_';
+	$temp_tables = pousta_otp_tables();
+	try {
+		p09_check( false !== $wpdb->query( $wpdb->prepare( 'CREATE TEMPORARY TABLE %i (bucket_key CHAR(64), bucket BIGINT, amount INT)', $temp_tables['rate'] ) ), 'Temporary rate table failed.' );
+		p09_check( false !== $wpdb->query( $wpdb->prepare( 'CREATE TEMPORARY TABLE %i (flow CHAR(64), expires BIGINT)', $temp_tables['challenge'] ) ), 'Temporary challenge table failed.' );
+		$wpdb->insert( $temp_tables['rate'], array( 'bucket_key' => $prune_hash, 'bucket' => (int) floor( time() / 3600 ) - 3, 'amount' => 1 ) );
+		$wpdb->insert( $temp_tables['challenge'], array( 'flow' => $prune_flow, 'expires' => time() - 7200 ) );
+		pousta_otp_cleanup();
+		p09_check( 0 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $temp_tables['rate'] ) ), 'Expired rate not removed.' );
+		p09_check( 0 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $temp_tables['challenge'] ) ), 'Expired challenge not removed.' );
+	} finally {
+		$wpdb->query( $wpdb->prepare( 'DROP TEMPORARY TABLE IF EXISTS %i', $temp_tables['rate'] ) );
+		$wpdb->query( $wpdb->prepare( 'DROP TEMPORARY TABLE IF EXISTS %i', $temp_tables['challenge'] ) );
+		$wpdb->prefix = $old_prefix;
+	}
 	echo "OTP integration lifecycle: passed.\n";
 } finally {
 	p09_logout();
+	if ( $salt_filter ) { remove_filter( 'salt', $salt_filter, 10 ); }
+	putenv( 'POUSTA_OTP_IDENTITY_KEY=' . $test_key );
+	if ( '' === $original_key_id && '' === get_option( 'pousta_otp_identity_key_id', '' ) ) { add_option( 'pousta_otp_identity_key_id', hash( 'sha256', 'pousta-identity-key-v1:' . strtolower( $test_key ) ), '', false ); }
+	$wpdb->delete( $tables['identity'], array( 'phone' => $legacy_key_hash, 'user_id' => 0 ) );
 	foreach ( $phones as $phone ) {
-		$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM %i WHERE phone=%s', $tables['identity'], pousta_otp_hash( 'phone', pousta_normalize_mobile( $phone ) ) ) );
+		$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM %i WHERE phone=%s', $tables['identity'], pousta_otp_identity_hash( pousta_normalize_mobile( $phone ) ) ) );
 		if ( $id && ! in_array( $id, $initial_users, true ) ) { $users[] = $id; }
 	}
 	$users = array_unique( $users );
@@ -202,13 +254,13 @@ try {
 	foreach ( $flows as $flow ) { $wpdb->delete( $tables['challenge'], array( 'flow' => pousta_otp_hash( 'flow', $flow ) ) ); }
 	foreach ( $phones as $phone ) {
 		$canonical = pousta_normalize_mobile( $phone );
-		$wpdb->delete( $tables['identity'], array( 'phone' => pousta_otp_hash( 'phone', $canonical ) ) );
+		$wpdb->delete( $tables['identity'], array( 'phone' => pousta_otp_identity_hash( $canonical ) ) );
 		foreach ( array( 'send-phone', 'verify-phone' ) as $kind ) { $wpdb->delete( $tables['rate'], array( 'bucket_key' => pousta_otp_hash( 'rate:' . $kind, $canonical ) ) ); }
 	}
 	foreach ( array( 'send-ip', 'verify-ip' ) as $kind ) { $wpdb->delete( $tables['rate'], array( 'bucket_key' => pousta_otp_hash( 'rate:' . $kind, $ip ) ) ); }
 	$wpdb->delete( $tables['rate'], array( 'bucket_key' => pousta_otp_hash( 'rate:send-ip', $other_ip ) ) );
 	$wpdb->delete( $tables['identity'], array( 'phone' => $unexpected_hash ) );
-	$wpdb->delete( $tables['rate'], array( 'bucket_key' => $prune_hash ) );
-	$wpdb->delete( $tables['challenge'], array( 'flow' => $prune_flow ) );
+	if ( '' === $original_key_id ) { delete_option( 'pousta_otp_identity_key_id' ); }
+	if ( false === $original_env ) { putenv( 'POUSTA_OTP_IDENTITY_KEY' ); } else { putenv( 'POUSTA_OTP_IDENTITY_KEY=' . $original_env ); }
 	unset( $_COOKIE['pousta_otp_flow'] );
 }
