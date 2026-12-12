@@ -135,10 +135,13 @@ endforeach;
 					continue; }
 				?>
 	<a href="<?php echo esc_url( $social['url'] ); ?>"><?php echo esc_html( $social['label'] ); ?></a><?php endforeach; ?></div><?php endif; ?>
+		<div id="consultation"><h3><?php esc_html_e( 'درخواست مشاوره', 'pousta' ); ?></h3>
 		<?php
-		if ( ! empty( $home['consultation'] ) ) :
+		if ( pousta_consultation_intro( $home['consultation'] ?? '' ) ) :
 			?>
-			<div id="consultation"><h3><?php esc_html_e( 'معرفی مشاوره', 'pousta' ); ?></h3><p><?php echo esc_html( $home['consultation'] ); ?></p></div><?php endif; ?>
+			<p><?php echo esc_html( pousta_consultation_intro( $home['consultation'] ) ); ?></p><?php endif; ?>
+		<p><?php esc_html_e( 'برای هماهنگی تماس، اطلاعات زیر را وارد کنید. از ارسال اطلاعات حساس پزشکی خودداری کنید.', 'pousta' ); ?></p>
+		<?php pousta_consultation_form(); ?></div>
 	</section>
 	<?php
 	if ( ! empty( $faq['items'] ) ) :

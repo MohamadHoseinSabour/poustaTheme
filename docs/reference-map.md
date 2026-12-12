@@ -1,5 +1,7 @@
 # P01 reference map — preliminary
 
+P10-C: the `_1` consultation fields now lead to a real guest form and private administrator workflow. Explicit consent, server validation, rate limits and private record handling replace the reference's mock submit. The existing local typography and olive styling are reused; independent visual assessment remains open.
+
 ## P10-B: about and contact
 
 Reference `_1/code.html` provides an institute hero, authenticity steps and contact form. P10-B uses the existing story/institute/team/contact/gallery/FAQ settings in a native page, with a local demo label, responsive split sections and the shared shell. Prototype guarantees, invented expertise and mock form/success are excluded. The consultation entry remains informational until P10-C. Missing or unverified video captions and media-specific alternative keep the video hidden; synthetic fixture HTML checks do not verify the actual video's accessibility. Taste layout checks reported alignment/spill findings; independent visual review remains open.

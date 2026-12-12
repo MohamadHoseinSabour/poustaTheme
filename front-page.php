@@ -75,15 +75,14 @@ if ( pousta_home_enabled( 'shop-by-budget' ) && $shop && function_exists( 'wc_pr
 		echo '</section>';
 	}
 }
-// 12 consultation: actual contact only, no submission process.
-if ( pousta_home_enabled( 'consultation-hub' ) && ( ! empty( $home['consultation'] ) || ! empty( $contact['phone'] ) ) ) {
+// 12 consultation: link to the native private request form.
+if ( pousta_home_enabled( 'consultation-hub' ) && pousta_about_url() ) {
 	pousta_home_start( 'consultation-hub', 'راه ارتباط با پوستا', 'home-olive' );
-	if ( ! empty( $home['consultation'] ) ) {
-		echo '<p>' . esc_html( $home['consultation'] ) . '</p>'; }
+	if ( pousta_consultation_intro( $home['consultation'] ?? '' ) ) {
+		echo '<p>' . esc_html( pousta_consultation_intro( $home['consultation'] ) ) . '</p>'; }
 	if ( ! empty( $contact['phone'] ) ) {
 		echo '<p>' . esc_html( $contact['phone'] ) . '</p>'; }
-	if ( pousta_about_url() ) {
-		printf( '<a href="%s">%s</a>', esc_url( pousta_about_url() . '#contact' ), esc_html__( 'راه‌های تماس', 'pousta' ) ); }
+	printf( '<a href="%s">%s</a>', esc_url( pousta_about_url() . '#consultation' ), esc_html__( 'درخواست مشاوره', 'pousta' ) );
 	echo '</section>';
 }
 // 13–15 story, fictional or actual configured team, and institute introduction.

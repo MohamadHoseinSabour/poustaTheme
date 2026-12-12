@@ -3,10 +3,10 @@
 - [x] T01 — P09 docs-only closeout a1d3721 passed both CI runs and PR #10 merged normally as ca86e4c; P10 branch and preliminary Spec Kit files established.
 - [ ] T02 — Inspect references, environment and content; define privacy and retention boundaries.
 - [x] T03 — P10-A magazine and article routing, genuine selected products, TOC and native comments completed and locally verified; scoped Taste findings remain for independent visual review.
-- [ ] T04 — P10-B about/contact and informational consultation entry completed locally; actual submission remains P10-C.
-- [ ] T05 — Private submission and administrator workflow.
+- [x] T04 — P10-B about/contact and P10-C consultation entry completed locally.
+- [x] T05 — P10-C private submission and administrator workflow implemented and tested locally; independent review and final CI remain.
 
-P10-C: private CPT declaration and bounded field validation have been drafted and tested in isolation; they are not loaded or connected. Form, CSRF/abuse protection, durable storage, administration/history, privacy/deletion and mandatory integration/security/browser tests remain outstanding.
+P10-C: guest form, private CPT, bounded validation and rates, one-use submissions, admin list/history, version-locked updates, deletion and an owner-assisted privacy procedure are implemented. Local loopback tests cover real persistence and failure, replay, origin and nonce rejection, guest/subscriber denial, REST/search/feed/sitemap privacy, XSS, search/pagination, contact history, concurrent edits, follow-up/deletion, phone rate limits and viewport overflow. Actual WAMP Edge screenshots cover the form at 390/1280; independent visual review and exact-head CI remain open.
 - [ ] T06 — Actual functional, security, visual and regression tests.
 - [ ] T07 — Reports, handoff, PR and exact-head CI; independent review.
 

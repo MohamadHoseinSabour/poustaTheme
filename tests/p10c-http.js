@@ -1,0 +1,232 @@
+'use strict';
+// Loopback-only isolated HTTP checks. No credentials or personal data are persisted.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const net = require('net');
+const crypto = require('crypto');
+const { spawn, spawnSync } = require('child_process');
+const { chromium } = require('@playwright/test');
+
+const root = path.resolve(__dirname, '..');
+const php = 'X:/apps/wamp/bin/php/php8.2.29/php.exe';
+const wp = 'X:/apps/wamp/bin/wp-cli/wp-cli.phar';
+const wpRoot = 'X:/apps/wamp/www/wp5';
+const marker = crypto.randomBytes(12).toString('hex');
+const secret = crypto.randomBytes(32).toString('hex');
+const password = crypto.randomBytes(24).toString('hex');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pousta-p10c-http-'));
+const name = 'P10C-' + marker;
+const mobile = '099' + String(crypto.randomInt(10000000, 99999999));
+const ip = '127.' + [1, 2, 3].map(() => crypto.randomInt(1, 255)).join('.');
+const screenshots = path.join(os.homedir(), '.codex', 'pousta-p10c-screenshots');
+const tokens = [], receipts = [];
+let server, server2, browser, created = false;
+
+function fixture(operation) {
+  const result = spawnSync(php, [wp, '--path=' + wpRoot, 'eval-file', path.join(__dirname, 'p10c-http-db.php')], {
+    input: JSON.stringify({ operation, marker, password, mobile, ip, tokens, receipts }), encoding: 'utf8', windowsHide: true,
+  });
+  if (result.status !== 0) throw new Error('Fixture database command failed: ' + result.stderr);
+  return JSON.parse(result.stdout);
+}
+function check(ok, message) { if (!ok) throw new Error(message); }
+async function port() {
+  return new Promise((resolve, reject) => {
+    const socket = net.createServer();
+    socket.on('error', reject);
+    socket.listen(0, '127.0.0.1', () => { const n = socket.address().port; socket.close(() => resolve(n)); });
+  });
+}
+async function ready(n) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const connected = await new Promise(resolve => {
+      const socket = net.connect(n, '127.0.0.1');
+      socket.once('connect', () => { socket.destroy(); resolve(true); });
+      socket.once('error', () => resolve(false));
+    });
+    if (connected) return;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  throw new Error('Test server did not start');
+}
+(async () => {
+  try {
+    fixture('create'); created = true;
+    const userCount = fixture('inspect').users_total;
+    const n = await port();
+    const base = `http://127.0.0.1:${n}/wp5`;
+    let router = fs.readFileSync(path.join(__dirname, 'p09-http-router.php'), 'utf8');
+    router = router.replace("return 0 === strpos( $_SERVER['REQUEST_URI'] ?? '', '/wp5/wp-login.php' ) ? getenv( 'POUSTA_HTTP_TEST_HOME' ) : false;", "return getenv( 'POUSTA_HTTP_TEST_HOME' );");
+    router = router.replace("$asset_roots = array(", "$asset_roots = array(\n '/wp5/wp-admin/css/' => $wp_root . '/wp-admin/css/',\n '/wp5/wp-admin/images/' => $wp_root . '/wp-admin/images/',");
+    router = router.replace("} elseif ( '/wp5/wp-admin/admin-ajax.php' === $path ) {", "} elseif ( in_array( $path, array( '/wp5/wp-admin/admin.php', '/wp5/wp-admin/admin-post.php' ), true ) ) {\n\t$_SERVER['SCRIPT_NAME'] = $path;\n\t$_SERVER['SCRIPT_FILENAME'] = $wp_root . substr( $path, 4 );\n\trequire $_SERVER['SCRIPT_FILENAME'];\n} elseif ( '/wp5/wp-admin/admin-ajax.php' === $path ) {");
+    router = router.replace("$wp_root = getenv( 'POUSTA_HTTP_TEST_WP_ROOT' );", "$filter( 'wp_insert_post_empty_content', static function ( $empty, $postarr ) { return ( isset( $_SERVER['HTTP_X_POUSTA_FORCE_FAILURE'] ) && '1' === $_SERVER['HTTP_X_POUSTA_FORCE_FAILURE'] && ( $postarr['post_type'] ?? '' ) === 'pousta_consultation' ) ? true : $empty; }, 2 );\n$wp_root = getenv( 'POUSTA_HTTP_TEST_WP_ROOT' );");
+    const routerPath = path.join(tmp, 'router.php');
+    fs.writeFileSync(routerPath, router);
+    const env = { ...process.env, POUSTA_HTTP_TEST_TOKEN: secret, POUSTA_HTTP_TEST_THEME: root, POUSTA_HTTP_TEST_HOME: base, POUSTA_HTTP_TEST_SITEURL: base, POUSTA_HTTP_TEST_WP_ROOT: wpRoot, POUSTA_HTTP_TEST_IP: ip, POUSTA_HTTP_TEST_SINK: path.join(tmp, 'sink') };
+    server = spawn(php, ['-S', `127.0.0.1:${n}`, routerPath], { windowsHide: true, stdio: 'ignore', env });
+    browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
+    const context = await browser.newContext({ extraHTTPHeaders: { 'X-Pousta-Test-Token': secret }, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    page.setDefaultNavigationTimeout(20000);
+    await page.goto(base + '/pousta-about/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#consultation').scrollIntoViewIfNeeded();
+    check(await page.locator('.consultation-form').count() === 1, 'Form missing');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Mobile overflow');
+    await page.evaluate(() => document.fonts.ready);
+    fs.mkdirSync(screenshots, { recursive: true });
+    await page.locator('#consultation').screenshot({ path: path.join(screenshots, 'public-390.png'), animations: 'disabled' });
+    await page.locator('#consult-name').focus();
+    await page.keyboard.press('Tab');
+    check(await page.locator('#consult-mobile').evaluate(element => document.activeElement === element), 'Keyboard field navigation failed');
+    check(await page.locator('#consult-mobile').evaluate(element => getComputedStyle(element).outlineStyle !== 'none'), 'Keyboard focus is not visible');
+    await page.locator('#consult-name').fill(name);
+    await page.locator('#consult-mobile').fill(mobile);
+    await page.locator('#consult-concern').fill('P10C synthetic <script>alert(1)</script>');
+    await page.locator('[name=consent]').check();
+    const fields = await page.locator('.consultation-form').evaluate(form => Object.fromEntries(new FormData(form)));
+    tokens.push(fields.token);
+    const withoutConsent = { ...fields }; delete withoutConsent.consent;
+    const rejected = await context.request.post(base + '/wp-admin/admin-post.php', { form: withoutConsent, headers: { Origin: `http://127.0.0.1:${n}` }, maxRedirects: 0 });
+    check(rejected.status() === 303 && fixture('inspect').ids.length === 0, 'Missing consent accepted');
+    const invalidNonceForm = { ...fields, _wpnonce: 'invalid' };
+    await context.request.post(base + '/wp-admin/admin-post.php', { form: invalidNonceForm, headers: { Origin: `http://127.0.0.1:${n}` }, maxRedirects: 0 });
+    check(fixture('inspect').ids.length === 0, 'Invalid public nonce accepted');
+    const failedSave = await context.request.post(base + '/wp-admin/admin-post.php', { form: fields, headers: { Origin: `http://127.0.0.1:${n}`, 'X-Pousta-Force-Failure': '1' }, maxRedirects: 0 });
+    check(failedSave.headers().location.includes('consultation_result=error') && fixture('inspect').ids.length === 0, 'Persistence failure showed success');
+    await page.goto(base + '/pousta-about/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#consult-name').fill(name);
+    await page.locator('#consult-mobile').fill(mobile);
+    await page.locator('#consult-concern').fill('P10C synthetic <script>alert(1)</script>');
+    await page.locator('[name=consent]').check();
+    const acceptedFields = await page.locator('.consultation-form').evaluate(form => Object.fromEntries(new FormData(form)));
+    tokens.push(acceptedFields.token);
+    await Promise.all([page.waitForURL(/consultation_result=/), page.locator('.consultation-form button').click()]);
+    await page.locator('#consultation [role=status]').waitFor({ timeout: 15000 });
+    receipts.push(new URL(page.url()).searchParams.get('consultation_result'));
+    check(await page.locator('#consultation [role=status]').count() === 1, 'Success receipt missing');
+    check(fixture('inspect').ids.length === 1, 'Real private record missing');
+    check(fixture('inspect').users_total === userCount, 'Consultation changed user count');
+    const duplicate = await context.request.post(base + '/wp-admin/admin-post.php', { form: acceptedFields, headers: { Origin: `http://127.0.0.1:${n}` }, maxRedirects: 0 });
+    check(duplicate.status() === 303 && fixture('inspect').ids.length === 1, 'Replay created record');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const fresh = await page.locator('.consultation-form').evaluate(form => Object.fromEntries(new FormData(form)));
+    tokens.push(fresh.token);
+    Object.assign(fresh, { name, mobile, concern: 'P10C synthetic <script>alert(1)</script>', consent: '1' });
+    const duplicateFresh = await context.request.post(base + '/wp-admin/admin-post.php', { form: fresh, headers: { Origin: `http://127.0.0.1:${n}` }, maxRedirects: 0 });
+    check(duplicateFresh.headers().location.includes('consultation_result=error') && fixture('inspect').ids.length === 1, 'Fresh duplicate created record');
+    const cross = await context.request.post(base + '/wp-admin/admin-post.php', { form: acceptedFields, headers: { Origin: 'https://evil.example' }, maxRedirects: 0 });
+    check(cross.status() === 403, 'Cross-origin submission accepted');
+    const id = fixture('inspect').ids[0];
+    const rest = await context.request.get(base + '/wp-json/wp/v2/pousta_consultation/' + id);
+    check(rest.status() === 404, 'Private REST exposed');
+    const direct = await context.request.get(base + '/?p=' + id);
+    check(!(await direct.text()).includes(name), 'Private record exposed by public query');
+    for (const route of ['/?s=' + encodeURIComponent(name), '/feed/', '/wp-sitemap.xml']) {
+      const response = await context.request.get(base + route);
+      const content = await response.text();
+      check(!content.includes('P10C synthetic') && !content.includes(mobile), 'Private content leaked in public output');
+    }
+    const anonymous = await context.request.post(base + '/wp-admin/admin-post.php', { form: { action: 'pousta_consultation_admin', id, operation: 'delete' }, maxRedirects: 0 });
+    check(anonymous.status() >= 400 && fixture('inspect').ids.length === 1, 'Anonymous mutation accepted');
+    await page.route('**/*', route => ['image', 'stylesheet', 'font', 'script'].includes(route.request().resourceType()) ? route.abort() : route.continue());
+    await page.goto(base + '/wp-login.php', { waitUntil: 'domcontentloaded' });
+    await page.locator('#user_login').fill('p10c_' + marker);
+    await page.locator('#user_pass').fill(password);
+    await Promise.all([page.waitForURL(/wp-admin/), page.locator('#wp-submit').click()]);
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&request=' + id, { waitUntil: 'domcontentloaded' });
+    check(await page.getByText(name, { exact: false }).count() > 0, 'Admin cannot see record');
+    check(await page.locator('script').filter({ hasText: 'alert(1)' }).count() === 0, 'Stored script rendered');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.unrouteAll();
+    await page.route('**/*', route => ['image', 'font', 'script'].includes(route.request().resourceType()) ? route.abort() : route.continue());
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('.wrap').screenshot({ path: path.join(screenshots, 'admin-masked.png'), animations: 'disabled', mask: [page.locator('.wrap h2'), page.locator('.wrap > p')] });
+    await page.unrouteAll();
+    await page.route('**/*', route => ['image', 'stylesheet', 'font', 'script'].includes(route.request().resourceType()) ? route.abort() : route.continue());
+    const invalidNonce = await context.request.post(base + '/wp-admin/admin-post.php', { form: { action: 'pousta_consultation_admin', id, version: 1, operation: 'delete', _wpnonce: 'invalid' }, maxRedirects: 0 });
+    check(invalidNonce.status() === 403 && fixture('inspect').ids.length === 1, 'Invalid admin nonce accepted');
+    await page.locator('#consult-status').selectOption('attempted');
+    await page.locator('#consult-note').fill('P10C no answer');
+    await Promise.all([page.waitForURL(/page=pousta-consultations$/), page.locator('[name=operation][value=event]').click()]);
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&request=' + id, { waitUntil: 'domcontentloaded' });
+    check(await page.getByText('P10C no answer').count() === 1, 'History missing');
+    await page.locator('#consult-status').selectOption('contacted');
+    await page.locator('#consult-note').fill('P10C contacted');
+    await Promise.all([page.waitForURL(/page=pousta-consultations$/), page.locator('[name=operation][value=event]').click()]);
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&request=' + id, { waitUntil: 'domcontentloaded' });
+    check(await page.getByText('P10C no answer').count() === 1 && await page.getByText('P10C contacted').count() === 1, 'History not preserved');
+    const event = await page.locator('form').last().evaluate(form => Object.fromEntries(new FormData(form)));
+    event.operation = 'event'; event.status = 'attempted'; event.note = 'P10C concurrent';
+    const n2 = await port();
+    server2 = spawn(php, ['-S', `127.0.0.1:${n2}`, routerPath], { windowsHide: true, stdio: 'ignore', env });
+    await ready(n2);
+    const secondBase = `http://127.0.0.1:${n2}/wp5`;
+    const updates = await Promise.all([base, secondBase].map(host => context.request.post(host + '/wp-admin/admin-post.php', { form: event, maxRedirects: 0 })));
+    const statuses = updates.map(response => response.status()).sort().join(',');
+    check(statuses === '303,409', 'Concurrent update returned ' + statuses);
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&s=' + encodeURIComponent(name), { waitUntil: 'domcontentloaded' });
+    check(await page.locator('table').getByText(name).count() === 1, 'Name search failed');
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&s=' + encodeURIComponent(mobile), { waitUntil: 'domcontentloaded' });
+    check(await page.locator('table').getByText(name).count() === 1, 'Phone search failed');
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&status=contacted', { waitUntil: 'domcontentloaded' });
+    check(await page.locator('table').getByText(name).count() === 0, 'Historic status incorrectly matched current filter');
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&request=' + id, { waitUntil: 'domcontentloaded' });
+    await page.locator('#consult-status').selectOption('completed');
+    await page.locator('[name=followup]').check();
+    await page.locator('#consult-due').fill('2027-01-15');
+    await Promise.all([page.waitForURL(/page=pousta-consultations$/), page.locator('[name=operation][value=event]').click()]);
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&status=completed&followup=1', { waitUntil: 'domcontentloaded' });
+    check(await page.locator('table').getByText(name).count() === 1, 'Follow-up filter failed');
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&request=' + id, { waitUntil: 'domcontentloaded' });
+    const remove = await page.locator('form').last().evaluate(form => Object.fromEntries(new FormData(form)));
+    remove.operation = 'delete';
+    const deleted = await context.request.post(base + '/wp-admin/admin-post.php', { form: remove, maxRedirects: 0 });
+    check(deleted.status() === 303 && fixture('inspect').ids.length === 0, 'Authorized deletion failed');
+    await page.unrouteAll();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(base + '/pousta-about/', { waitUntil: 'domcontentloaded' });
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Desktop overflow');
+    await page.locator('#consultation').scrollIntoViewIfNeeded();
+    await page.locator('#consultation').screenshot({ path: path.join(screenshots, 'public-1280.png'), animations: 'disabled' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#consultation').scrollIntoViewIfNeeded();
+    await page.locator('#consultation').screenshot({ path: path.join(screenshots, 'public-390.png'), animations: 'disabled' });
+    const rateFields = await page.locator('.consultation-form').evaluate(form => Object.fromEntries(new FormData(form)));
+    tokens.push(rateFields.token);
+    Object.assign(rateFields, { name, mobile, concern: 'P10C rate check', consent: '1' });
+    const allowed = await context.request.post(base + '/wp-admin/admin-post.php', { form: rateFields, headers: { Origin: `http://127.0.0.1:${n}` }, maxRedirects: 0 });
+    receipts.push(new URL(allowed.headers().location).searchParams.get('consultation_result'));
+    check(!allowed.headers().location.includes('consultation_result=error') && fixture('inspect').ids.length === 1, 'Rate limit blocked permitted request');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const overRate = await page.locator('.consultation-form').evaluate(form => Object.fromEntries(new FormData(form)));
+    tokens.push(overRate.token);
+    Object.assign(overRate, { name, mobile, concern: 'P10C another rate check', consent: '1' });
+    const blocked = await context.request.post(base + '/wp-admin/admin-post.php', { form: overRate, headers: { Origin: `http://127.0.0.1:${n}` }, maxRedirects: 0 });
+    check(blocked.headers().location.includes('consultation_result=error') && fixture('inspect').ids.length === 1, 'Phone rate limit failed');
+    fixture('seed');
+    await page.route('**/*', route => ['image', 'stylesheet', 'font', 'script'].includes(route.request().resourceType()) ? route.abort() : route.continue());
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&s=' + encodeURIComponent(name), { waitUntil: 'domcontentloaded' });
+    check(await page.locator('table tbody tr').count() === 20, 'First page is not bounded');
+    await page.goto(base + '/wp-admin/admin.php?page=pousta-consultations&s=' + encodeURIComponent(name) + '&paged=2', { waitUntil: 'domcontentloaded' });
+    check(await page.locator('table tbody tr').count() === 2, 'Second page missing');
+    const subscriberContext = await browser.newContext({ extraHTTPHeaders: { 'X-Pousta-Test-Token': secret } });
+    const subscriber = await subscriberContext.newPage();
+    await subscriber.route('**/*', route => ['image', 'stylesheet', 'font', 'script'].includes(route.request().resourceType()) ? route.abort() : route.continue());
+    await subscriber.goto(base + '/wp-login.php', { waitUntil: 'domcontentloaded' });
+    await subscriber.locator('#user_login').fill('p10c_' + marker + '_sub');
+    await subscriber.locator('#user_pass').fill(password);
+    await Promise.all([subscriber.waitForURL(/wp-admin/), subscriber.locator('#wp-submit').click()]);
+    const denial = await subscriber.goto(base + '/wp-admin/admin.php?page=pousta-consultations', { waitUntil: 'domcontentloaded' });
+    check(denial.status() === 403 && !(await denial.text()).includes(name), 'Subscriber accessed private records');
+    await subscriberContext.close();
+    console.log('Loopback browser: submission, malformed consent, save failure, replay, origin, private REST, authorization, nonces, escaped content, admin history, concurrent updates, search, follow-up, deletion and 390/1280 overflow passed.');
+  } finally {
+    if (browser) await browser.close();
+    if (server) server.kill();
+    if (server2) server2.kill();
+    if (created) fixture('cleanup');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+})().catch(error => { console.error(String(error.message).split('\n')[0]); process.exitCode = 1; });
