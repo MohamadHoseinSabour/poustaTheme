@@ -23,16 +23,39 @@ add_filter( 'query_vars', 'pousta_editorial_query_vars' );
  * @return string Selected template.
  */
 function pousta_editorial_template( $template ) {
-	if ( get_query_var( 'pousta_journal' ) || is_category() || is_tag() ) {
+	if ( pousta_is_journal_request() || is_category() || is_tag() ) {
 		return get_template_directory() . '/journal.php';
 	}
 	return $template;
 }
 add_filter( 'template_include', 'pousta_editorial_template', 99 );
 
+/** Keep native taxonomy pagination aligned with the magazine's six-item pages.
+ *
+ * @param WP_Query $query Native query.
+ */
+function pousta_editorial_native_archive_query( $query ) {
+	if ( ! is_admin() && $query->is_main_query() && ( $query->is_category() || $query->is_tag() ) ) {
+		$query->set( 'posts_per_page', 6 );
+		$query->set( 'has_password', false );
+	}
+}
+add_action( 'pre_get_posts', 'pousta_editorial_native_archive_query' );
+
+/** Whether this is the explicitly requested root magazine, never a singular route.
+ *
+ * @return bool True for the intended magazine route.
+ */
+function pousta_is_journal_request() {
+	$value = get_query_var( 'pousta_journal' );
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only route disambiguation.
+	$explicit_object = isset( $_GET['p'] ) || isset( $_GET['page_id'] ) || isset( $_GET['attachment_id'] ) || isset( $_GET['pagename'] );
+	return is_scalar( $value ) && '1' === (string) $value && ! $explicit_object && ! is_preview() && ! is_search() && ! is_archive() && ! is_404() && ( is_home() || is_front_page() ) && ( ! is_singular() || is_front_page() );
+}
+
 /** Enqueue editorial styles on magazine and posts. */
 function pousta_editorial_assets() {
-	if ( get_query_var( 'pousta_journal' ) || is_category() || is_tag() || is_singular( 'post' ) ) {
+	if ( pousta_is_journal_request() || is_category() || is_tag() || is_singular( 'post' ) ) {
 		wp_enqueue_style( 'pousta-editorial', get_template_directory_uri() . '/assets/css/editorial.css', array( 'pousta-shell' ), wp_get_theme()->get( 'Version' ) );
 	}
 }

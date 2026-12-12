@@ -13,16 +13,26 @@ while ( have_posts() ) :
 	$content = apply_filters( 'the_content', get_the_content() );
 	$toc     = array();
 	if ( ! $locked ) {
+		$used_ids  = array();
+		$processor = new WP_HTML_Tag_Processor( $content );
+		while ( $processor->next_tag() ) {
+			$existing = $processor->get_attribute( 'id' );
+			if ( is_string( $existing ) && '' !== $existing ) {
+				$used_ids[ $existing ] = true; }
+		}
 		$index   = 0;
 		$content = preg_replace_callback(
 			'~<h([23])\b([^>]*)>(.*?)</h\1\s*>~isu',
-			static function ( $matches ) use ( &$toc, &$index, $article ) {
+			static function ( $matches ) use ( &$toc, &$index, &$used_ids, $article ) {
 				$title = trim( wp_strip_all_tags( $matches[3] ) );
 				if ( '' === $title ) {
 					return $matches[0]; }
 				++$index;
-				$id    = 'pousta-toc-' . $article->ID . '-' . $index;
-				$toc[] = array(
+				$id = 'pousta-toc-' . $article->ID . '-' . $index;
+				while ( isset( $used_ids[ $id ] ) ) {
+					$id .= '-a'; }
+				$used_ids[ $id ] = true;
+				$toc[]           = array(
 					'id'    => $id,
 					'title' => $title,
 				);
@@ -74,6 +84,24 @@ endforeach;
 	</article>
 	<?php
 	if ( ! $locked ) {
+		$selected_products = get_post_meta( get_the_ID(), 'pousta_related_products', true );
+		$selected_products = is_string( $selected_products ) ? explode( ',', $selected_products ) : ( is_array( $selected_products ) ? $selected_products : array() );
+		$selected_products = array_slice( array_unique( array_map( 'absint', $selected_products ) ), 0, 12 );
+		$selected_products = array_values(
+			array_filter(
+				$selected_products,
+				static function ( $id ) {
+					return $id && 'product' === get_post_type( $id ) && pousta_is_public_product( $id );
+				}
+			)
+		);
+		if ( $selected_products ) {
+			echo '<section class="editorial-wrap"><h2>' . esc_html__( 'محصولات مرتبط با این مقاله', 'pousta' ) . '</h2><div class="editorial-products">';
+			foreach ( $selected_products as $product_id ) {
+				get_template_part( 'template-parts/product/card', null, array( 'product' => $product_id ) );
+			}
+			echo '</div></section>';
+		}
 		$related = new WP_Query(
 			array(
 				'post_type'           => 'post',

@@ -1,5 +1,9 @@
 # P01 feature contracts — draft for review
 
+## P10-A editorial products
+
+An editor may set the native post custom field `pousta_related_products` to a comma-separated list of explicit WooCommerce product IDs. The theme considers at most 12 distinct IDs and renders only published, non-password-protected, non-hidden parent products using the shared card. Without a valid explicit selection, no related-product shelf is shown. Guest comments use native WordPress validation and moderation; no remote avatar is required.
+
 No schema or feature is implemented by this document. Every approved V1 feature remains P0 at minimum viable scope.
 
 ## Settings (P03/P07/P10)
