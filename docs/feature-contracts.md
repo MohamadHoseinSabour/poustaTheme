@@ -18,6 +18,8 @@ P08 uses WooCommerce's Cart Block and classic checkout shortcode; P09 requires s
 
 ## Wishlist and external chat (P09/P11)
 
+P09-C stores at most 100 distinct valid public parent-product IDs: guest IDs remain in browser localStorage; the verified customer's list is private WordPress user meta, with current session OTP proof, REST nonce and per-customer database locking. Existing customer items retain order, then validated guest items are appended in guest order until full. The response distinguishes accepted, invalid and excess IDs; only acknowledged IDs leave localStorage, so retries are idempotent. Password-protected, hidden, unpublished and deleted products are excluded; public out-of-stock products remain with native stock status. No customer identity or private list is copied to guest storage on logout. Product data and cart actions remain WooCommerce's authority.
+
 Proposed guest local wishlist and authenticated persistent wishlist with deterministic deduplicating merge on login; validate ownership and server-side writes, handle deleted/unavailable products and never treat it as cart authority. Exact merge/storage policy requires feature review. Chat is disabled by default and uses a controlled hook/shortcode mount with allowlisted integration, no arbitrary executable HTML, vendor engine or external assets until explicitly configured; unknown plugin integration is untested.
 
 ## Recommendation/routine (P06/P11)

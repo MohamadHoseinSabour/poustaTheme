@@ -11,6 +11,53 @@ if ( ! $phone || ! filter_var( $input['ip'], FILTER_VALIDATE_IP ) ) { exit( 2 );
 $keys = array();
 foreach ( array( 'send-phone', 'verify-phone' ) as $kind ) { $keys[] = pousta_otp_hash( 'rate:' . $kind, $phone ); }
 foreach ( array( 'send-ip', 'verify-ip' ) as $kind ) { $keys[] = pousta_otp_hash( 'rate:' . $kind, $input['ip'] ); }
+if ( in_array( $input['mode'], array( 'wish-fixtures-create', 'wish-fixtures-remove' ), true ) ) {
+	if ( ! isset( $input['marker'] ) || ! preg_match( '/^[a-f0-9]{32}$/D', $input['marker'] ) ) { exit( 2 ); }
+	add_filter( 'pre_wp_mail', '__return_false', PHP_INT_MAX );
+	add_filter( 'pre_http_request', static function () { return new WP_Error( 'blocked', 'Local test network blocked.' ); }, PHP_INT_MAX );
+	foreach ( array( 'save_post', 'save_post_product', 'wp_insert_post', 'transition_post_status', 'woocommerce_new_product', 'woocommerce_update_product' ) as $hook ) { remove_all_actions( $hook ); }
+	if ( 'wish-fixtures-create' === $input['mode'] ) {
+		$ids = array();
+		for ( $i = 0; $i < 103; $i++ ) {
+			$id = wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'P09-C disposable ' . $input['marker'] . ' ' . $i, 'post_status' => 101 === $i ? 'private' : 'publish', 'post_password' => 102 === $i ? 'temporary' : '', 'meta_input' => array( '_pousta_test_marker' => $input['marker'] ) ), true );
+			if ( is_wp_error( $id ) || ! $id ) { exit( 3 ); }
+			$ids[] = (int) $id;
+		}
+		update_post_meta( $ids[100], '_stock_status', 'outofstock' );
+		echo wp_json_encode( $ids );
+		exit;
+	}
+	$query = array( 'post_type' => 'product', 'post_status' => array( 'publish', 'private', 'draft', 'pending', 'future', 'trash' ), 'numberposts' => 105, 'fields' => 'ids', 'meta_key' => '_pousta_test_marker', 'meta_value' => $input['marker'] );
+	$ids = get_posts( $query );
+	foreach ( $ids as $id ) {
+		if ( get_post_meta( $id, '_pousta_test_marker', true ) !== $input['marker'] ) { exit( 3 ); }
+		wp_delete_post( $id, true );
+	}
+	if ( get_posts( $query ) ) { exit( 3 ); }
+	echo 'removed';
+	exit;
+}
+if ( 'wish-fixture-delete' === $input['mode'] ) {
+	$id = (int) ( $input['product_id'] ?? 0 );
+	if ( ! isset( $input['marker'] ) || ! preg_match( '/^[a-f0-9]{32}$/D', $input['marker'] ) || get_post_meta( $id, '_pousta_test_marker', true ) !== $input['marker'] ) { exit( 3 ); }
+	wp_delete_post( $id, true );
+	echo 'removed';
+	exit;
+}
+if ( in_array( $input['mode'], array( 'wish-clear', 'wish-add' ), true ) ) {
+	$id = (int) ( $input['user_id'] ?? 0 );
+	$hash = pousta_otp_identity_hash( $phone );
+	if ( ! is_array( $input['users'] ?? null ) || in_array( $id, $input['users'], true ) || ! $hash || ! pousta_otp_identity_valid( $id, $hash ) ) { exit( 3 ); }
+	wp_set_current_user( $id );
+	if ( 'wish-clear' === $input['mode'] ) { delete_user_meta( $id, '_pousta_wishlist' ); echo 'cleared'; exit; }
+	$request = new WP_REST_Request( 'POST', '/pousta/v1/wishlist' );
+	$request->set_header( 'Content-Type', 'application/json' );
+	$request->set_body( wp_json_encode( array( 'operation' => 'add', 'ids' => array( $input['product_id'] ?? 0 ) ) ) );
+	$result = pousta_wishlist_endpoint( $request );
+	if ( is_wp_error( $result ) ) { exit( 3 ); }
+	echo wp_json_encode( $result->get_data() );
+	exit;
+}
 if ( in_array( $input['mode'], array( 'order-create', 'order-remove' ), true ) ) {
 	if ( ! isset( $input['marker'] ) || ! preg_match( '/^[a-f0-9]{32}$/D', $input['marker'] ) ) { exit( 2 ); }
 	add_filter( 'pre_wp_mail', '__return_false', PHP_INT_MAX );
@@ -81,7 +128,11 @@ if ( 'baseline' === $input['mode'] ) {
 			if ( $child && $child->is_purchasable() && $child->is_in_stock() && $child->has_enough_stock( 2 ) ) { $variation = $child_id; break 2; }
 		}
 	}
-	echo wp_json_encode( array( 'users' => array_map( 'intval', get_users( array( 'fields' => 'ID' ) ) ), 'variation' => $variation ) );
+	$products = array();
+	foreach ( wc_get_products( array( 'status' => 'publish', 'limit' => 100 ) ) as $candidate ) {
+		if ( $candidate->get_meta( '_pousta_demo_key', true ) && pousta_wishlist_product_valid( $candidate->get_id() ) ) { $products[] = $candidate->get_id(); }
+	}
+	echo wp_json_encode( array( 'users' => array_map( 'intval', get_users( array( 'fields' => 'ID' ) ) ), 'variation' => $variation, 'products' => $products, 'siteurl' => get_option( 'siteurl' ) ) );
 	exit;
 }
 if ( 'test-password' === $input['mode'] && isset( $input['user_id'], $input['users'], $input['password'] ) && is_array( $input['users'] ) ) {

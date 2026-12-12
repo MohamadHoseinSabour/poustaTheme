@@ -83,5 +83,6 @@
 			status.textContent = '';
 			phoneInput.focus();
 		} );
+		root.querySelectorAll( '[data-auth-fields]' ).forEach( ( fieldset ) => { fieldset.disabled = false; } );
 	} );
 }() );

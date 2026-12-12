@@ -24,16 +24,20 @@ function pousta_auth_form( $destination = 'account' ) {
 		<?php if ( 'checkout' === $destination ) : ?>
 			<p><?php esc_html_e( 'کالاها و کد تخفیف سبد شما برای ادامه خرید حفظ می‌شوند.', 'pousta' ); ?></p>
 		<?php endif; ?>
-		<form data-auth-phone>
+		<form data-auth-phone method="post">
+			<fieldset disabled data-auth-fields>
 			<label for="pousta-phone"><?php esc_html_e( 'شماره موبایل', 'pousta' ); ?></label>
 			<input id="pousta-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" dir="ltr" required maxlength="32" placeholder="09xxxxxxxxx">
 			<button type="submit"><?php esc_html_e( 'دریافت کد ورود', 'pousta' ); ?></button>
+			</fieldset>
 		</form>
-		<form data-auth-code hidden>
+		<form data-auth-code method="post" hidden>
+			<fieldset disabled data-auth-fields>
 			<label for="pousta-code"><?php esc_html_e( 'کد شش‌رقمی ورود', 'pousta' ); ?></label>
 			<input id="pousta-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" required maxlength="6" pattern="[0-9۰-۹٠-٩]{6}">
 			<button type="submit"><?php esc_html_e( 'تأیید و ادامه', 'pousta' ); ?></button>
 			<div class="pousta-auth-actions"><button type="button" data-auth-resend><?php esc_html_e( 'ارسال دوباره کد', 'pousta' ); ?></button><button type="button" data-auth-change><?php esc_html_e( 'تغییر شماره', 'pousta' ); ?></button></div>
+			</fieldset>
 		</form>
 		<p class="pousta-auth-status" role="status" aria-live="polite" data-auth-status></p>
 		<?php if ( is_user_logged_in() && function_exists( 'wc_logout_url' ) ) : ?>
@@ -93,7 +97,7 @@ function pousta_account_dashboard() {
 
 /** Block native customer account mutations before WooCommerce processes them. */
 function pousta_account_guard() {
-	if ( ! is_user_logged_in() || pousta_checkout_has_otp_proof() || ! function_exists( 'is_account_page' ) || ! is_account_page() || is_wc_endpoint_url( 'customer-logout' ) ) {
+	if ( ! is_user_logged_in() || current_user_can( 'manage_options' ) || pousta_checkout_has_otp_proof() || ! function_exists( 'is_account_page' ) || ! is_account_page() || is_wc_endpoint_url( 'customer-logout' ) ) {
 		return;
 	}
 	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
@@ -103,9 +107,24 @@ function pousta_account_guard() {
 }
 add_action( 'wp', 'pousta_account_guard', 1 );
 
+/** WooCommerce processes these POST actions on any front-end URL. */
+function pousta_account_post_guard() {
+	if ( is_admin() || ! is_user_logged_in() || current_user_can( 'manage_options' ) || pousta_checkout_has_otp_proof() ) {
+		return;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Guard runs before native handlers verify their nonces.
+	$action = isset( $_POST['action'] ) && is_string( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Block this native handler before its own nonce check.
+	$add_payment = isset( $_POST['woocommerce_add_payment_method'], $_POST['payment_method'] );
+	if ( in_array( $action, array( 'save_account_details', 'edit_address' ), true ) || $add_payment ) {
+		wp_die( esc_html__( 'برای تغییر اطلاعات، ابتدا ورود با کد را تأیید کنید.', 'pousta' ), '', array( 'response' => 403 ) );
+	}
+}
+add_action( 'wp_loaded', 'pousta_account_post_guard', 1 );
+
 /** Keep account actions requiring ownership behind OTP, including cancellation. */
 function pousta_account_cancel_guard() {
-	if ( ( isset( $_GET['cancel_order'] ) || isset( $_GET['order_again'] ) ) && is_user_logged_in() && ! pousta_checkout_has_otp_proof() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( ! is_admin() && ( isset( $_GET['cancel_order'] ) || isset( $_GET['order_again'] ) ) && is_user_logged_in() && ! current_user_can( 'manage_options' ) && ! pousta_checkout_has_otp_proof() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		wp_die( esc_html__( 'برای تغییر سفارش، ابتدا ورود با کد را تأیید کنید.', 'pousta' ), '', array( 'response' => 403 ) );
 	}
 }

@@ -6,6 +6,7 @@ if ( 'cli-server' !== PHP_SAPI || ! in_array( $_SERVER['REMOTE_ADDR'] ?? '', arr
 }
 define( 'POUSTA_HTTP_TEST_HARNESS', true );
 define( 'POUSTA_LOCAL_OTP_TEST', true );
+if ( getenv( 'POUSTA_HTTP_TEST_SITEURL' ) ) { define( 'COOKIEHASH', md5( getenv( 'POUSTA_HTTP_TEST_SITEURL' ) ) ); }
 $_SERVER['REMOTE_ADDR'] = getenv( 'POUSTA_HTTP_TEST_IP' );
 $filter = static function ( $name, $callback, $args = 1 ) {
 	$GLOBALS['wp_filter'][ $name ][10][] = array( 'function' => $callback, 'accepted_args' => $args );
@@ -14,6 +15,8 @@ $filter( 'pre_option_home', static function () { return getenv( 'POUSTA_HTTP_TES
 $filter( 'pre_option_siteurl', static function () { return 0 === strpos( $_SERVER['REQUEST_URI'] ?? '', '/wp5/wp-login.php' ) ? getenv( 'POUSTA_HTTP_TEST_HOME' ) : false; } );
 $filter( 'template_directory', static function () { return getenv( 'POUSTA_HTTP_TEST_THEME' ); } );
 $filter( 'stylesheet_directory', static function () { return getenv( 'POUSTA_HTTP_TEST_THEME' ); } );
+$filter( 'template_directory_uri', static function () { return getenv( 'POUSTA_HTTP_TEST_HOME' ) . '/wp-content/themes/poustaTheme'; } );
+$filter( 'stylesheet_directory_uri', static function () { return getenv( 'POUSTA_HTTP_TEST_HOME' ) . '/wp-content/themes/poustaTheme'; } );
 $filter( 'pre_wp_mail', static function () { return false; } );
 $filter( 'pre_http_request', static function () { return new WP_Error( 'p09_test_blocked', 'Network blocked for isolated test.' ); } );
 $filter( 'pousta_local_otp_test_delivery', static function ( $result, $phone, $code ) {
@@ -27,7 +30,7 @@ $filter( 'init', static function () {
 	add_action( 'wp_ajax_pousta_http_probe', static function () {
 		$token = $_SERVER['HTTP_X_POUSTA_TEST_TOKEN'] ?? '';
 		if ( ! is_string( $token ) || ! hash_equals( getenv( 'POUSTA_HTTP_TEST_TOKEN' ), $token ) ) { wp_die( '', '', 403 ); }
-		wp_send_json_success( array( 'id' => get_current_user_id(), 'proof' => pousta_checkout_has_otp_proof(), 'nonce' => wp_create_nonce( 'wp_rest' ) ) );
+		wp_send_json_success( array( 'id' => get_current_user_id(), 'proof' => pousta_checkout_has_otp_proof(), 'nonce' => wp_create_nonce( 'wp_rest' ), 'account_nonce' => wp_create_nonce( 'save_account_details' ), 'address_nonce' => wp_create_nonce( 'woocommerce-edit_address' ), 'payment_nonce' => wp_create_nonce( 'woocommerce-add-payment-method' ), 'display' => wp_get_current_user()->display_name, 'billing_country' => get_user_meta( get_current_user_id(), 'billing_country', true ) ) );
 	} );
 	add_action( 'rest_api_init', static function () {
 		register_rest_route( 'pousta-test/v1', '/session', array(

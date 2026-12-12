@@ -22,6 +22,7 @@ const phone = '099' + String( crypto.randomInt( 10000000, 99999999 ) );
 const coupon = 'p09b-' + crypto.randomBytes( 10 ).toString( 'hex' );
 const couponMarker = crypto.randomBytes( 16 ).toString( 'hex' );
 const orderMarker = crypto.randomBytes( 16 ).toString( 'hex' );
+const wishMarker = crypto.randomBytes( 16 ).toString( 'hex' );
 let phone2 = '099' + String( crypto.randomInt( 10000000, 99999999 ) );
 while ( phone2 === phone ) phone2 = '099' + String( crypto.randomInt( 10000000, 99999999 ) );
 const ip = '127.' + [ 1, 2, 3 ].map( () => crypto.randomInt( 1, 255 ) ).join( '.' );
@@ -42,6 +43,7 @@ let completed = false;
 let couponAttempt = false;
 let orderAttempt = false;
 let orderFixture;
+let wishFixtureAttempt = false;
 
 function db( payload ) {
 	const result = spawnSync( php, [ phar, '--path=' + wpRoot, 'eval-file', path.join( __dirname, 'p09-http-db.php' ) ], {
@@ -49,6 +51,16 @@ function db( payload ) {
 	} );
 	if ( result.status !== 0 ) throw new Error( 'Local fixture database check failed.' );
 	return result.stdout.trim();
+}
+function dbAsync( payload ) {
+	return new Promise( ( resolve, reject ) => {
+		const child = spawn( php, [ phar, '--path=' + wpRoot, 'eval-file', path.join( __dirname, 'p09-http-db.php' ) ], { env, windowsHide: true } );
+		let output = '';
+		child.stdout.on( 'data', ( data ) => { output += data; } );
+		child.on( 'error', reject );
+		child.on( 'close', ( status ) => status === 0 ? resolve( JSON.parse( output ) ) : reject( new Error( 'Concurrent fixture failed.' ) ) );
+		child.stdin.end( JSON.stringify( payload ) );
+	} );
 }
 function check( value, message ) { if ( ! value ) throw new Error( message ); }
 async function json( response, label ) {
@@ -66,10 +78,44 @@ async function browserJourney( localPort, origin ) {
 	browserContext = await browser.newContext( { viewport: { width: 390, height: 844 }, extraHTTPHeaders: { 'X-Pousta-Test-Token': token } } );
 	const page = await browserContext.newPage();
 	page.setDefaultTimeout( 12000 );
+	const noJsContext = await browser.newContext( { javaScriptEnabled: false, extraHTTPHeaders: { 'X-Pousta-Test-Token': token } } );
+	const noJsPage = await noJsContext.newPage();
+	await noJsPage.goto( origin + '/wp5/my-account/' );
+	check( await noJsPage.locator( '[data-auth-phone]' ).getAttribute( 'method' ) === 'post' && await noJsPage.locator( '[data-auth-code]' ).getAttribute( 'method' ) === 'post' && await noJsPage.locator( '#pousta-phone' ).isDisabled() && await noJsPage.locator( '#pousta-code' ).isDisabled(), 'Uninitialized OTP form was not fail-closed.' );
+	await noJsContext.close();
+	const corruptContext = await browser.newContext( { extraHTTPHeaders: { 'X-Pousta-Test-Token': token } } );
+	const corruptPage = await corruptContext.newPage();
+	await corruptPage.goto( origin + '/wp5/my-account/' );
+	await corruptPage.evaluate( () => localStorage.setItem( 'pousta-wishlist-v1', '{broken' ) );
+	await corruptPage.reload();
+	await corruptPage.waitForFunction( () => document.querySelector( '[data-wishlist-status]' ).textContent.includes( 'نامعتبر' ) );
+	await corruptContext.close();
+	const blockedStorage = await browser.newContext( { extraHTTPHeaders: { 'X-Pousta-Test-Token': token } } );
+	await blockedStorage.addInitScript( () => { Object.defineProperty( window, 'localStorage', { get() { throw new Error( 'storage-disabled' ); } } ); } );
+	const blockedPage = await blockedStorage.newPage();
+	await blockedPage.goto( origin + '/wp5/my-account/' );
+	await blockedPage.waitForFunction( () => document.querySelector( '[data-wishlist-status]' ).textContent.includes( 'دسترس نیست' ) );
+	await blockedStorage.close();
+	const unauthorized = await browserContext.request.get( origin + '/wp5/index.php?rest_route=' + encodeURIComponent( '/pousta/v1/wishlist' ), { headers: { 'X-Pousta-Test-Token': token } } );
+	check( [ 401, 403 ].includes( unauthorized.status() ), 'Guest accessed private wishlist.' );
 	await page.clock.install();
 	const errors = [];
 	page.on( 'pageerror', ( error ) => errors.push( error.message ) );
 	check( baseline.variation > 0, 'No suitable demo variation for cart test.' );
+	check( baseline.products.length >= 2, 'Need two existing public demo products.' );
+	const productId = baseline.products[ 0 ];
+	await page.goto( origin + '/wp5/?p=' + productId );
+	const wishButton = page.locator( '[data-wishlist-toggle="' + productId + '"]' ).first();
+	await wishButton.waitFor();
+	await page.waitForFunction( ( id ) => ! document.querySelector( '[data-wishlist-toggle="' + id + '"]' ).disabled, productId );
+	await wishButton.click();
+	await page.waitForFunction( ( id ) => JSON.parse( localStorage.getItem( 'pousta-wishlist-v1' ) || '[]' ).includes( id ), productId );
+	await page.reload();
+	await page.waitForFunction( ( id ) => document.querySelector( '[data-wishlist-toggle="' + id + '"]' ).getAttribute( 'aria-pressed' ) === 'true', productId );
+	await wishButton.click();
+	await page.waitForFunction( () => JSON.parse( localStorage.getItem( 'pousta-wishlist-v1' ) || '[]' ).length === 0 );
+	await wishButton.click();
+	await page.waitForFunction( ( id ) => JSON.parse( localStorage.getItem( 'pousta-wishlist-v1' ) || '[]' ).includes( id ), productId );
 	await page.goto( origin + '/wp5/cart/', { waitUntil: 'domcontentloaded' } );
 	const cartBefore = await page.evaluate( async ( fixture ) => {
 		const url = ( route ) => '/wp5/index.php?rest_route=' + encodeURIComponent( '/wc/store/v1/' + route );
@@ -126,8 +172,25 @@ async function browserJourney( localPort, origin ) {
 	await page.locator( '[data-auth-code]:visible' ).waitFor();
 	code = fs.readFileSync( sink, 'utf8' ); fs.unlinkSync( sink );
 	await page.locator( '#pousta-code' ).fill( code.replace( /[0-9]/g, ( digit ) => '٠١٢٣٤٥٦٧٨٩'[ Number( digit ) ] ) );
+	let failMerge = true;
+	await page.route( '**/*', async ( route ) => {
+		if ( failMerge && route.request().method() === 'POST' && route.request().url().includes( 'wishlist' ) && ( route.request().postData() || '' ).includes( '"merge"' ) ) {
+			failMerge = false;
+			await route.fulfill( { status: 503, body: '{}' } );
+		} else { await route.continue(); }
+	} );
 	await Promise.all( [ page.waitForURL( /checkout/ ), page.locator( '[data-auth-code] button[type=submit]' ).click() ] );
 	await page.locator( 'form.checkout' ).waitFor();
+	await page.waitForFunction( () => document.querySelector( '[data-wishlist-status]' ).textContent.includes( 'انتقال' ) );
+	check( await page.evaluate( ( id ) => JSON.parse( localStorage.getItem( 'pousta-wishlist-v1' ) || '[]' ).includes( id ), productId ), 'Failed merge lost guest data.' );
+	await page.unrouteAll();
+	await page.reload();
+	await page.waitForFunction( () => JSON.parse( localStorage.getItem( 'pousta-wishlist-v1' ) || '[]' ).length === 0 );
+	await page.waitForFunction( () => document.querySelector( '[data-wishlist-count]' ).textContent.includes( '۱' ) );
+	await page.locator( '[data-drawer="pousta-wishlist"]' ).first().click();
+	await page.locator( '#pousta-wishlist [data-wishlist-toggle="' + productId + '"][aria-pressed="true"]' ).waitFor();
+	await page.screenshot( { path: path.join( screenshots, 'p09c-wishlist-mobile-' + tag + '.png' ), fullPage: true } );
+	await page.locator( '#pousta-wishlist [data-close-drawer]' ).click();
 	check( page.url().startsWith( origin + '/wp5/checkout/' ), 'Checkout return escaped the site.' );
 	const cartAfter = await page.evaluate( async () => {
 		const response = await fetch( '/wp5/index.php?rest_route=' + encodeURIComponent( '/wc/store/v1/cart' ), { credentials: 'same-origin' } );
@@ -136,6 +199,12 @@ async function browserJourney( localPort, origin ) {
 	check( cartAfter.items.length === 1 && cartAfter.items[0].id === baseline.variation && cartAfter.items[0].quantity === 2 && cartAfter.coupons.some( ( item ) => item.code === coupon ), 'Cart, variation, quantity or coupon changed during login.' );
 	await page.goto( origin + '/wp5/my-account/' );
 	await page.locator( '.woocommerce-MyAccount-navigation' ).waitFor();
+	await page.locator( '.woocommerce-MyAccount-navigation a[href*="pousta-wishlist"]' ).click();
+	await page.waitForSelector( '[data-wishlist-products] [data-wishlist-toggle="' + productId + '"][aria-pressed="true"]' );
+	check( await page.locator( '.woocommerce-MyAccount-navigation a[aria-current="page"][href*="pousta-wishlist"]' ).count() === 1, 'Wishlist navigation current state is incorrect.' );
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await page.screenshot( { path: path.join( screenshots, 'p09c-wishlist-desktop-' + tag + '.png' ), fullPage: true } );
+	await page.goto( origin + '/wp5/my-account/' );
 	check( ( await browserContext.cookies() ).some( ( cookie ) => cookie.name.startsWith( 'wordpress_logged_in_' ) ), 'Browser did not receive native login cookie.' );
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	check( await page.evaluate( () => document.documentElement.scrollWidth <= document.documentElement.clientWidth ), 'Desktop account overflow.' );
@@ -173,7 +242,39 @@ async function browserJourney( localPort, origin ) {
 	check( await page.locator( '.woocommerce-MyAccount-content' ).count() === 1, 'Native orders not displayed.' );
 	const probeUrl = origin + '/wp5/wp-admin/admin-ajax.php';
 	let probe = await browserContext.request.post( probeUrl, { headers: { 'X-Pousta-Test-Token': token }, form: { action: 'pousta_http_probe' } } );
-	const firstId = ( await json( probe, 'Browser account probe' ) ).data.id;
+	const firstProbe = ( await json( probe, 'Browser account probe' ) ).data;
+	const firstId = firstProbe.id;
+	const wishlistUrl = origin + '/wp5/index.php?rest_route=' + encodeURIComponent( '/pousta/v1/wishlist' );
+	const wishHeaders = { 'X-Pousta-Test-Token': token, 'X-WP-Nonce': firstProbe.nonce };
+	const privatePost = ( data, headers = wishHeaders ) => browserContext.request.post( wishlistUrl, { headers, data } );
+	check( ( await browserContext.request.get( wishlistUrl, { headers: { 'X-Pousta-Test-Token': token, 'X-WP-Nonce': 'invalid' } } ) ).status() === 403, 'Invalid wishlist nonce accepted.' );
+	let wishResult = await json( await privatePost( { operation: 'merge', ids: [ productId, productId, baseline.products[ 1 ], -1, 'bad' ] } ), 'Wishlist merge' );
+	check( wishResult.items.length === 2 && wishResult.rejected.length === 2, 'Deduplication or invalid-ID rejection failed.' );
+	wishResult = await json( await privatePost( { operation: 'merge', ids: [ productId, baseline.products[ 1 ] ] } ), 'Repeated wishlist merge' );
+	check( wishResult.items.length === 2 && wishResult.accepted.length === 2, 'Repeated wishlist merge changed result.' );
+	wishResult = await json( await privatePost( { operation: 'remove', ids: [ baseline.products[ 1 ] ] } ), 'Wishlist removal' );
+	check( wishResult.items.length === 1 && wishResult.items[ 0 ] === productId, 'Authenticated removal failed.' );
+	wishFixtureAttempt = true;
+	const synthetic = JSON.parse( db( { mode: 'wish-fixtures-create', phone, ip, marker: wishMarker } ) );
+	check( synthetic.length === 103, 'Wishlist product fixtures missing.' );
+	const publicUrl = origin + '/wp5/index.php?rest_route=' + encodeURIComponent( '/pousta/v1/wishlist/products' );
+	const visibilityResponse = await browserContext.request.post( publicUrl, { headers: { 'X-Pousta-Test-Token': token }, data: { ids: [ synthetic[ 100 ], synthetic[ 101 ], synthetic[ 102 ], 2147483647 ] } } );
+	const visible = await json( visibilityResponse, 'Public product visibility' );
+	check( visible.products.length === 1 && visible.products[ 0 ].id === synthetic[ 100 ] && visible.products[ 0 ].html.includes( 'ناموجود' ), 'Private, protected, deleted or out-of-stock product handling failed.' );
+	wishResult = await json( await privatePost( { operation: 'merge', ids: synthetic.slice( 0, 100 ) } ), 'Capacity merge' );
+	check( wishResult.items.length === 100 && wishResult.accepted.length === 99 && wishResult.excess.length === 1 && wishResult.rejected.length === 0, 'Wishlist capacity was not enforced.' );
+	check( db( { mode: 'wish-fixture-delete', phone, ip, marker: wishMarker, product_id: synthetic[ 0 ] } ) === 'removed', 'Deleted-product fixture failed.' );
+	wishResult = await json( await browserContext.request.get( wishlistUrl, { headers: wishHeaders } ), 'Deleted product pruning' );
+	check( ! wishResult.items.includes( synthetic[ 0 ] ) && wishResult.items.length === 99, 'Deleted product remained in wishlist.' );
+	check( db( { mode: 'wish-clear', phone, ip, user_id: firstId, users: baseline.users } ) === 'cleared', 'Could not reset disposable wishlist.' );
+	const workers = [ synthetic[ 1 ], synthetic[ 2 ] ].map( ( product_id ) => dbAsync( { mode: 'wish-add', phone, ip, user_id: firstId, users: baseline.users, product_id } ) );
+	await Promise.all( workers );
+	wishResult = await json( await browserContext.request.get( wishlistUrl, { headers: wishHeaders } ), 'Concurrent wishlist' );
+	check( wishResult.items.includes( synthetic[ 1 ] ) && wishResult.items.includes( synthetic[ 2 ] ) && wishResult.items.length === 2, 'Concurrent updates lost a product.' );
+	check( db( { mode: 'wish-clear', phone, ip, user_id: firstId, users: baseline.users } ) === 'cleared', 'Could not reset concurrent fixtures.' );
+	await privatePost( { operation: 'add', ids: [ productId ] } );
+	check( db( { mode: 'wish-fixtures-remove', phone, ip, marker: wishMarker } ) === 'removed', 'Wishlist fixtures cleanup failed.' );
+	wishFixtureAttempt = false;
 	orderAttempt = true;
 	orderFixture = JSON.parse( db( { mode: 'order-create', phone, ip, user_id: firstId, users: baseline.users, marker: orderMarker } ) );
 	check( orderFixture.id > 0 && orderFixture.key, 'Offline order fixture failed.' );
@@ -195,11 +296,20 @@ async function browserJourney( localPort, origin ) {
 	otherCode = '';
 	await otherPage.locator( '[data-auth-code] button[type=submit]' ).click();
 	await otherPage.locator( '.woocommerce-MyAccount-navigation' ).waitFor();
+	const secondProbe = ( await json( await secondBrowserContext.request.post( probeUrl, { headers: { 'X-Pousta-Test-Token': token }, form: { action: 'pousta_http_probe' } } ), 'Second customer probe' ) ).data;
+	const secondWishlist = await secondBrowserContext.request.get( wishlistUrl, { headers: { 'X-Pousta-Test-Token': token, 'X-WP-Nonce': secondProbe.nonce } } );
+	check( ( await json( secondWishlist, 'Second wishlist' ) ).items.length === 0, 'Customer wishlists leaked across accounts.' );
+	const secondMutation = await secondBrowserContext.request.post( wishlistUrl, { headers: { 'X-Pousta-Test-Token': token, 'X-WP-Nonce': secondProbe.nonce }, data: { operation: 'add', ids: [ baseline.products[ 1 ] ], user_id: firstId } } );
+	check( ( await json( secondMutation, 'Second wishlist mutation' ) ).items.includes( baseline.products[ 1 ] ), 'Second customer could not save own wishlist.' );
+	wishResult = await json( await browserContext.request.get( wishlistUrl, { headers: wishHeaders } ), 'First wishlist isolation' );
+	check( wishResult.items.length === 1 && wishResult.items[ 0 ] === productId, 'Client user ID changed another customer wishlist.' );
 	await otherPage.goto( origin + '/wp5/my-account/view-order/' + orderFixture.id + '/' );
 	check( await otherPage.locator( '.woocommerce-order-details' ).count() === 0 && await otherPage.locator( '.woocommerce-error, .woocommerce-notice--error' ).count() > 0, 'Another customer accessed the order.' );
 	await page.goto( origin + '/wp5/my-account/orders/' );
 	await page.locator( '.woocommerce-MyAccount-navigation a[href*="customer-logout"]' ).click();
 	await page.locator( '[data-auth-phone]:visible' ).waitFor().catch( () => { throw new Error( 'Returning login form missing at ' + new URL( page.url() ).pathname ); } );
+	await page.waitForFunction( () => document.querySelector( '[data-wishlist-count]' ).hidden );
+	check( await page.evaluate( () => JSON.parse( localStorage.getItem( 'pousta-wishlist-v1' ) || '[]' ).length === 0 ), 'Private wishlist leaked to guest storage after logout.' );
 	check( db( { mode: 'cooldown', phone, ip, flow } ) === 'updated', 'Returning login cooldown fixture failed.' );
 	await page.locator( '#pousta-phone' ).fill( phone );
 	await page.locator( '[data-auth-phone] button[type=submit]' ).click();
@@ -208,6 +318,7 @@ async function browserJourney( localPort, origin ) {
 	await page.locator( '#pousta-code' ).fill( code );
 	await page.locator( '[data-auth-code] button[type=submit]' ).click();
 	await page.locator( '.woocommerce-MyAccount-navigation' ).waitFor();
+	await page.waitForFunction( () => document.querySelector( '[data-wishlist-count]' ).textContent.includes( '۱' ) );
 	probe = await browserContext.request.post( probeUrl, { headers: { 'X-Pousta-Test-Token': token }, form: { action: 'pousta_http_probe' } } );
 	check( ( await json( probe, 'Returning account probe' ) ).data.id === firstId, 'Returning login created a different customer.' );
 	await page.goto( origin + '/wp5/cart/' );
@@ -221,6 +332,8 @@ async function browserJourney( localPort, origin ) {
 	}, baseline.variation );
 	check( refilled, 'Could not prepare cart for proof expiry.' );
 	check( db( { mode: 'expire-proof', phone, ip, flow, user_id: firstId, users: baseline.users } ) === 'expired', 'Proof expiry fixture failed.' );
+	const expiredWish = await browserContext.request.get( wishlistUrl, { headers: wishHeaders } );
+	check( expiredWish.status() === 403, 'Expired OTP proof accessed private wishlist.' );
 	await page.goto( origin + '/wp5/checkout/' );
 	await page.locator( '[data-auth-phone]:visible' ).waitFor().catch( () => { throw new Error( 'Expired-proof form missing at ' + new URL( page.url() ).pathname ); } );
 	await page.locator( '#pousta-phone' ).fill( phone );
@@ -242,6 +355,19 @@ async function browserJourney( localPort, origin ) {
 	await passwordPage.locator( '[data-auth-phone]:visible' ).waitFor();
 	check( ( await passwordContext.cookies() ).some( ( cookie ) => cookie.name.startsWith( 'wordpress_logged_in_' ) ), 'Native password session not issued.' );
 	check( await passwordPage.locator( '.woocommerce-MyAccount-navigation' ).count() === 0, 'Password-only session exposed account.' );
+	const passwordProbe = await passwordContext.request.post( probeUrl, { headers: { 'X-Pousta-Test-Token': token }, form: { action: 'pousta_http_probe' } } );
+	const passwordJson = await json( passwordProbe, 'Password account probe' );
+	check( passwordJson && passwordJson.data, 'Password account probe failed: HTTP ' + passwordProbe.status() );
+	const passwordData = passwordJson.data;
+	check( passwordData.id === firstId && ! passwordData.proof, 'Password-only fixture session invalid.' );
+	const directProfile = await passwordContext.request.post( origin + '/wp5/', { headers: { 'X-Pousta-Test-Token': token }, form: { action: 'save_account_details', 'save-account-details-nonce': passwordData.account_nonce, account_display_name: 'blocked' } } );
+	const directAddress = await passwordContext.request.post( origin + '/wp5/', { headers: { 'X-Pousta-Test-Token': token }, form: { action: 'edit_address', 'woocommerce-edit-address-nonce': passwordData.address_nonce, billing_country: 'IR' } } );
+	const directPayment = await passwordContext.request.post( origin + '/wp5/', { headers: { 'X-Pousta-Test-Token': token }, form: { woocommerce_add_payment_method: '1', payment_method: 'synthetic', 'woocommerce-add-payment-method-nonce': passwordData.payment_nonce } } );
+	check( directProfile.status() === 403 && directAddress.status() === 403 && directPayment.status() === 403, 'Direct valid-nonce account mutation was not rejected.' );
+	const afterDenied = ( await json( await passwordContext.request.post( probeUrl, { headers: { 'X-Pousta-Test-Token': token }, form: { action: 'pousta_http_probe' } } ), 'Post-denial probe' ) ).data;
+	check( afterDenied.display === passwordData.display && afterDenied.billing_country === passwordData.billing_country, 'Rejected mutation changed account data.' );
+	const deniedWish = await passwordContext.request.get( origin + '/wp5/index.php?rest_route=' + encodeURIComponent( '/pousta/v1/wishlist' ), { headers: { 'X-Pousta-Test-Token': token, 'X-WP-Nonce': passwordData.nonce } } );
+	check( deniedWish.status() === 403, 'Password-only wishlist access was allowed.' );
 	await passwordContext.close();
 	check( errors.length === 0, 'Browser page errors detected: ' + errors.join( '; ' ).slice( 0, 500 ) );
 	console.log( 'Private screenshots: .private/p09b-auth-' + tag + '.png and .private/p09b-account-' + tag + '.png' );
@@ -264,7 +390,7 @@ async function main() {
 	const host = 'localhost:' + localPort;
 	const origin = 'http://' + host;
 	const endpoint = 'http://127.0.0.1:' + localPort + '/wp5/index.php?rest_route=';
-	const childEnv = { ...env, POUSTA_HTTP_TEST_TOKEN: token, POUSTA_HTTP_TEST_THEME: theme, POUSTA_HTTP_TEST_HOME: origin + '/wp5', POUSTA_HTTP_TEST_WP_ROOT: wpRoot, POUSTA_HTTP_TEST_IP: ip, POUSTA_HTTP_TEST_SINK: sink };
+	const childEnv = { ...env, POUSTA_HTTP_TEST_TOKEN: token, POUSTA_HTTP_TEST_THEME: theme, POUSTA_HTTP_TEST_HOME: origin + '/wp5', POUSTA_HTTP_TEST_SITEURL: baseline.siteurl, POUSTA_HTTP_TEST_WP_ROOT: wpRoot, POUSTA_HTTP_TEST_IP: ip, POUSTA_HTTP_TEST_SINK: sink };
 	server = spawn( php, [ '-S', '127.0.0.1:' + localPort, path.join( __dirname, 'p09-http-router.php' ) ], { env: childEnv, windowsHide: true, stdio: 'ignore' } );
 	if ( process.env.POUSTA_P09B_BROWSER === '1' ) {
 		couponAttempt = true;
@@ -347,6 +473,10 @@ async function main() {
 		if ( context ) await context.dispose();
 		if ( server && server.exitCode === null ) { server.kill(); await Promise.race( [ new Promise( ( resolve ) => server.once( 'exit', resolve ) ), new Promise( ( resolve ) => setTimeout( resolve, 3000 ) ) ] ); }
 		let cleanupFailed = false;
+		if ( wishFixtureAttempt ) {
+			try { check( db( { mode: 'wish-fixtures-remove', phone, ip, marker: wishMarker } ) === 'removed', 'Wishlist fixture cleanup failed.' ); }
+			catch ( error ) { failed = failed || error; cleanupFailed = true; }
+		}
 		if ( orderAttempt ) {
 			try { check( db( { mode: 'order-remove', phone, ip, order_id: orderFixture?.id || 0, marker: orderMarker } ) === 'removed', 'Order fixture cleanup failed.' ); }
 			catch ( error ) { failed = failed || error; cleanupFailed = true; }
@@ -364,10 +494,10 @@ async function main() {
 			}
 		}
 		if ( cleanupFailed ) {
-			fs.writeFileSync( path.join( tmp, 'recovery.json' ), JSON.stringify( { key, phone, phone2, ip, flow, flow2, baseline, baseline2, coupon, couponMarker, orderFixture, orderMarker } ), { mode: 0o600 } );
+			fs.writeFileSync( path.join( tmp, 'recovery.json' ), JSON.stringify( { key, phone, phone2, ip, flow, flow2, baseline, baseline2, coupon, couponMarker, orderFixture, orderMarker, wishMarker } ), { mode: 0o600 } );
 			console.error( 'Private fixture recovery data retained in ' + tmp );
 		} else fs.rmSync( tmp, { recursive: true, force: true } );
 	}
-	if ( failed ) { console.error( failed.message ); process.exitCode = 1; }
+	if ( failed ) { console.error( failed.stack ); process.exitCode = 1; }
 	else if ( completed ) console.log( 'Real HTTP OTP lifecycle and isolated cleanup: passed.' );
 } )();
