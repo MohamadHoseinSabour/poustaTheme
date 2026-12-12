@@ -68,9 +68,12 @@ function pousta_product_buy_open() {
 /** Close the reference buy panel. */
 function pousta_product_buy_close() {
 	echo '</div>'; }
-/** Unavailable wishlist remains explicit. */
+/** Product wishlist control. */
 function pousta_product_wishlist() {
-	printf( '<button class="pousta-product-wish" type="button" data-drawer="pousta-wishlist" aria-controls="pousta-wishlist" aria-expanded="false">%s</button>', esc_html__( 'علاقه‌مندی‌ها · به‌زودی', 'pousta' ) );
+	global $product;
+	if ( $product instanceof WC_Product && pousta_wishlist_product_valid( $product->get_id() ) ) {
+		printf( '<button class="pousta-product-wish" type="button" data-wishlist-toggle="%1$d" aria-pressed="false" disabled>%2$s</button>', esc_attr( $product->get_id() ), esc_html__( 'افزودن به علاقه‌مندی‌ها', 'pousta' ) );
+	}
 }
 
 /** Render automatic recommendations; allocate complementary slots before related to avoid duplicates. */

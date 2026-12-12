@@ -6,26 +6,42 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Check OTP proof attached to this exact native customer session.
+ *
+ * Password authentication and user-wide metadata are not OTP proof. Until a
+ * verified OTP flow creates this session field, new checkout fails closed.
+ *
+ * @return bool Whether the current customer session carries unexpired proof.
+ */
+function pousta_checkout_has_otp_proof() {
+	if ( ! is_user_logged_in() ) {
+		return false;
+	}
+	$user = wp_get_current_user();
+	if ( ! function_exists( 'pousta_otp_customer_eligible' ) || ! pousta_otp_customer_eligible( $user ) ) {
+		return false;
+	}
+	$token = wp_get_session_token();
+	if ( ! $token ) {
+		return false;
+	}
+	$session = WP_Session_Tokens::get_instance( $user->ID )->get( $token );
+	return is_array( $session ) && isset( $session['pousta_otp_until'], $session['pousta_otp_identity'], $session['expiration'] )
+		&& is_int( $session['pousta_otp_until'] ) && $session['pousta_otp_until'] > time()
+		&& (int) $session['expiration'] > time()
+		&& function_exists( 'pousta_otp_identity_valid' ) && pousta_otp_identity_valid( $user->ID, $session['pousta_otp_identity'] );
+}
+
 /** Present a truthful entry state without changing the cart or existing order endpoints.
  *
  * @param string $content Page content.
  * @return string Page content.
  */
 function pousta_checkout_guest_content( $content ) {
-	if ( is_admin() || ! in_the_loop() || ! is_main_query() || is_user_logged_in() || ! function_exists( 'is_checkout' ) || ! is_checkout() || is_checkout_pay_page() || is_order_received_page() ) {
+	if ( is_admin() || ! in_the_loop() || ! is_main_query() || pousta_checkout_has_otp_proof() || ! function_exists( 'is_checkout' ) || ! is_checkout() || is_checkout_pay_page() || is_order_received_page() ) {
 		return $content;
 	}
-	$checkout = pousta_wc_page_url( 'checkout' );
-	$account  = $checkout ? wp_login_url( $checkout ) : '';
-	$cart     = pousta_wc_page_url( 'cart' );
-	$html     = '<section class="pousta-auth-required"><h2>' . esc_html__( 'برای ادامه وارد حساب کاربری شوید', 'pousta' ) . '</h2><p>' . esc_html__( 'سبد خرید شما حفظ می‌شود. ورود با کد پیامکی هنوز در دسترس نیست.', 'pousta' ) . '</p>';
-	if ( $account ) {
-		$html .= '<a class="button" href="' . esc_url( $account ) . '">' . esc_html__( 'ورود به حساب کاربری', 'pousta' ) . '</a>';
-	}
-	if ( $cart ) {
-		$html .= ' <a href="' . esc_url( $cart ) . '">' . esc_html__( 'بازگشت به سبد خرید', 'pousta' ) . '</a>';
-	}
-	return $html . '</section>';
+	return pousta_auth_form( 'checkout' );
 }
 add_filter( 'the_content', 'pousta_checkout_guest_content', 20 );
 
@@ -34,8 +50,8 @@ add_filter( 'the_content', 'pousta_checkout_guest_content', 20 );
  * @throws Exception When the customer is not authenticated.
  */
 function pousta_checkout_require_authentication() {
-	if ( ! is_user_logged_in() ) {
-		throw new Exception( esc_html__( 'برای ثبت سفارش ابتدا وارد حساب کاربری شوید.', 'pousta' ) );
+	if ( ! pousta_checkout_has_otp_proof() ) {
+		throw new Exception( esc_html__( 'برای ثبت سفارش تأیید شماره موبایل لازم است.', 'pousta' ) );
 	}
 }
 add_action( 'woocommerce_before_checkout_process', 'pousta_checkout_require_authentication', 1 );
@@ -93,8 +109,8 @@ add_action( 'woocommerce_store_api_checkout_update_order_from_request', 'pousta_
  * @return mixed Existing result or authentication error.
  */
 function pousta_store_checkout_require_authentication( $result, $server, $request ) {
-	if ( null === $result && ! is_user_logged_in() && preg_match( '#^/wc/store/v1/checkout/?$#', $request->get_route() ) ) {
-		return new WP_Error( 'pousta_checkout_auth_required', __( 'برای ثبت سفارش ابتدا وارد حساب کاربری شوید.', 'pousta' ), array( 'status' => 401 ) );
+	if ( null === $result && ! pousta_checkout_has_otp_proof() && preg_match( '#^/wc/store/v1/checkout/?$#', $request->get_route() ) ) {
+		return new WP_Error( 'pousta_checkout_auth_required', __( 'برای ثبت سفارش تأیید شماره موبایل لازم است.', 'pousta' ), array( 'status' => 401 ) );
 	}
 	return $result;
 }

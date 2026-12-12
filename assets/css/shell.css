@@ -17,6 +17,7 @@ html { scrollbar-gutter: stable; }
 .shell-icon { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid #ffffff26; border-radius: 13px; color: #fff; background: #ffffff14; padding: 8px; }
 .shell-icon:hover, .shell-icon:focus-visible { background: #ffffff29; }
 .site-header :focus-visible { outline-color: #fff; }
+.site-footer :focus-visible { outline-color: #fff; }
 .site-header .shell-search :focus-visible { outline-color: #3b4729; }
 .wc-block-components-notice-banner:focus-visible { outline: 3px solid #55643c; outline-offset: 3px; }
 .cart-count { position: absolute; top: -5px; inset-inline-end: -5px; border-radius: 50%; background: #b65f45; color: #fff; font-size: .7rem; min-width: 20px; line-height: 20px; text-align: center; }

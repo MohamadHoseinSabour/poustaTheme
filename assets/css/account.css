@@ -1,0 +1,21 @@
+.woocommerce-account main { padding-block: 24px 80px; }
+.pousta-auth, .woocommerce-account .woocommerce { max-width: 1100px; margin-inline: auto; }
+.pousta-auth { max-width: 480px; background: #fffdf8; border: 1px solid #e4e6d8; border-radius: 20px; padding: clamp(20px, 5vw, 32px); line-height: 1.9; }
+.pousta-auth h2 { color: #354328; margin-block: 0 8px; font-size: 1.45rem; }
+.pousta-auth form { display: grid; gap: 10px; margin-block-start: 20px; }
+.pousta-auth form[hidden] { display: none; }
+.pousta-auth input { min-height: 48px; width: 100%; border: 1px solid #a8ad99; border-radius: 12px; padding: 10px 14px; text-align: left; font: inherit; }
+.pousta-auth button, .woocommerce-account .woocommerce button.button { min-height: 46px; border: 0; border-radius: 999px; background: #55643c; color: #fff; padding: 10px 20px; font: inherit; cursor: pointer; }
+.pousta-auth button:disabled { opacity: .6; cursor: not-allowed; }
+.pousta-auth-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pousta-auth-actions button { color: #354328; background: #eef0e5; font-size: .85rem; }
+.pousta-auth-status { min-height: 2em; margin-block-end: 0; color: #633b29; }
+.pousta-auth :focus-visible, .woocommerce-account .woocommerce :focus-visible { outline: 3px solid #b66347; outline-offset: 3px; }
+.woocommerce-account .woocommerce-MyAccount-navigation ul { list-style: none; padding: 0; display: flex; gap: 8px; overflow-x: auto; }
+.woocommerce-account .woocommerce-MyAccount-navigation a { display: block; white-space: nowrap; padding: 10px 14px; border-radius: 999px; color: #354328; background: #eef0e5; text-decoration: none; }
+.woocommerce-account .woocommerce-MyAccount-navigation .is-active a { color: #fff; background: #55643c; }
+.woocommerce-account .woocommerce-MyAccount-content { background: #fffdf8; border: 1px solid #e4e6d8; border-radius: 18px; padding: 20px; overflow-x: auto; }
+.woocommerce-account .woocommerce input:not([type="checkbox"]):not([type="hidden"]), .woocommerce-account .woocommerce select { max-width: 100%; min-height: 44px; padding: 8px; border: 1px solid #a8ad99; border-radius: 10px; }
+@media (min-width: 900px) {
+  .woocommerce-account .woocommerce-MyAccount-navigation ul { display: grid; }
+}

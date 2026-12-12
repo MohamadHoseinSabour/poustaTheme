@@ -55,7 +55,7 @@ endif;
 					<span class="shell-tagline"><?php echo esc_html( $pousta_identity['tagline'] ); ?></span><?php endif; ?>
 			</div>
 			<div class="shell-actions">
-				<button class="shell-icon" type="button" data-drawer="pousta-wishlist" aria-controls="pousta-wishlist" aria-expanded="false" aria-label="<?php esc_attr_e( 'علاقه‌مندی‌ها', 'pousta' ); ?>"><?php pousta_icon( 'heart' ); ?></button>
+				<button class="shell-icon" type="button" data-drawer="pousta-wishlist" aria-controls="pousta-wishlist" aria-expanded="false" aria-label="<?php esc_attr_e( 'علاقه‌مندی‌ها', 'pousta' ); ?>"><?php pousta_icon( 'heart' ); ?><span class="cart-count" data-wishlist-count hidden>۰</span></button><span class="screen-reader-text" data-wishlist-status role="status" aria-live="polite"></span>
 				<?php
 				if ( pousta_wc_page_url( 'cart' ) ) :
 					?>
