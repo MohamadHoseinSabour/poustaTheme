@@ -164,7 +164,7 @@ function pousta_settings_schema() {
 		'media'         => array(
 			'label'  => 'تصاویر و آموزش',
 			'fields' => array(
-				'before_after' => $repeat(
+				'before_after'   => $repeat(
 					'تصاویر قبل و بعد',
 					24,
 					array(
@@ -174,7 +174,7 @@ function pousta_settings_schema() {
 						'caption' => $text( 'توضیح تصویر', 200 ),
 					)
 				),
-				'gallery'      => $repeat(
+				'gallery'        => $repeat(
 					'گالری',
 					24,
 					array(
@@ -183,11 +183,16 @@ function pousta_settings_schema() {
 						'caption' => $text( 'توضیح تصویر', 200 ),
 					)
 				),
-				'video'        => array(
+				'video'          => array(
 					'label' => 'ویدیوی محلی',
 					'type'  => 'video',
 				),
-				'poster'       => $image( 'تصویر روی ویدیو' ),
+				'poster'         => $image( 'تصویر روی ویدیو' ),
+				'caption_id'     => array(
+					'label' => 'زیرنویس WebVTT محلی',
+					'type'  => 'caption',
+				),
+				'video_verified' => $toggle( 'زیرنویس همگام و متن جایگزین کامل را با همین ویدیو بازبینی کرده‌ام' ),
 			),
 		),
 		'contact'       => array(
@@ -332,6 +337,10 @@ function pousta_register_settings() {
 						add_settings_error( 'pousta', 'invalid', 'ساختار داده نامعتبر بود؛ تنظیمات قبلی حفظ شد.' );
 						return pousta_get_settings( $group ); }
 					$clean = pousta_sanitize_fields( $definition['fields'], $input );
+					if ( 'media' === $group && ! empty( $clean['video_verified'] ) ) {
+						$homepage = pousta_get_settings( 'homepage' );
+						$clean['_video_attestation'] = pousta_video_attestation( absint( $clean['video'] ?? 0 ), absint( $clean['caption_id'] ?? 0 ), (string) ( $homepage['video_text'] ?? '' ) );
+					}
 					if ( 'chat' === $group ) {
 						$clean['enabled'] = false;
 						$clean['integration'] = '';
@@ -432,14 +441,14 @@ function pousta_sanitize_fields( $fields, $input ) {
 			$out[ $key ] = array_values( array_unique( $out[ $key ] ) );
 			continue;
 		}
-		if ( in_array( $type, array( 'image', 'video', 'brand' ), true ) ) {
+		if ( in_array( $type, array( 'image', 'video', 'caption', 'brand' ), true ) ) {
 			$id = is_scalar( $value ) && ctype_digit( (string) $value ) ? (int) $value : 0;
 			if ( 'brand' === $type ) {
 				$valid = $id && taxonomy_exists( 'product_brand' ) && term_exists( $id, 'product_brand' );
 			} else {
 				$mime  = $id ? get_post_mime_type( $id ) : '';
 				$path  = $id ? get_attached_file( $id ) : false;
-				$valid = $id && 'attachment' === get_post_type( $id ) && is_string( $mime ) && 0 === strpos( $mime, $type . '/' ) && is_string( $path ) && is_file( $path ); }
+				$valid = $id && 'attachment' === get_post_type( $id ) && is_string( $mime ) && ( 'caption' === $type ? 'text/vtt' === $mime : 0 === strpos( $mime, $type . '/' ) ) && is_string( $path ) && is_file( $path ) && ( 'caption' !== $type || 'vtt' === strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ); }
 			$out[ $key ] = $valid ? $id : 0;
 			if ( $id && ! $valid ) {
 				add_settings_error( 'pousta', 'reference_' . $key, 'یک رسانه یا شناسه انتخاب‌شده معتبر نیست.' ); }

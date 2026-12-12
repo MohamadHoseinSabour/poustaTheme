@@ -89,6 +89,10 @@ endif;
 						if ( $pousta_journal ) :
 							?>
 							<a href="<?php echo esc_url( $pousta_journal ); ?>"><?php esc_html_e( 'مجله پوستا', 'pousta' ); ?></a><?php endif; ?>
+						<?php
+						if ( pousta_about_url() ) :
+							?>
+							<a href="<?php echo esc_url( pousta_about_url() ); ?>"><?php esc_html_e( 'درباره و تماس', 'pousta' ); ?></a><?php endif; ?>
 								<?php endif; ?>
 			</nav>
 			<form class="shell-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">

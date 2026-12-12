@@ -116,8 +116,8 @@ function pousta_render_control( $field, $name, $value ) {
 	$type = $field['type'];
 	if ( 'textarea' === $type ) {
 		printf( '<textarea class="large-text" rows="3" maxlength="%d" name="%s">%s</textarea>', (int) $field['max'], esc_attr( $name ), esc_textarea( is_string( $value ) ? $value : '' ) );
-	} elseif ( in_array( $type, array( 'image', 'video' ), true ) ) {
-		printf( '<span class="pousta-media"><input type="number" min="0" readonly name="%s" value="%d"> <button type="button" class="button pousta-pick" data-kind="%s">%s</button> <button type="button" class="button pousta-clear">%s</button> <span class="pousta-media-name">%s</span></span>', esc_attr( $name ), (int) $value, esc_attr( $type ), esc_html__( 'انتخاب رسانه', 'pousta' ), esc_html__( 'پاک کردن', 'pousta' ), esc_html( $value ? get_the_title( (int) $value ) : '' ) );
+	} elseif ( in_array( $type, array( 'image', 'video', 'caption' ), true ) ) {
+		printf( '<span class="pousta-media"><input type="number" min="0" readonly name="%s" value="%d"> <button type="button" class="button pousta-pick" data-kind="%s">%s</button> <button type="button" class="button pousta-clear">%s</button> <span class="pousta-media-name">%s</span></span>', esc_attr( $name ), (int) $value, esc_attr( 'caption' === $type ? 'text/vtt' : $type ), esc_html__( 'انتخاب رسانه', 'pousta' ), esc_html__( 'پاک کردن', 'pousta' ), esc_html( $value ? get_the_title( (int) $value ) : '' ) );
 	} elseif ( 'products' === $type ) {
 		printf( '<select class="wc-product-search" multiple="multiple" style="width:100%%" name="%s[]" data-placeholder="%s" data-action="woocommerce_json_search_products" data-limit="24">', esc_attr( $name ), esc_attr__( 'جستجوی محصولات موجود', 'pousta' ) );
 		if ( is_array( $value ) && function_exists( 'wc_get_product' ) ) {

@@ -1,5 +1,9 @@
 # P01 feature contracts — draft for review
 
+## P10-B about and video
+
+The native `pousta-about` development page is created only by the explicitly invoked local provisioning workflow; owner settings and page content remain authoritative. Contact, institute, team, gallery and FAQ use the existing settings. Consultation is informational until P10-C. Video requires a local video attachment, local WebVTT caption, full media-specific `homepage.video_text`, and explicit administrator review in the media settings. The review fingerprint binds the video attachment and local file size/mtime, caption file hash and alternative text; a changed input fails closed. Captions' actual synchronization and correctness are an owner content review, not an automatic inference. Until verified assets are supplied, the actual configured video stays hidden.
+
 ## P10-A editorial products
 
 An editor may set the native post custom field `pousta_related_products` to a comma-separated list of explicit WooCommerce product IDs. The theme considers at most 12 distinct IDs and renders only published, non-password-protected, non-hidden parent products using the shared card. Without a valid explicit selection, no related-product shelf is shown. Guest comments use native WordPress validation and moderation; no remote avatar is required.

@@ -1,5 +1,9 @@
 # P01 reference map — preliminary
 
+## P10-B: about and contact
+
+Reference `_1/code.html` provides an institute hero, authenticity steps and contact form. P10-B uses the existing story/institute/team/contact/gallery/FAQ settings in a native page, with a local demo label, responsive split sections and the shared shell. Prototype guarantees, invented expertise and mock form/success are excluded. The consultation entry remains informational until P10-C. Missing or unverified video captions and media-specific alternative keep the video hidden; synthetic fixture HTML checks do not verify the actual video's accessibility. Taste layout checks reported alignment/spill findings; independent visual review remains open.
+
 ## P08: split native cart and checkout
 
 Reference `_5/code.html` combines product rows, coupon, customer fields, shipping/payment and order summary. P08 retains cart rows, quantities, coupon and WC totals on the native Cart Block page; the classic WC checkout has native address, shipping, payment, order review, notices and separate confirmation endpoints. The mock gift fee, hardcoded gateway/shipping prices and fabricated success message are excluded. No owner page content or page ID was replaced. The visual reference was inspected at source level; earlier private screenshots remain available. Confirmed live external provider compatibility and final visual approval remain release gates.

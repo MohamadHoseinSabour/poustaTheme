@@ -38,6 +38,10 @@ $pousta_account = pousta_wc_page_url( 'myaccount' );
 		<section><h2><?php esc_html_e( 'پوستا', 'pousta' ); ?></h2><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'صفحه اصلی', 'pousta' ); ?></a>
 		<a href="<?php echo esc_url( pousta_journal_url() ); ?>"><?php esc_html_e( 'مجله پوستا', 'pousta' ); ?></a>
 		<?php
+		if ( pousta_about_url() ) :
+			?>
+			<a href="<?php echo esc_url( pousta_about_url() ); ?>"><?php esc_html_e( 'درباره و تماس', 'pousta' ); ?></a><?php endif; ?>
+		<?php
 		if ( get_privacy_policy_url() ) :
 			?>
 			<a href="<?php echo esc_url( get_privacy_policy_url() ); ?>"><?php esc_html_e( 'حریم خصوصی', 'pousta' ); ?></a><?php endif; ?>

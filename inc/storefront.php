@@ -23,6 +23,20 @@ function pousta_journal_url() {
 	return add_query_arg( 'pousta_journal', '1', home_url( '/' ) );
 }
 
+/** Return the published native about page when available. */
+function pousta_about_url() {
+	$page = get_page_by_path( 'pousta-about' );
+	return $page && 'publish' === $page->post_status ? (string) get_permalink( $page ) : '';
+}
+
+/** Load the about styles only for its native page. */
+function pousta_about_assets() {
+	if ( is_page( 'pousta-about' ) ) {
+		wp_enqueue_style( 'pousta-about', get_template_directory_uri() . '/assets/css/about.css', array( 'pousta-shell' ), wp_get_theme()->get( 'Version' ) );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'pousta_about_assets' );
+
 /** Render one decorative icon from the local sprite.
  *
  * @param string $name Icon identifier.

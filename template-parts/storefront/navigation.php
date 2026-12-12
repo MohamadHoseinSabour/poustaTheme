@@ -60,6 +60,10 @@ else :
 			if ( $journal ) :
 				?>
 				<p><a href="<?php echo esc_url( $journal ); ?>"><?php esc_html_e( 'مجله پوستا', 'pousta' ); ?></a></p><?php endif; ?>
+			<?php
+			if ( pousta_about_url() ) :
+				?>
+				<p><a href="<?php echo esc_url( pousta_about_url() ); ?>"><?php esc_html_e( 'درباره و تماس', 'pousta' ); ?></a></p><?php endif; ?>
 		<?php endif; ?>
 </dialog>
 <dialog class="pousta-drawer" id="pousta-catalog" aria-labelledby="pousta-catalog-title">

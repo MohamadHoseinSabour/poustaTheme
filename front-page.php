@@ -82,13 +82,18 @@ if ( pousta_home_enabled( 'consultation-hub' ) && ( ! empty( $home['consultation
 		echo '<p>' . esc_html( $home['consultation'] ) . '</p>'; }
 	if ( ! empty( $contact['phone'] ) ) {
 		echo '<p>' . esc_html( $contact['phone'] ) . '</p>'; }
+	if ( pousta_about_url() ) {
+		printf( '<a href="%s">%s</a>', esc_url( pousta_about_url() . '#contact' ), esc_html__( 'راه‌های تماس', 'pousta' ) ); }
 	echo '</section>';
 }
 // 13–15 story, fictional or actual configured team, and institute introduction.
 if ( pousta_home_enabled( 'our-story' ) && ! empty( $contact['about'] ) ) {
 	pousta_home_start( 'our-story', 'درباره پوستا', 'home-sand' );
 	echo '<div class="home-split"><div>';
-	echo '<p>' . esc_html( $contact['about'] ) . '</p></div>';
+	echo '<p>' . esc_html( $contact['about'] ) . '</p>';
+	if ( pousta_about_url() ) {
+		printf( '<p><a href="%s">%s</a></p>', esc_url( pousta_about_url() . '#story' ), esc_html__( 'بیشتر درباره پوستا', 'pousta' ) ); }
+	echo '</div>';
 	if ( ! empty( $home['story_image'] ) ) {
 		pousta_home_image(
 			(int) $home['story_image'],
@@ -120,7 +125,10 @@ if ( pousta_home_enabled( 'meet-the-team' ) && ! empty( $contact['team'] ) && is
 }
 if ( pousta_home_enabled( 'institute' ) && ! empty( $contact['institute'] ) ) {
 	pousta_home_start( 'institute', 'معرفی مجموعه', 'home-olive' );
-	echo '<div class="home-split"><div><p>' . esc_html( $contact['institute'] ) . '</p></div>';
+	echo '<div class="home-split"><div><p>' . esc_html( $contact['institute'] ) . '</p>';
+	if ( pousta_about_url() ) {
+		printf( '<p><a href="%s">%s</a></p>', esc_url( pousta_about_url() . '#institute' ), esc_html__( 'معرفی مجموعه', 'pousta' ) ); }
+	echo '</div>';
 	if ( ! empty( $home['institute_image'] ) ) {
 		pousta_home_image(
 			(int) $home['institute_image'],
@@ -309,7 +317,9 @@ if ( pousta_home_enabled( 'magazine' ) && $pousta_posts ) {
 		echo '</article>';
 	} echo '</div></section>';
 }
-// P10/release gate must verify captions and the complete alternative against the actual media.
+// A video stays hidden unless its exact caption and text alternative were reviewed.
+if ( pousta_home_enabled( 'education-videos' ) ) {
+	pousta_accessible_video(); }
 // 32 ingredient education uses actual articles rather than invented compatibility claims.
 if ( pousta_home_enabled( 'ingredient-guide' ) && $pousta_posts ) {
 	pousta_home_start( 'ingredient-guide', 'مطالعه درباره مراقبت پوست', 'home-olive' );
@@ -337,6 +347,8 @@ if ( pousta_home_enabled( 'support-tracking' ) && ( ! empty( $home['support'] ) 
 		echo '<p>' . esc_html( $contact['phone'] ) . '</p>';
 	} if ( pousta_wc_page_url( 'myaccount' ) ) {
 		printf( '<a href="%s">%s</a>', esc_url( pousta_wc_page_url( 'myaccount' ) ), esc_html__( 'حساب کاربری و سفارش‌ها', 'pousta' ) );
+	} if ( pousta_about_url() ) {
+		printf( ' <a href="%s">%s</a>', esc_url( pousta_about_url() . '#contact' ), esc_html__( 'راه‌های پشتیبانی', 'pousta' ) );
 	} echo '</section>'; }
 // 37 real FAQs; 38 history and 39 newsletter removed.
 if ( pousta_home_enabled( 'faq' ) && ! empty( $faq['items'] ) && is_array( $faq['items'] ) ) {
