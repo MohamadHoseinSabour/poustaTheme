@@ -24,6 +24,8 @@ jobs:
           cache: npm
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: npm ci
+      - name: Phone normalization checks
+        run: php tests/p09-phone.php
       - name: Authored source checks
         shell: bash
         run: |
