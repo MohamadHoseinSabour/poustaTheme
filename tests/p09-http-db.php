@@ -11,6 +11,61 @@ if ( ! $phone || ! filter_var( $input['ip'], FILTER_VALIDATE_IP ) ) { exit( 2 );
 $keys = array();
 foreach ( array( 'send-phone', 'verify-phone' ) as $kind ) { $keys[] = pousta_otp_hash( 'rate:' . $kind, $phone ); }
 foreach ( array( 'send-ip', 'verify-ip' ) as $kind ) { $keys[] = pousta_otp_hash( 'rate:' . $kind, $input['ip'] ); }
+if ( in_array( $input['mode'], array( 'p09d-zone-create', 'p09d-zone-remove' ), true ) ) {
+	if ( ! isset( $input['marker'] ) || ! preg_match( '/^[a-f0-9]{32}$/D', $input['marker'] ) ) { exit( 2 ); }
+	$name = 'POUSTA P09D TEMP ' . $input['marker'];
+	$zones = WC_Shipping_Zones::get_zones();
+	if ( 'p09d-zone-create' === $input['mode'] ) {
+		foreach ( $zones as $zone ) { if ( $zone['zone_name'] === $name ) { exit( 3 ); } }
+		$zone = new WC_Shipping_Zone();
+		$zone->set_zone_name( $name );
+		$zone->set_zone_order( 0 );
+		$zone->add_location( 'IR', 'country' );
+		$zone->save();
+		$method = $zone->add_shipping_method( 'flat_rate' );
+		if ( ! $method ) { exit( 3 ); }
+		update_option( 'woocommerce_flat_rate_' . $method . '_settings', array( 'title' => 'ارسال آزمایشی', 'tax_status' => 'none', 'cost' => '40000', 'enabled' => 'yes' ), false );
+		echo wp_json_encode( array( 'zone' => $zone->get_id(), 'method' => (int) $method ) );
+		exit;
+	}
+	foreach ( $zones as $data ) {
+		if ( $name !== $data['zone_name'] ) { continue; }
+		$zone = new WC_Shipping_Zone( (int) $data['zone_id'] );
+		foreach ( $zone->get_shipping_methods( false ) as $method ) {
+			if ( 'flat_rate' !== $method->id ) { exit( 3 ); }
+			delete_option( 'woocommerce_flat_rate_' . $method->instance_id . '_settings' );
+		}
+		$zone->delete();
+	}
+	echo 'removed';
+	exit;
+}
+if ( in_array( $input['mode'], array( 'p09d-orders-inspect', 'p09d-orders-remove' ), true ) ) {
+	$id = (int) ( $input['user_id'] ?? 0 );
+	$hash = pousta_otp_identity_hash( $phone );
+	if ( ! isset( $input['marker'] ) || ! preg_match( '/^[a-f0-9]{32}$/D', $input['marker'] ) || ! is_array( $input['users'] ?? null ) || in_array( $id, $input['users'], true ) || ! $hash || ! pousta_otp_identity_valid( $id, $hash ) ) { exit( 3 ); }
+	add_filter( 'pre_wp_mail', '__return_false', PHP_INT_MAX );
+	add_filter( 'pre_http_request', static function () { return new WP_Error( 'blocked', 'Local test network blocked.' ); }, PHP_INT_MAX );
+	add_filter( 'woocommerce_webhook_should_deliver', '__return_false', PHP_INT_MAX );
+	foreach ( array( 'woocommerce_order_status_changed', 'woocommerce_order_status_cancelled', 'woocommerce_order_status_pending', 'woocommerce_order_status_on-hold', 'woocommerce_new_order' ) as $hook ) { remove_all_actions( $hook ); }
+	$orders = wc_get_orders( array( 'customer_id' => $id, 'limit' => 20, 'status' => array_merge( array_keys( wc_get_order_statuses() ), array( 'checkout-draft' ) ) ) );
+	$summary = array();
+	foreach ( $orders as $order ) {
+		if ( $input['marker'] !== $order->get_meta( '_pousta_p09d_test', true ) ) { exit( 3 ); }
+		if ( 'p09d-orders-remove' === $input['mode'] ) {
+			wc_maybe_increase_stock_levels( $order->get_id() );
+			$order->delete( true );
+			continue;
+		}
+		$lines = array();
+		foreach ( $order->get_items() as $item ) { $lines[] = array( 'product' => $item->get_product_id(), 'variation' => $item->get_variation_id(), 'qty' => $item->get_quantity(), 'subtotal' => $item->get_subtotal(), 'total' => $item->get_total(), 'reduced' => $item->get_meta( '_reduced_stock', true ) ); }
+		$model = 'PersianWooCommerce\\Models\\AppNotification';
+		$notifications = class_exists( $model ) ? $model::query()->where( 'order_id', $order->get_id() )->count() : null;
+		$summary[] = array( 'id' => $order->get_id(), 'status' => $order->get_status(), 'created_via' => $order->get_created_via(), 'customer_id' => $order->get_customer_id(), 'payment' => $order->get_payment_method(), 'shipping' => $order->get_shipping_total(), 'discount' => $order->get_discount_total(), 'total' => $order->get_total(), 'lines' => $lines, 'notifications' => $notifications );
+	}
+	echo wp_json_encode( 'p09d-orders-remove' === $input['mode'] ? 'removed' : $summary );
+	exit;
+}
 if ( in_array( $input['mode'], array( 'wish-fixtures-create', 'wish-fixtures-remove' ), true ) ) {
 	if ( ! isset( $input['marker'] ) || ! preg_match( '/^[a-f0-9]{32}$/D', $input['marker'] ) ) { exit( 2 ); }
 	add_filter( 'pre_wp_mail', '__return_false', PHP_INT_MAX );
@@ -132,7 +187,15 @@ if ( 'baseline' === $input['mode'] ) {
 	foreach ( wc_get_products( array( 'status' => 'publish', 'limit' => 100 ) ) as $candidate ) {
 		if ( $candidate->get_meta( '_pousta_demo_key', true ) && pousta_wishlist_product_valid( $candidate->get_id() ) ) { $products[] = $candidate->get_id(); }
 	}
-	echo wp_json_encode( array( 'users' => array_map( 'intval', get_users( array( 'fields' => 'ID' ) ) ), 'variation' => $variation, 'products' => $products, 'siteurl' => get_option( 'siteurl' ) ) );
+	$variation_product = $variation ? wc_get_product( $variation ) : null;
+	$stock_id = $variation_product ? $variation_product->get_stock_managed_by_id() : 0;
+	$stock_product = $stock_id ? wc_get_product( $stock_id ) : null;
+	echo wp_json_encode( array( 'users' => array_map( 'intval', get_users( array( 'fields' => 'ID' ) ) ), 'variation' => $variation, 'variation_parent' => $variation_product ? $variation_product->get_parent_id() : 0, 'variation_attributes' => $variation_product ? $variation_product->get_variation_attributes() : array(), 'products' => $products, 'siteurl' => get_option( 'siteurl' ), 'stock_id' => $stock_id, 'stock' => $stock_product ? $stock_product->get_stock_quantity() : null, 'zones' => count( WC_Shipping_Zones::get_zones() ), 'cod_fingerprint' => hash( 'sha256', serialize( get_option( 'woocommerce_cod_settings', null ) ) ) ) );
+	exit;
+}
+if ( 'p09d-state' === $input['mode'] ) {
+	$stock_product = wc_get_product( (int) ( $input['stock_id'] ?? 0 ) );
+	echo wp_json_encode( array( 'stock' => $stock_product ? $stock_product->get_stock_quantity() : null, 'zones' => count( WC_Shipping_Zones::get_zones() ), 'cod_fingerprint' => hash( 'sha256', serialize( get_option( 'woocommerce_cod_settings', null ) ) ) ) );
 	exit;
 }
 if ( 'test-password' === $input['mode'] && isset( $input['user_id'], $input['users'], $input['password'] ) && is_array( $input['users'] ) ) {
