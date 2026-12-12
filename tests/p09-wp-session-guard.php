@@ -22,7 +22,12 @@ if ( is_wp_error( $id ) ) {
 	throw new RuntimeException( 'Could not create disposable test user.' );
 }
 $cleanup = false;
+$identity = bin2hex( random_bytes( 32 ) );
+$tables = pousta_otp_tables();
 try {
+	if ( ! pousta_otp_install() || 1 !== $GLOBALS['wpdb']->insert( $tables['identity'], array( 'phone' => $identity, 'user_id' => $id ) ) ) {
+		throw new RuntimeException( 'Disposable identity creation failed.' );
+	}
 	$manager = WP_Session_Tokens::get_instance( $id );
 	$until = time() + 300;
 	$token = $manager->create( $until );
@@ -31,12 +36,34 @@ try {
 	if ( pousta_checkout_has_otp_proof() ) {
 		throw new RuntimeException( 'Unverified session passed.' );
 	}
+	try {
+		pousta_checkout_require_authentication();
+		throw new RuntimeException( 'Password-only classic checkout passed.' );
+	} catch ( Exception $error ) {
+		if ( 'Password-only classic checkout passed.' === $error->getMessage() ) { throw $error; }
+	}
+	if ( ! is_wp_error( pousta_store_checkout_require_authentication( null, null, new WP_REST_Request( 'POST', '/wc/store/v1/checkout' ) ) ) ) {
+		throw new RuntimeException( 'Password-only Store API checkout passed.' );
+	}
 	$session = $manager->get( $token );
 	$session['pousta_otp_until'] = time() + 60;
+	$session['pousta_otp_identity'] = bin2hex( random_bytes( 32 ) );
+	$manager->update( $token, $session );
+	if ( pousta_checkout_has_otp_proof() ) {
+		throw new RuntimeException( 'Mismatched identity passed.' );
+	}
+	$session['pousta_otp_identity'] = $identity;
 	$manager->update( $token, $session );
 	if ( ! pousta_checkout_has_otp_proof() ) {
 		throw new RuntimeException( 'Verified session failed.' );
 	}
+	$session['pousta_otp_until'] = time() - 1;
+	$manager->update( $token, $session );
+	if ( pousta_checkout_has_otp_proof() ) {
+		throw new RuntimeException( 'Expired proof passed.' );
+	}
+	$session['pousta_otp_until'] = time() + 60;
+	$manager->update( $token, $session );
 	$other = $manager->create( $until );
 	$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $id, $until, 'logged_in', $other );
 	if ( pousta_checkout_has_otp_proof() ) {
@@ -51,6 +78,7 @@ try {
 } finally {
 	wp_set_current_user( 0 );
 	unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+	$GLOBALS['wpdb']->delete( $tables['identity'], array( 'phone' => $identity, 'user_id' => $id ) );
 	$cleanup = wp_delete_user( $id );
 	if ( ! $cleanup ) {
 		fwrite( STDERR, "Disposable user cleanup failed.\n" );

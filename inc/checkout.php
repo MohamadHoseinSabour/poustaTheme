@@ -18,7 +18,7 @@ function pousta_checkout_has_otp_proof() {
 		return false;
 	}
 	$user = wp_get_current_user();
-	if ( array( 'customer' ) !== $user->roles ) {
+	if ( ! function_exists( 'pousta_otp_customer_eligible' ) || ! pousta_otp_customer_eligible( $user ) ) {
 		return false;
 	}
 	$token = wp_get_session_token();
@@ -26,9 +26,10 @@ function pousta_checkout_has_otp_proof() {
 		return false;
 	}
 	$session = WP_Session_Tokens::get_instance( $user->ID )->get( $token );
-	return is_array( $session ) && isset( $session['pousta_otp_until'], $session['expiration'] )
+	return is_array( $session ) && isset( $session['pousta_otp_until'], $session['pousta_otp_identity'], $session['expiration'] )
 		&& is_int( $session['pousta_otp_until'] ) && $session['pousta_otp_until'] > time()
-		&& (int) $session['expiration'] > time();
+		&& (int) $session['expiration'] > time()
+		&& function_exists( 'pousta_otp_identity_valid' ) && pousta_otp_identity_valid( $user->ID, $session['pousta_otp_identity'] );
 }
 
 /** Present a truthful entry state without changing the cart or existing order endpoints.

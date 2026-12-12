@@ -5,7 +5,9 @@ function add_action( ...$args ) {}
 function add_filter( ...$args ) {}
 function is_user_logged_in() { return $GLOBALS['logged_in']; }
 function wp_get_current_user() { return (object) array( 'ID' => 7, 'roles' => $GLOBALS['roles'] ); }
+function pousta_otp_customer_eligible( $user ) { return array( 'customer' ) === $user->roles; }
 function wp_get_session_token() { return $GLOBALS['token']; }
+function pousta_otp_identity_valid( $id, $identity ) { return 7 === $id && 'verified-test-identity' === $identity; }
 function esc_html__( $text, $domain ) { return $text; }
 function __( $text, $domain ) { return $text; }
 class WP_Session_Tokens {
@@ -41,6 +43,7 @@ $request = new Test_Request( '/wc/store/v1/checkout' );
 expect_guard( pousta_store_checkout_require_authentication( null, null, $request ) instanceof WP_Error, 'Store API must reject without proof.' );
 expect_guard( null === pousta_store_checkout_require_authentication( null, null, new Test_Request( '/wc/store/v1/checkout/123' ) ), 'Existing-order route must remain untouched.' );
 $GLOBALS['sessions']['session-one']['pousta_otp_until'] = time() + 60;
+$GLOBALS['sessions']['session-one']['pousta_otp_identity'] = 'verified-test-identity';
 expect_guard( pousta_checkout_has_otp_proof(), 'Verified customer session should pass.' );
 expect_guard( null === pousta_store_checkout_require_authentication( null, null, $request ), 'Verified checkout should pass this guard.' );
 $GLOBALS['token'] = 'session-two';
