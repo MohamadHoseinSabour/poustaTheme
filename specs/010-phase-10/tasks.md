@@ -6,7 +6,7 @@
 - [x] T04 — P10-B about/contact and P10-C consultation entry completed locally.
 - [x] T05 — P10-C private submission and administrator workflow implemented and tested locally; independent review and final CI remain.
 
-P10-C: guest form, private CPT, bounded validation and rates, one-use submissions, admin list/history, version-locked updates, deletion and an owner-assisted privacy procedure are implemented. Local loopback tests cover real persistence and failure, replay, origin and nonce rejection, guest/subscriber denial, REST/search/feed/sitemap privacy, XSS, search/pagination, contact history, concurrent edits, follow-up/deletion, phone rate limits and viewport overflow. Actual WAMP Edge screenshots cover the form at 390/1280; independent visual review and exact-head CI remain open.
+P10-C: guest form, private CPT, bounded validation and rates, one-use submissions, admin list/history, version-locked updates, deletion and an owner-assisted privacy procedure are implemented. Local loopback tests cover real persistence and failure, replay, origin and nonce rejection, guest/subscriber denial, REST/search/feed/sitemap privacy, XSS, search/pagination, contact history, concurrent edits, follow-up/deletion, phone rate limits and viewport overflow. Actual WAMP Edge screenshots cover the form at 390/1280; independent visual review remains open. Implementation CI passed; PR #11 tracks CI for the final documentation head.
 - [ ] T06 — Actual functional, security, visual and regression tests.
 - [ ] T07 — Reports, handoff, PR and exact-head CI; independent review.
 
