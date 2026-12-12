@@ -6,7 +6,7 @@
 - [x] T03a HIGH — P09-A finalization: independent persistent identity key and versioned fail-closed legacy migration boundary, focused legacy-collision matching, actual HTTP cookie/nonce/logout tests using a temporary loopback-only private theme copy, isolated expiry cleanup tests. No live provider or full P09 approval.
 - [x] T04 HIGH — P09-B OTP UI, native account presentation and checkout entry implemented and verified in isolated Edge; ordinary HTTP still has no enabled SMS provider, so production checkout is unavailable until release blockers are resolved.
 - [x] T05 MEDIUM/HIGH — P09-C bounded private wishlist, guest merge and ownership; isolated HTTP/browser and concurrent process checks.
-- [ ] T06 HIGH — Adversarial, concurrency and isolated WC/browser tests passed; final cleanup remains blocked by the execution environment's denial of deleting one private recovery directory.
+- [x] T06 HIGH — Adversarial, concurrency and isolated WC/browser tests passed; owner removed the previously blocked private recovery directory and its absence was verified.
 - [ ] T07 LOW — Report, handoff, PR and exact-head CI; stop for review.
 
 ## P09-B bounded package
@@ -33,4 +33,4 @@
 - [x] D02 — Account and wishlist no-store headers, browser Back after logout, customer isolation and prior account-action/proof/fake-provider regressions checked.
 - [x] D03 — External provider, key lifecycle, shipping, gateway and callback release blockers consolidated in the phase report.
 - [x] D04 — Private masked mobile/desktop views and scoped Taste evaluation; gate failed before a focused footer focus fix and was not rerun. Findings remain open for independent visual review.
-- [ ] D05 — Real order, test users, marked draft, coupon and temporary shipping removed; stock and COD baseline restored. One private recovery directory from an earlier failed run remains because automatic policy denied deletion. CI and final review follow; do not mark ready until cleanup is verified.
+- [x] D05 — Real order, test users, marked draft, coupon and temporary shipping removed; stock and COD baseline restored. Owner removed the previously blocked recovery directory; exact absence verified. Final CI is recorded in PR after push.
