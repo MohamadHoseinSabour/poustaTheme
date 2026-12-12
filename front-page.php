@@ -296,6 +296,7 @@ $pousta_posts = get_posts(
 );
 if ( pousta_home_enabled( 'magazine' ) && $pousta_posts ) {
 	pousta_home_start( 'magazine', 'از مجله پوستا' );
+	printf( '<a href="%s">%s</a>', esc_url( pousta_journal_url() ), esc_html__( 'همه نوشته‌های مجله', 'pousta' ) );
 	echo '<div class="home-posts">';
 	foreach ( $pousta_posts as $post_item ) {
 		echo '<article>';

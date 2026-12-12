@@ -1,0 +1,87 @@
+<?php
+/** Magazine archive, using native published post queries.
+ *
+ * @package Pousta
+ */
+
+defined( 'ABSPATH' ) || exit;
+get_header();
+// Read-only filters, never used as SQL fragments.
+$journal_search   = isset( $_GET['journal_search'] ) && is_string( $_GET['journal_search'] ) ? sanitize_text_field( wp_unslash( $_GET['journal_search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$journal_category = isset( $_GET['journal_category'] ) && is_scalar( $_GET['journal_category'] ) ? absint( $_GET['journal_category'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$journal_page     = isset( $_GET['journal_page'] ) && is_scalar( $_GET['journal_page'] ) ? max( 1, absint( $_GET['journal_page'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$args             = array(
+	'post_type'           => 'post',
+	'post_status'         => 'publish',
+	'has_password'        => false,
+	'posts_per_page'      => 6,
+	'paged'               => $journal_page,
+	's'                   => $journal_search,
+	'cat'                 => $journal_category,
+	'ignore_sticky_posts' => true,
+);
+if ( is_category() ) {
+	$args['cat'] = get_queried_object_id(); }
+if ( is_tag() ) {
+	$args['tag_id'] = get_queried_object_id(); }
+$query      = new WP_Query( $args );
+$categories = get_categories( array( 'hide_empty' => true ) );
+$tags       = get_tags(
+	array(
+		'hide_empty' => true,
+		'number'     => 20,
+	)
+);
+?>
+<section class="editorial-wrap">
+	<nav aria-label="<?php esc_attr_e( 'مسیر صفحه', 'pousta' ); ?>"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'خانه', 'pousta' ); ?></a> / <?php esc_html_e( 'مجله پوستا', 'pousta' ); ?></nav>
+	<h1><?php esc_html_e( 'مجله آگاهی و مراقبت پوستا', 'pousta' ); ?></h1><p><?php esc_html_e( 'نوشته‌هایی درباره مراقبت روزانه و محصولات پوست.', 'pousta' ); ?></p>
+	<form class="editorial-search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>"><input type="hidden" name="pousta_journal" value="1"><label for="journal-search"><?php esc_html_e( 'جستجو در مقالات', 'pousta' ); ?></label><input id="journal-search" name="journal_search" type="search" value="<?php echo esc_attr( $journal_search ); ?>"><button type="submit"><?php esc_html_e( 'جستجو', 'pousta' ); ?></button></form>
+	<nav class="editorial-chips" aria-label="<?php esc_attr_e( 'دسته‌های نوشته', 'pousta' ); ?>"><a href="<?php echo esc_url( pousta_journal_url() ); ?>"><?php esc_html_e( 'همه نوشته‌ها', 'pousta' ); ?></a>
+	<?php
+	foreach ( $categories as $journal_term ) :
+		?>
+		<a href="<?php echo esc_url( get_category_link( $journal_term ) ); ?>"><?php echo esc_html( $journal_term->name ); ?></a><?php endforeach; ?></nav>
+	<p><?php echo esc_html( sprintf( /* translators: %s: number of matching articles. */ __( '%s نوشته', 'pousta' ), number_format_i18n( $query->found_posts ) ) ); ?></p>
+	<?php
+	if ( $query->have_posts() ) :
+		?>
+		<?php if ( 1 === $journal_page && '' === $journal_search && ! is_category() && ! is_tag() && ! $journal_category ) : ?>
+			<section class="editorial-featured"><h2><?php esc_html_e( 'نوشته برگزیده', 'pousta' ); ?></h2><?php pousta_editorial_card( $query->posts[0] ); ?></section>
+		<?php endif; ?>
+		<h2><?php esc_html_e( 'تازه‌ترین نوشته‌ها', 'pousta' ); ?></h2>
+		<div class="editorial-grid">
+		<?php
+		foreach ( $query->posts as $journal_index => $journal_post ) {
+			if ( 0 === $journal_index && 1 === $journal_page && '' === $journal_search && ! is_category() && ! is_tag() && ! $journal_category ) {
+				continue; }
+				pousta_editorial_card( $journal_post ); }
+		?>
+</div>
+		<?php
+		echo wp_kses_post(
+			paginate_links(
+				array(
+					'base'    => add_query_arg( 'journal_page', '%#%' ),
+					'format'  => '',
+					'current' => $journal_page,
+					'total'   => $query->max_num_pages,
+				)
+			)
+		);
+		?>
+		<?php
+	else :
+		?>
+		<p><?php esc_html_e( 'نوشته‌ای مطابق جستجوی شما پیدا نشد.', 'pousta' ); ?></p><a href="<?php echo esc_url( pousta_journal_url() ); ?>"><?php esc_html_e( 'مشاهده همه نوشته‌ها', 'pousta' ); ?></a><?php endif; ?>
+	<?php
+	if ( $tags && ! is_wp_error( $tags ) ) :
+		?>
+		<section><h2><?php esc_html_e( 'برچسب‌ها', 'pousta' ); ?></h2><div class="editorial-chips">
+		<?php
+		foreach ( $tags as $journal_term ) :
+			?>
+		<a href="<?php echo esc_url( get_tag_link( $journal_term ) ); ?>"><?php echo esc_html( $journal_term->name ); ?></a><?php endforeach; ?></div></section><?php endif; ?>
+</section>
+<?php
+get_footer();

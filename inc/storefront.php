@@ -20,14 +20,7 @@ function pousta_wc_page_url( $page ) {
 
 /** Return the actual posts index URL when it is publicly reachable. */
 function pousta_journal_url() {
-	if ( 'posts' === get_option( 'show_on_front' ) ) {
-		return file_exists( get_template_directory() . '/front-page.php' ) ? '' : home_url( '/' );
-	}
-	$id = (int) get_option( 'page_for_posts' );
-	if ( $id > 0 && 'publish' === get_post_status( $id ) ) {
-		return (string) get_permalink( $id );
-	}
-	return '';
+	return add_query_arg( 'pousta_journal', '1', home_url( '/' ) );
 }
 
 /** Render one decorative icon from the local sprite.

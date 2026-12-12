@@ -36,6 +36,7 @@ $pousta_account = pousta_wc_page_url( 'myaccount' );
 				?>
 			<a href="<?php echo esc_url( $pousta_cart ); ?>"><?php esc_html_e( 'سبد خرید', 'pousta' ); ?></a><?php endif; ?></section>
 		<section><h2><?php esc_html_e( 'پوستا', 'pousta' ); ?></h2><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'صفحه اصلی', 'pousta' ); ?></a>
+		<a href="<?php echo esc_url( pousta_journal_url() ); ?>"><?php esc_html_e( 'مجله پوستا', 'pousta' ); ?></a>
 		<?php
 		if ( get_privacy_policy_url() ) :
 			?>
