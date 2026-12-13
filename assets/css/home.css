@@ -98,3 +98,4 @@
   .home-posts article:first-child { grid-column: span 2; }
   .home-posts article:first-child img { max-height: 340px; }
 }
+#education-videos video { display:block; width:100%; max-width:960px; height:auto; border-radius:18px; }

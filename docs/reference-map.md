@@ -1,5 +1,13 @@
 # P01 reference map — preliminary
 
+P10-D: `_1` mission, values and quality-process sections render only configured owner content; contact/consultation preserve the existing layout. `_2` article related products use explicitly saved native WooCommerce search selection; `_3` category/tag switches retain the other active taxonomy and search. The supplied prototype is a visual guide, not evidence of credentials, response times or product claims. Independent visual review remains required.
+
+P10-C: the `_1` consultation fields now lead to a real guest form and private administrator workflow. Explicit consent, server validation, rate limits and private record handling replace the reference's mock submit. The existing local typography and olive styling are reused; independent visual assessment remains open.
+
+## P10-B: about and contact
+
+Reference `_1/code.html` provides an institute hero, authenticity steps and contact form. P10-B uses the existing story/institute/team/contact/gallery/FAQ settings in a native page, with a local demo label, responsive split sections and the shared shell. Prototype guarantees, invented expertise and mock form/success are excluded. The consultation entry remains informational until P10-C. Missing or unverified video captions and media-specific alternative keep the video hidden; synthetic fixture HTML checks do not verify the actual video's accessibility. Taste layout checks reported alignment/spill findings; independent visual review remains open.
+
 ## P08: split native cart and checkout
 
 Reference `_5/code.html` combines product rows, coupon, customer fields, shipping/payment and order summary. P08 retains cart rows, quantities, coupon and WC totals on the native Cart Block page; the classic WC checkout has native address, shipping, payment, order review, notices and separate confirmation endpoints. The mock gift fee, hardcoded gateway/shipping prices and fabricated success message are excluded. No owner page content or page ID was replaced. The visual reference was inspected at source level; earlier private screenshots remain available. Confirmed live external provider compatibility and final visual approval remain release gates.

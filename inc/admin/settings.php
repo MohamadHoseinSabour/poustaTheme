@@ -164,7 +164,7 @@ function pousta_settings_schema() {
 		'media'         => array(
 			'label'  => 'تصاویر و آموزش',
 			'fields' => array(
-				'before_after' => $repeat(
+				'before_after'   => $repeat(
 					'تصاویر قبل و بعد',
 					24,
 					array(
@@ -174,7 +174,7 @@ function pousta_settings_schema() {
 						'caption' => $text( 'توضیح تصویر', 200 ),
 					)
 				),
-				'gallery'      => $repeat(
+				'gallery'        => $repeat(
 					'گالری',
 					24,
 					array(
@@ -183,20 +183,25 @@ function pousta_settings_schema() {
 						'caption' => $text( 'توضیح تصویر', 200 ),
 					)
 				),
-				'video'        => array(
+				'video'          => array(
 					'label' => 'ویدیوی محلی',
 					'type'  => 'video',
 				),
-				'poster'       => $image( 'تصویر روی ویدیو' ),
+				'poster'         => $image( 'تصویر روی ویدیو' ),
+				'caption_id'     => array(
+					'label' => 'زیرنویس WebVTT محلی',
+					'type'  => 'caption',
+				),
+				'video_verified' => $toggle( 'زیرنویس همگام و متن جایگزین کامل را با همین ویدیو بازبینی کرده‌ام' ),
 			),
 		),
 		'contact'       => array(
 			'label'  => 'تماس و معرفی',
 			'fields' => array(
-				'phone'     => $text( 'تلفن', 60 ),
-				'hours'     => $text( 'ساعات پاسخگویی', 180 ),
-				'address'   => $area( 'نشانی', 500 ),
-				'social'    => $repeat(
+				'phone'           => $text( 'تلفن', 60 ),
+				'hours'           => $text( 'ساعات پاسخگویی', 180 ),
+				'address'         => $area( 'نشانی', 500 ),
+				'social'          => $repeat(
 					'شبکه‌های اجتماعی',
 					12,
 					array(
@@ -204,9 +209,12 @@ function pousta_settings_schema() {
 						'url'   => $url( 'نشانی رسمی' ),
 					)
 				),
-				'institute' => $area( 'معرفی مؤسسه', 2000 ),
-				'about'     => $area( 'درباره پوستا', 3000 ),
-				'team'      => $repeat(
+				'institute'       => $area( 'معرفی مؤسسه', 2000 ),
+				'about'           => $area( 'درباره پوستا', 3000 ),
+				'mission'         => $area( 'مأموریت مجموعه', 1600 ),
+				'values'          => $area( 'ارزش‌های مجموعه', 1600 ),
+				'quality_process' => $area( 'فرایند بررسی اصالت و کیفیت', 1600 ),
+				'team'            => $repeat(
 					'اعضای تیم',
 					20,
 					array(
@@ -332,6 +340,18 @@ function pousta_register_settings() {
 						add_settings_error( 'pousta', 'invalid', 'ساختار داده نامعتبر بود؛ تنظیمات قبلی حفظ شد.' );
 						return pousta_get_settings( $group ); }
 					$clean = pousta_sanitize_fields( $definition['fields'], $input );
+					if ( 'media' === $group ) {
+						$homepage = pousta_get_settings( 'homepage' );
+						$expected = pousta_video_attestation( absint( $clean['video'] ?? 0 ), absint( $clean['caption_id'] ?? 0 ), (string) ( $homepage['video_text'] ?? '' ), absint( $clean['poster'] ?? 0 ) );
+						$old = pousta_get_settings( 'media' );
+						$old_attestation = isset( $old['_video_attestation'] ) && is_string( $old['_video_attestation'] ) ? $old['_video_attestation'] : '';
+						$reviewed = ! empty( $clean['video_verified'] );
+						$revoked = get_option( 'pousta_video_revoked', '' );
+						$previous_valid = ! empty( $old['video_verified'] ) && pousta_video_proof_matches( $old_attestation, $expected ) && ( ! is_string( $revoked ) || ! hash_equals( hash( 'sha256', $old_attestation ), $revoked ) );
+						$verified = $reviewed || $previous_valid;
+						$clean['video_verified'] = (bool) ( $verified && $expected );
+						$clean['_video_attestation'] = $clean['video_verified'] ? ( $reviewed ? $expected . ':' . wp_generate_password( 24, false, false ) : $old_attestation ) : '';
+					}
 					if ( 'chat' === $group ) {
 						$clean['enabled'] = false;
 						$clean['integration'] = '';
@@ -343,6 +363,26 @@ function pousta_register_settings() {
 	}
 }
 add_action( 'admin_init', 'pousta_register_settings' );
+
+/** Invalidate a prior video review when its alternative text changes.
+ *
+ * @param mixed $old Previous homepage option.
+ * @param mixed $updated Updated homepage option.
+ */
+function pousta_video_text_changed( $old, $updated ) {
+	$old_text = is_array( $old ) && is_string( $old['video_text'] ?? null ) ? $old['video_text'] : '';
+	$new_text = is_array( $updated ) && is_string( $updated['video_text'] ?? null ) ? $updated['video_text'] : '';
+	if ( $old_text === $new_text ) {
+		return;
+	}
+	$media = get_option( 'pousta_media', array() );
+	if ( is_array( $media ) && ( ! empty( $media['video_verified'] ) || ! empty( $media['_video_attestation'] ) ) ) {
+		$media['video_verified']     = false;
+		$media['_video_attestation'] = '';
+		update_option( 'pousta_media', $media );
+	}
+}
+add_action( 'update_option_pousta_homepage', 'pousta_video_text_changed', 10, 2 );
 
 /**
  * Keep newly created content options out of the autoloaded option cache.
@@ -432,14 +472,14 @@ function pousta_sanitize_fields( $fields, $input ) {
 			$out[ $key ] = array_values( array_unique( $out[ $key ] ) );
 			continue;
 		}
-		if ( in_array( $type, array( 'image', 'video', 'brand' ), true ) ) {
+		if ( in_array( $type, array( 'image', 'video', 'caption', 'brand' ), true ) ) {
 			$id = is_scalar( $value ) && ctype_digit( (string) $value ) ? (int) $value : 0;
 			if ( 'brand' === $type ) {
 				$valid = $id && taxonomy_exists( 'product_brand' ) && term_exists( $id, 'product_brand' );
 			} else {
 				$mime  = $id ? get_post_mime_type( $id ) : '';
 				$path  = $id ? get_attached_file( $id ) : false;
-				$valid = $id && 'attachment' === get_post_type( $id ) && is_string( $mime ) && 0 === strpos( $mime, $type . '/' ) && is_string( $path ) && is_file( $path ); }
+				$valid = $id && 'attachment' === get_post_type( $id ) && is_string( $mime ) && ( 'caption' === $type ? 'text/vtt' === $mime : 0 === strpos( $mime, $type . '/' ) ) && is_string( $path ) && is_file( $path ) && ( 'caption' !== $type || ( 'vtt' === strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) && pousta_valid_vtt( $path ) ) ); }
 			$out[ $key ] = $valid ? $id : 0;
 			if ( $id && ! $valid ) {
 				add_settings_error( 'pousta', 'reference_' . $key, 'یک رسانه یا شناسه انتخاب‌شده معتبر نیست.' ); }

@@ -6,6 +6,141 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Check bounded, local WebVTT content with at least one timed cue.
+ *
+ * @param mixed $path Local file path.
+ * @return bool Whether the caption is usable.
+ */
+function pousta_valid_vtt( $path ) {
+	if ( is_string( $path ) ) {
+		clearstatcache( true, $path );
+	}
+	if ( ! is_string( $path ) || ! is_file( $path ) || filesize( $path ) > 1048576 || filesize( $path ) < 20 ) {
+		return false;
+	}
+	$content = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded local caption validation.
+	return is_string( $content ) && 1 === preg_match( '/^(?:\xEF\xBB\xBF)?WEBVTT(?:[ \t][^\r\n]*)?\r?\n/u', $content ) && 1 === preg_match( '/(?:^|\n)(?:[0-9]{2}:)?[0-5][0-9]:[0-5][0-9]\.[0-9]{3}[ \t]+-->[ \t]+(?:[0-9]{2}:)?[0-5][0-9]:[0-5][0-9]\.[0-9]{3}[^\r\n]*\r?\n[ \t]*[^\s\r\n][^\r\n]*/u', $content );
+}
+
+/** Verify full same-origin URL, including scheme and effective port.
+ *
+ * @param mixed $url Attachment URL.
+ * @return bool Whether it is same-origin.
+ */
+function pousta_local_media_url( $url ) {
+	$expected = wp_parse_url( home_url() );
+	$actual   = is_string( $url ) ? wp_parse_url( $url ) : false;
+	if ( ! is_array( $expected ) || ! is_array( $actual ) || isset( $actual['user'] ) || isset( $actual['pass'] ) ) {
+		return false;
+	}
+	$scheme = strtolower( $expected['scheme'] ?? '' );
+	$port   = 'https' === $scheme ? 443 : 80;
+	return in_array( $scheme, array( 'http', 'https' ), true ) && strtolower( $actual['scheme'] ?? '' ) === $scheme && strtolower( $actual['host'] ?? '' ) === strtolower( $expected['host'] ?? '' ) && (int) ( $actual['port'] ?? $port ) === (int) ( $expected['port'] ?? $port );
+}
+
+/** Add VTT uploads only for authorized administrators.
+ *
+ * @param array $mimes Existing allowed MIME types.
+ * @return array Allowed types.
+ */
+function pousta_vtt_mimes( $mimes ) {
+	if ( current_user_can( 'manage_options' ) && current_user_can( 'upload_files' ) ) {
+		$mimes['vtt'] = 'text/vtt';
+	} else {
+		unset( $mimes['vtt'] );
+	}
+	return $mimes;
+}
+add_filter( 'upload_mimes', 'pousta_vtt_mimes' );
+
+/** Reject unauthorized, oversized or malformed VTT uploads.
+ *
+ * @param array $file Native upload data.
+ * @return array Checked upload.
+ */
+function pousta_vtt_upload_check( $file ) {
+	if ( isset( $file['name'] ) && 'vtt' === strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) && ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'upload_files' ) || ! pousta_valid_vtt( $file['tmp_name'] ?? '' ) ) ) {
+		$file['error'] = __( 'فایل زیرنویس معتبر نیست یا مجوز بارگذاری وجود ندارد.', 'pousta' );
+	}
+	return $file;
+}
+add_filter( 'wp_handle_upload_prefilter', 'pousta_vtt_upload_check' );
+
+/** Bind review to the current local files and text, failing closed when unavailable.
+ *
+ * @param int    $video Video attachment ID.
+ * @param int    $caption Caption attachment ID.
+ * @param string $text Full media-specific alternative.
+ * @param int    $poster Optional poster attachment.
+ * @return string Fingerprint or empty string.
+ */
+function pousta_video_attestation( $video, $caption, $text, $poster = 0 ) {
+	$video_path   = get_attached_file( $video );
+	$caption_path = get_attached_file( $caption );
+	if ( is_string( $video_path ) ) {
+		clearstatcache( true, $video_path );
+	}
+	if ( ! is_string( $video_path ) || ! is_file( $video_path ) || ! pousta_valid_vtt( $caption_path ) || '' === trim( $text ) || ! pousta_local_media_url( wp_get_attachment_url( $video ) ) || ! pousta_local_media_url( wp_get_attachment_url( $caption ) ) ) {
+		return ''; }
+	$caption_hash = hash_file( 'sha256', $caption_path );
+	$video_hash   = hash_file( 'sha256', $video_path );
+	$poster_path  = $poster ? get_attached_file( $poster ) : '';
+	if ( is_string( $poster_path ) && '' !== $poster_path ) {
+		clearstatcache( true, $poster_path );
+	}
+	if ( $poster && ( ! wp_attachment_is_image( $poster ) || ! is_string( $poster_path ) || ! is_file( $poster_path ) || ! pousta_local_media_url( wp_get_attachment_url( $poster ) ) ) ) {
+		return '';
+	}
+	$poster_hash = $poster ? hash_file( 'sha256', $poster_path ) : 'none';
+	if ( ! $caption_hash || ! $video_hash || ! $poster_hash ) {
+		return '';
+	}
+	return hash( 'sha256', $video . ':' . $caption . ':' . $video_hash . ':' . $caption_hash . ':' . $poster . ':' . $poster_hash . ':' . $text );
+}
+
+/** Compare a current fingerprint with a uniquely identified review.
+ *
+ * @param string $proof Stored review proof.
+ * @param string $expected Current fingerprint.
+ * @return bool Whether the media still matches.
+ */
+function pousta_video_proof_matches( $proof, $expected ) {
+	$parts = explode( ':', $proof, 2 );
+	return '' !== $expected && 1 === preg_match( '/^[a-f0-9]{64}$/D', $parts[0] ) && hash_equals( $expected, $parts[0] );
+}
+
+/** Render only a locally stored video whose exact caption and alternative were reviewed. */
+function pousta_accessible_video() {
+	$media       = pousta_get_settings( 'media' );
+	$home        = pousta_get_settings( 'homepage' );
+	$video       = isset( $media['video'] ) ? absint( $media['video'] ) : 0;
+	$caption     = isset( $media['caption_id'] ) && is_scalar( $media['caption_id'] ) && ctype_digit( (string) $media['caption_id'] ) ? absint( $media['caption_id'] ) : 0;
+	$raw_text    = isset( $home['video_text'] ) && is_string( $home['video_text'] ) ? $home['video_text'] : '';
+	$text        = trim( $raw_text );
+	$poster      = isset( $media['poster'] ) ? absint( $media['poster'] ) : 0;
+	$expected    = pousta_video_attestation( $video, $caption, $raw_text, $poster );
+	$attestation = isset( $media['_video_attestation'] ) && is_string( $media['_video_attestation'] ) ? $media['_video_attestation'] : '';
+	$matches     = pousta_video_proof_matches( $attestation, $expected );
+	if ( ! empty( $media['video_verified'] ) && $attestation && ! $matches ) {
+		update_option( 'pousta_video_revoked', hash( 'sha256', $attestation ), false );
+	}
+	$revoked = get_option( 'pousta_video_revoked', '' );
+	if ( ! $video || ! $caption || ! $text || empty( $media['video_verified'] ) || ! $matches || ( is_string( $revoked ) && hash_equals( hash( 'sha256', $attestation ), $revoked ) ) ) {
+		return; }
+	$video_path   = get_attached_file( $video );
+	$caption_path = get_attached_file( $caption );
+	$video_url    = wp_get_attachment_url( $video );
+	$caption_url  = wp_get_attachment_url( $caption );
+	if ( 'attachment' !== get_post_type( $video ) || 'attachment' !== get_post_type( $caption ) || 0 !== strpos( (string) get_post_mime_type( $video ), 'video/' ) || 'text/vtt' !== get_post_mime_type( $caption ) || ! is_string( $video_path ) || ! is_file( $video_path ) || ! pousta_valid_vtt( $caption_path ) || strtolower( pathinfo( $caption_path, PATHINFO_EXTENSION ) ) !== 'vtt' || ! pousta_local_media_url( $video_url ) || ! pousta_local_media_url( $caption_url ) ) {
+		return; }
+	$poster_url = $poster && wp_attachment_is_image( $poster ) && is_file( (string) get_attached_file( $poster ) ) ? wp_get_attachment_image_url( $poster, 'large' ) : '';
+	if ( $poster_url && ! pousta_local_media_url( $poster_url ) ) {
+		$poster_url = ''; }
+	pousta_home_start( 'education-videos', 'ویدیوی آموزشی' );
+	printf( '<video controls preload="metadata"%s><source src="%s" type="%s"><track kind="captions" srclang="fa" label="%s" src="%s" default></video>', $poster_url ? ' poster="' . esc_url( $poster_url ) . '"' : '', esc_url( $video_url ), esc_attr( get_post_mime_type( $video ) ), esc_attr__( 'زیرنویس فارسی', 'pousta' ), esc_url( $caption_url ) );
+	printf( '<details><summary>%s</summary><p>%s</p></details></section>', esc_html__( 'متن جایگزین ویدیو', 'pousta' ), nl2br( esc_html( $text ) ) );
+}
+
 /** Load local homepage-only styles and controls. */
 function pousta_home_assets() {
 	if ( ! is_front_page() ) {

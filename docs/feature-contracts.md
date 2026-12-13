@@ -1,5 +1,21 @@
 # P01 feature contracts — draft for review
 
+## P10-C private consultation
+
+P10-D correction: native post-type capabilities and singular meta-cap checks require `manage_options`; administrative search is a nonce-checked POST with a short-lived per-admin server-side filter, so contact search terms do not appear in URLs. New records contain the consent text version and server timestamp; old records are not backfilled. A committed record whose receipt cannot be stored returns an immediate truthful success response. Updates and deletions use locks, fresh cache-invalidated data and version checks. See `docs/consultation-privacy.md` for the operational release checklist.
+
+Editorial authors use a WooCommerce native search metabox that writes the existing `pousta_related_products` field. Only explicit, public, unprotected products are accepted. Category/tag switching retains the other taxonomy and search, with full reset. Optional mission, values and quality-process content is controlled by the existing contact settings. WebVTT upload is administrator-restricted and validates bounded local caption content; same-origin includes scheme and port. A new review checkbox is always initially clear; a changed observed media fingerprint is revoked and cannot be reused after reverting without fresh review. Synthetic playback verifies a fixture only, never the actual educational content.
+
+The published `pousta-about` page provides a guest form with a name, Iranian mobile, optional short concern and explicit consent; no account or OTP identity is created. Private CPT records are retained across theme deactivation; they have no public query, archive or REST route. Origin/nonce, bounded input, a one-use token, locked phone/IP hourly limits and a short duplicate window guard submission. Success requires the private record and metadata to exist. The admin submenu requires `manage_options` and a nonce for mutations; locked version checks prevent silent concurrent overwrite. Contact events contain the operator, UTC timestamp, outcome, bounded note, follow-up flag and optional date. Dates display in the site timezone. Administrators can delete a record and its history. Records are phone-only: the WordPress policy guide directs staff to verify the requester's identity and phone ownership before manually locating, providing or deleting a record; email-based privacy tools cannot safely match these records automatically. Only contact information and history needed for consultation are stored, and the owner must define and apply a retention period. No automatic messages are sent. The exact obsolete demo disclaimer is hidden on display without changing the stored setting.
+
+## P10-B about and video
+
+The native `pousta-about` development page is created only by the explicitly invoked local provisioning workflow; owner settings and page content remain authoritative. Contact, institute, team, gallery and FAQ use the existing settings. Consultation is informational until P10-C. Video requires a local video attachment, local WebVTT caption, full media-specific `homepage.video_text`, and explicit administrator review in the media settings. The review fingerprint binds the video attachment and local file size/mtime, caption file hash and alternative text; a changed input fails closed. Captions' actual synchronization and correctness are an owner content review, not an automatic inference. Until verified assets are supplied, the actual configured video stays hidden.
+
+## P10-A editorial products
+
+An editor may set the native post custom field `pousta_related_products` to a comma-separated list of explicit WooCommerce product IDs. The theme considers at most 12 distinct IDs and renders only published, non-password-protected, non-hidden parent products using the shared card. Without a valid explicit selection, no related-product shelf is shown. Guest comments use native WordPress validation and moderation; no remote avatar is required.
+
 No schema or feature is implemented by this document. Every approved V1 feature remains P0 at minimum viable scope.
 
 ## Settings (P03/P07/P10)

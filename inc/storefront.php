@@ -20,15 +20,23 @@ function pousta_wc_page_url( $page ) {
 
 /** Return the actual posts index URL when it is publicly reachable. */
 function pousta_journal_url() {
-	if ( 'posts' === get_option( 'show_on_front' ) ) {
-		return file_exists( get_template_directory() . '/front-page.php' ) ? '' : home_url( '/' );
-	}
-	$id = (int) get_option( 'page_for_posts' );
-	if ( $id > 0 && 'publish' === get_post_status( $id ) ) {
-		return (string) get_permalink( $id );
-	}
-	return '';
+	return add_query_arg( 'pousta_journal', '1', home_url( '/' ) );
 }
+
+/** Return the published native about page when available. */
+function pousta_about_url() {
+	$page = get_page_by_path( 'pousta-about' );
+	return $page && 'publish' === $page->post_status ? (string) get_permalink( $page ) : '';
+}
+
+/** Load the about styles only for its native page. */
+function pousta_about_assets() {
+	if ( is_page( 'pousta-about' ) ) {
+		wp_enqueue_style( 'pousta-about', get_template_directory_uri() . '/assets/css/about.css', array( 'pousta-shell' ), wp_get_theme()->get( 'Version' ) );
+		wp_enqueue_script( 'pousta-consultation', get_template_directory_uri() . '/assets/js/consultation.js', array(), wp_get_theme()->get( 'Version' ), true );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'pousta_about_assets' );
 
 /** Render one decorative icon from the local sprite.
  *
