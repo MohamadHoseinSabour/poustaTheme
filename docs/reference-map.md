@@ -1,5 +1,7 @@
 # P01 reference map — preliminary
 
+P12-A working audit maps `_1` to about/contact, `_2` article, `_3` magazine, `_4` account, `_5` cart/checkout, `_6` product, `_7` shop and `_8` homepage. Public 390/1280 Edge captures and preliminary evidence are recorded in `docs/reports/phase-12-a-audit.md`; authenticated views and complete visual comparison remain open. Prototype claims are not verified production content.
+
 P10-D: `_1` mission, values and quality-process sections render only configured owner content; contact/consultation preserve the existing layout. `_2` article related products use explicitly saved native WooCommerce search selection; `_3` category/tag switches retain the other active taxonomy and search. The supplied prototype is a visual guide, not evidence of credentials, response times or product claims. Independent visual review remains required.
 
 P10-C: the `_1` consultation fields now lead to a real guest form and private administrator workflow. Explicit consent, server validation, rate limits and private record handling replace the reference's mock submit. The existing local typography and olive styling are reused; independent visual assessment remains open.

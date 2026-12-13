@@ -1,0 +1,3 @@
+# P12-A plan
+
+Inventory existing local pages, components and actual data; compare representative Edge mobile/desktop views with the supplied Stitch references and existing phase findings. Use existing Taste audit capabilities as an input, not as a substitute for Persian RTL/reference review. Record actual measured cold-load and privacy/accessibility evidence and clearly label unavailable or untested states. Preserve site data and avoid notifications or payment activity. Create a concise prioritized backlog and private screenshot archive, update handoff/report and draft PR, then verify final CI.
