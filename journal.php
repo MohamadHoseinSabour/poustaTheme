@@ -55,7 +55,21 @@ $tags       = get_tags(
 	<?php
 	foreach ( $categories as $journal_term ) :
 		?>
-		<a <?php echo $journal_category === $journal_term->term_id ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url( add_query_arg( array_filter( array( 'journal_search' => $journal_search ) ), get_category_link( $journal_term ) ) ); ?>"><?php echo esc_html( $journal_term->name ); ?></a><?php endforeach; ?></nav>
+		<a <?php echo $journal_category === $journal_term->term_id ? 'aria-current="page"' : ''; ?> href="
+		<?php
+		echo esc_url(
+			add_query_arg(
+				array_filter(
+					array(
+						'journal_search' => $journal_search,
+						'journal_tag'    => $journal_tag,
+					)
+				),
+				get_category_link( $journal_term )
+			)
+		);
+		?>
+			"><?php echo esc_html( $journal_term->name ); ?></a><?php endforeach; ?></nav>
 	<p><?php echo esc_html( sprintf( /* translators: %s: number of matching articles. */ __( '%s نوشته', 'pousta' ), number_format_i18n( $query->found_posts ) ) ); ?></p>
 	<?php
 	if ( $query->have_posts() ) :
@@ -95,7 +109,21 @@ $tags       = get_tags(
 		<?php
 		foreach ( $tags as $journal_term ) :
 			?>
-		<a <?php echo $journal_tag === $journal_term->term_id ? 'aria-current="page"' : ''; ?> href="<?php echo esc_url( add_query_arg( array_filter( array( 'journal_search' => $journal_search ) ), get_tag_link( $journal_term ) ) ); ?>"><?php echo esc_html( $journal_term->name ); ?></a><?php endforeach; ?></div></section><?php endif; ?>
+		<a <?php echo $journal_tag === $journal_term->term_id ? 'aria-current="page"' : ''; ?> href="
+			<?php
+			echo esc_url(
+				add_query_arg(
+					array_filter(
+						array(
+							'journal_search'   => $journal_search,
+							'journal_category' => $journal_category,
+						)
+					),
+					get_tag_link( $journal_term )
+				)
+			);
+			?>
+			"><?php echo esc_html( $journal_term->name ); ?></a><?php endforeach; ?></div></section><?php endif; ?>
 </section>
 <?php
 get_footer();

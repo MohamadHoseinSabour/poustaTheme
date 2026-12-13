@@ -20,10 +20,32 @@ function pousta_consultation_register() {
 			'rewrite'             => false,
 			'query_var'           => false,
 			'supports'            => array(),
+			'capability_type'     => array( 'pousta_consultation', 'pousta_consultations' ),
+			'map_meta_cap'        => true,
+			'capabilities'        => array_fill_keys(
+				array( 'edit_posts', 'edit_others_posts', 'publish_posts', 'read_private_posts', 'delete_posts', 'delete_private_posts', 'delete_published_posts', 'delete_others_posts', 'edit_private_posts', 'edit_published_posts', 'create_posts' ),
+				'manage_options'
+			),
 		)
 	);
 }
 add_action( 'init', 'pousta_consultation_register' );
+
+/** Require the same administrator capability on every native singular post operation.
+ *
+ * @param string[] $caps Mapped primitive capabilities.
+ * @param string   $cap Requested meta capability.
+ * @param int      $user_id User identifier.
+ * @param array    $args Meta capability arguments.
+ * @return string[] Required capabilities.
+ */
+function pousta_consultation_map_cap( $caps, $cap, $user_id, $args ) {
+	if ( in_array( $cap, array( 'read_post', 'edit_post', 'delete_post' ), true ) && ! empty( $args[0] ) && 'pousta_consultation' === get_post_type( (int) $args[0] ) ) {
+		return array( 'manage_options' );
+	}
+	return $caps;
+}
+add_filter( 'map_meta_cap', 'pousta_consultation_map_cap', 10, 4 );
 
 /** Avoid serving a shared cached form token. */
 function pousta_consultation_no_cache() {
@@ -132,53 +154,64 @@ function pousta_consultation_submit() {
 	if ( ! is_array( $source ) || strtolower( $source['host'] ?? '' ) !== strtolower( $host['host'] ?? '' ) || ( $source['scheme'] ?? '' ) !== ( $host['scheme'] ?? '' ) || ( $source['port'] ?? null ) !== ( $host['port'] ?? null ) ) {
 		wp_die( esc_html__( 'درخواست نامعتبر است.', 'pousta' ), '', array( 'response' => 403 ) );
 	}
-	$token       = isset( $_POST['token'] ) && is_string( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
-	$nonce       = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
-	$input       = pousta_consultation_validate( wp_unslash( $_POST ) );
-	$result      = 'error';
-	$valid_token = preg_match( '/^([a-zA-Z0-9]{40})\.([0-9]{10})\.([a-f0-9]{64})$/D', $token, $parts ) && (int) $parts[2] <= time() && (int) $parts[2] >= time() - 1800 && hash_equals( hash_hmac( 'sha256', $parts[1] . '.' . $parts[2], wp_salt( 'nonce' ) ), $parts[3] );
+	$token          = isset( $_POST['token'] ) && is_string( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+	$nonce          = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+	$input          = pousta_consultation_validate( wp_unslash( $_POST ) );
+	$result         = 'error';
+	$receipt_failed = false;
+	$valid_token    = preg_match( '/^([a-zA-Z0-9]{40})\.([0-9]{10})\.([a-f0-9]{64})$/D', $token, $parts ) && (int) $parts[2] <= time() && (int) $parts[2] >= time() - 1800 && hash_equals( hash_hmac( 'sha256', $parts[1] . '.' . $parts[2], wp_salt( 'nonce' ) ), $parts[3] );
 	if ( $valid_token && wp_verify_nonce( $nonce, 'pousta_consultation' ) && ! is_wp_error( $input ) ) {
 		$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$locks = pousta_otp_lock( array( 'consult-token:' . $token, 'consult-phone:' . $input['mobile'], 'consult-ip:' . $ip ) );
 		if ( false !== $locks ) {
-			$key   = 'pousta_consult_' . hash_hmac( 'sha256', $token, wp_salt( 'nonce' ) );
-			$dedup = 'pousta_consult_dup_' . hash_hmac( 'sha256', $input['name'] . "\0" . $input['mobile'] . "\0" . $input['concern'], wp_salt( 'nonce' ) );
-			if ( ! get_transient( $key ) && ! get_transient( $dedup ) && '' !== $ip && pousta_consultation_rate( 'phone', $input['mobile'], 3 ) && pousta_consultation_rate( 'ip', $ip, 15 ) && set_transient( $dedup, 1, 60 ) && set_transient( $key, 1, 1800 ) ) {
-				$id = wp_insert_post(
-					array(
-						'post_type'   => 'pousta_consultation',
-						'post_status' => 'private',
-						'post_title'  => 'Consultation',
-						'post_author' => 0,
-					),
-					true
-				);
-				if ( ! is_wp_error( $id ) ) {
-					$data = array(
-						'name'     => $input['name'],
-						'mobile'   => $input['mobile'],
-						'concern'  => $input['concern'],
-						'status'   => 'pending',
-						'followup' => false,
-						'due'      => '',
-						'history'  => array(),
-						'version'  => 1,
+			try {
+				$key   = 'pousta_consult_' . hash_hmac( 'sha256', $token, wp_salt( 'nonce' ) );
+				$dedup = 'pousta_consult_dup_' . hash_hmac( 'sha256', $input['name'] . "\0" . $input['mobile'] . "\0" . $input['concern'], wp_salt( 'nonce' ) );
+				if ( ! get_transient( $key ) && ! get_transient( $dedup ) && '' !== $ip && pousta_consultation_rate( 'phone', $input['mobile'], 3 ) && pousta_consultation_rate( 'ip', $ip, 15 ) && set_transient( $dedup, 1, 60 ) && set_transient( $key, 1, 1800 ) ) {
+					$id = wp_insert_post(
+						array(
+							'post_type'   => 'pousta_consultation',
+							'post_status' => 'private',
+							'post_title'  => 'Consultation',
+							'post_author' => 0,
+						),
+						true
 					);
-					if ( add_post_meta( $id, '_pousta_consultation', $data, true ) ) {
-						$receipt = strtolower( wp_generate_password( 40, false, false ) );
-						if ( set_transient( 'pousta_consult_receipt_' . hash_hmac( 'sha256', $receipt, wp_salt( 'nonce' ) ), 1, 300 ) ) {
-							$result = $receipt;
+					if ( ! is_wp_error( $id ) ) {
+						$data = array(
+							'name'            => $input['name'],
+							'mobile'          => $input['mobile'],
+							'concern'         => $input['concern'],
+							'status'          => 'pending',
+							'followup'        => false,
+							'due'             => '',
+							'history'         => array(),
+							'version'         => 1,
+							'consent_time'    => time(),
+							'consent_version' => '1',
+						);
+						if ( add_post_meta( $id, '_pousta_consultation', $data, true ) ) {
+							$receipt = strtolower( wp_generate_password( 40, false, false ) );
+							if ( set_transient( 'pousta_consult_receipt_' . hash_hmac( 'sha256', $receipt, wp_salt( 'nonce' ) ), 1, 300 ) ) {
+								$result = $receipt;
+							} else {
+								$receipt_failed = true;
+							}
+						} else {
+							wp_delete_post( $id, true );
+							delete_transient( $dedup );
 						}
 					} else {
-						wp_delete_post( $id, true );
 						delete_transient( $dedup );
 					}
-				} else {
-					delete_transient( $dedup );
 				}
+			} finally {
+				pousta_otp_unlock( $locks );
 			}
-			pousta_otp_unlock( $locks );
 		}
+	}
+	if ( $receipt_failed ) {
+		wp_die( esc_html__( 'درخواست شما ثبت شد. از اعتماد شما سپاسگزاریم.', 'pousta' ), esc_html__( 'درخواست مشاوره', 'pousta' ), array( 'response' => 200 ) );
 	}
 	$url = pousta_about_url();
 	wp_safe_redirect( add_query_arg( 'consultation_result', $result, $url ? $url : home_url( '/' ) ) . '#consultation', 303 );

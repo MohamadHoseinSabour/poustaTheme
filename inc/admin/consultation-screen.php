@@ -12,6 +12,33 @@ function pousta_consultation_menu() {
 }
 add_action( 'admin_menu', 'pousta_consultation_menu' );
 
+/** Keep sensitive search terms out of URLs and web server access logs. */
+function pousta_consultation_search() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'دسترسی مجاز نیست.', 'pousta' ), '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'pousta_consultation_search' );
+	$search = isset( $_POST['s'] ) && is_string( $_POST['s'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_POST['s'] ) ), 0, 100 ) : '';
+	$status = isset( $_POST['status'] ) && is_string( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '';
+	$reset  = isset( $_POST['reset'] );
+	$key    = 'pousta_consult_search_' . get_current_user_id();
+	if ( $reset || '' === $search ) {
+		delete_transient( $key );
+	} else {
+		set_transient( $key, $search, 900 );
+	}
+	$query = array( 'page' => 'pousta-consultations' );
+	if ( ! $reset && isset( pousta_consultation_statuses()[ $status ] ) ) {
+		$query['status'] = $status;
+	}
+	if ( ! $reset && isset( $_POST['followup'] ) && '1' === $_POST['followup'] ) {
+		$query['followup'] = '1';
+	}
+	wp_safe_redirect( add_query_arg( $query, admin_url( 'admin.php' ) ), 303 );
+	exit;
+}
+add_action( 'admin_post_pousta_consultation_search', 'pousta_consultation_search' );
+
 /** Status labels. */
 function pousta_consultation_statuses() {
 	return array(
@@ -33,25 +60,51 @@ function pousta_consultation_admin_save() {
 	if ( false === $lock ) {
 		wp_die( esc_html__( 'لطفاً دوباره تلاش کنید.', 'pousta' ), '', array( 'response' => 409 ) );
 	}
-	$post    = get_post( $id );
-	$data    = get_post_meta( $id, '_pousta_consultation', true );
 	$version = isset( $_POST['version'] ) ? absint( $_POST['version'] ) : 0;
-	if ( ! $post || 'pousta_consultation' !== $post->post_type || ! is_array( $data ) || (int) ( $data['version'] ?? 0 ) !== $version ) {
+	$action  = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
+	try {
+		$ok = pousta_consultation_apply_admin_change( $id, $version, $action );
+	} finally {
 		pousta_otp_unlock( $lock );
-		wp_die( esc_html__( 'درخواست تغییر کرده است؛ صفحه را بازخوانی کنید.', 'pousta' ), '', array( 'response' => 409 ) );
 	}
-	$action = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
+	if ( is_wp_error( $ok ) ) {
+		wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => (int) $ok->get_error_data() ) );
+	}
+	if ( ! $ok ) {
+		wp_die( esc_html__( 'ذخیره انجام نشد.', 'pousta' ), '', array( 'response' => 500 ) );
+	}
+	wp_safe_redirect( admin_url( 'admin.php?page=pousta-consultations' ), 303 );
+	exit;
+}
+add_action( 'admin_post_pousta_consultation_admin', 'pousta_consultation_admin_save' );
+
+/** Apply a change only after a lock, using uncached record and metadata.
+ *
+ * @param int    $id Record ID.
+ * @param int    $version Expected version.
+ * @param string $action Requested operation.
+ * @return bool|WP_Error Result.
+ */
+function pousta_consultation_apply_admin_change( $id, $version, $action ) {
+	clean_post_cache( $id );
+	wp_cache_delete( $id, 'post_meta' );
+	$post = get_post( $id );
+	$data = get_post_meta( $id, '_pousta_consultation', true );
+	if ( ! $post || 'pousta_consultation' !== $post->post_type || ! is_array( $data ) || (int) ( $data['version'] ?? 0 ) !== $version ) {
+		return new WP_Error( 'pousta_conflict', __( 'درخواست تغییر کرده است؛ صفحه را بازخوانی کنید.', 'pousta' ), 409 );
+	}
 	if ( 'delete' === $action ) {
 		$ok = (bool) wp_delete_post( $id, true );
 	} else {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The caller verifies the record-specific nonce before locking.
 		$status   = isset( $_POST['status'] ) && is_string( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '';
 		$note     = isset( $_POST['note'] ) && is_string( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
 		$due      = isset( $_POST['due'] ) && is_string( $_POST['due'] ) ? sanitize_text_field( wp_unslash( $_POST['due'] ) ) : '';
 		$followup = isset( $_POST['followup'] ) && '1' === $_POST['followup'];
-		$date     = $due ? DateTimeImmutable::createFromFormat( '!Y-m-d', $due ) : false;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		$date = $due ? DateTimeImmutable::createFromFormat( '!Y-m-d', $due ) : false;
 		if ( 'event' !== $action || ! isset( pousta_consultation_statuses()[ $status ] ) || strlen( $note ) > 4000 || mb_strlen( $note ) > 1000 || ( $due && ( ! $date || $date->format( 'Y-m-d' ) !== $due || ! $followup ) ) || count( $data['history'] ?? array() ) >= 100 ) {
-			pousta_otp_unlock( $lock );
-			wp_die( esc_html__( 'اطلاعات تماس نامعتبر است.', 'pousta' ), '', array( 'response' => 400 ) );
+			return new WP_Error( 'pousta_invalid', __( 'اطلاعات تماس نامعتبر است.', 'pousta' ), 400 );
 		}
 		$data['history'][] = array(
 			'operator' => get_current_user_id(),
@@ -67,14 +120,8 @@ function pousta_consultation_admin_save() {
 		++$data['version'];
 		$ok = (bool) update_post_meta( $id, '_pousta_consultation', $data );
 	}
-	pousta_otp_unlock( $lock );
-	if ( ! $ok ) {
-		wp_die( esc_html__( 'ذخیره انجام نشد.', 'pousta' ), '', array( 'response' => 500 ) );
-	}
-	wp_safe_redirect( admin_url( 'admin.php?page=pousta-consultations' ), 303 );
-	exit;
+	return $ok;
 }
-add_action( 'admin_post_pousta_consultation_admin', 'pousta_consultation_admin_save' );
 
 /** Render private records or a single protected management form. */
 function pousta_consultation_admin() {
@@ -93,9 +140,9 @@ function pousta_consultation_admin() {
 			return;
 		}
 		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=pousta-consultations' ) ) . '">' . esc_html__( 'بازگشت به فهرست', 'pousta' ) . '</a></p>';
-		echo '<h2>' . esc_html( $data['name'] ) . ' — ' . esc_html( $data['mobile'] ) . '</h2><p>' . esc_html( $data['concern'] ) . '</p>';
+		echo '<h2>' . esc_html( $data['name'] ?? '' ) . ' — ' . esc_html( $data['mobile'] ?? '' ) . '</h2><p>' . esc_html( $data['concern'] ?? '' ) . '</p>';
 		echo '<h3>' . esc_html__( 'تاریخچه تماس', 'pousta' ) . '</h3><ol>';
-		foreach ( $data['history'] as $event ) {
+		foreach ( is_array( $data['history'] ?? null ) ? $data['history'] : array() as $event ) {
 			$operator = get_userdata( (int) $event['operator'] );
 			printf( '<li><strong>%s — %s — %s</strong><p>%s</p><p>%s %s</p></li>', esc_html( wp_date( 'Y/m/d H:i', (int) $event['time'] ) ), esc_html( $operator ? $operator->display_name : __( 'کاربر حذف‌شده', 'pousta' ) ), esc_html( $statuses[ $event['status'] ] ?? '' ), esc_html( $event['note'] ), esc_html( $event['followup'] ? __( 'نیازمند پیگیری', 'pousta' ) : '' ), esc_html( $event['due'] ) );
 		}
@@ -112,7 +159,8 @@ function pousta_consultation_admin() {
 		return;
 	}
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only, capability-protected list filters.
-	$search   = isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['s'] ) ), 0, 100 ) : '';
+	$search   = get_transient( 'pousta_consult_search_' . get_current_user_id() );
+	$search   = is_string( $search ) ? $search : '';
 	$status   = isset( $_GET['status'] ) && is_string( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
 	$followup = isset( $_GET['followup'] ) && '1' === $_GET['followup'];
 	$page     = isset( $_GET['paged'] ) ? max( 1, min( 10000, absint( $_GET['paged'] ) ) ) : 1;
@@ -150,12 +198,14 @@ function pousta_consultation_admin() {
 		}
 	}
 	$query = new WP_Query( $args );
-	echo '<form method="get"><input type="hidden" name="page" value="pousta-consultations"><label for="consult-search">' . esc_html__( 'نام، موبایل یا شناسه', 'pousta' ) . '</label> <input id="consult-search" name="s" value="' . esc_attr( $search ) . '"> <label for="consult-filter">' . esc_html__( 'وضعیت', 'pousta' ) . '</label> <select id="consult-filter" name="status"><option value="">' . esc_html__( 'همه', 'pousta' ) . '</option>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="pousta_consultation_search">';
+	wp_nonce_field( 'pousta_consultation_search' );
+	echo '<label for="consult-search">' . esc_html__( 'نام، موبایل یا شناسه', 'pousta' ) . '</label> <input id="consult-search" name="s" value="' . esc_attr( $search ) . '"> <label for="consult-filter">' . esc_html__( 'وضعیت', 'pousta' ) . '</label> <select id="consult-filter" name="status"><option value="">' . esc_html__( 'همه', 'pousta' ) . '</option>';
 	foreach ( $statuses as $value => $label ) {
 		echo '<option value="' . esc_attr( $value ) . '" ' . selected( $status, $value, false ) . '>' . esc_html( $label ) . '</option>';
 	}
-	echo '</select> <label><input type="checkbox" name="followup" value="1" ' . checked( $followup, true, false ) . '> ' . esc_html__( 'نیازمند پیگیری', 'pousta' ) . '</label> <button class="button">' . esc_html__( 'جستجو', 'pousta' ) . '</button></form>';
-	echo '<table class="widefat striped"><thead><tr>';
+	echo '</select> <label><input type="checkbox" name="followup" value="1" ' . checked( $followup, true, false ) . '> ' . esc_html__( 'نیازمند پیگیری', 'pousta' ) . '</label> <button class="button">' . esc_html__( 'جستجو', 'pousta' ) . '</button> <button class="button" name="reset" value="1">' . esc_html__( 'پاک کردن', 'pousta' ) . '</button></form>';
+	echo '<div role="region" tabindex="0" aria-label="' . esc_attr__( 'فهرست درخواست‌ها', 'pousta' ) . '" style="max-width:100%;overflow-x:auto"><table class="widefat striped"><thead><tr>';
 	foreach ( array( 'شناسه', 'نام', 'موبایل', 'تاریخ', 'وضعیت', 'آخرین نتیجه', 'پیگیری', 'موعد' ) as $heading ) {
 		echo '<th>' . esc_html( $heading ) . '</th>';
 	}
@@ -165,12 +215,12 @@ function pousta_consultation_admin() {
 		if ( ! is_array( $data ) ) {
 			continue;
 		}
-		$history = $data['history'];
+		$history = is_array( $data['history'] ?? null ) ? $data['history'] : array();
 		$last    = $history ? end( $history ) : null;
 		$url     = add_query_arg( 'request', $post->ID, admin_url( 'admin.php?page=pousta-consultations' ) );
-		printf( '<tr><td><a href="%s">%d</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>', esc_url( $url ), (int) $post->ID, esc_html( $data['name'] ), esc_html( $data['mobile'] ), esc_html( get_the_date( '', $post ) ), esc_html( $statuses[ $data['status'] ] ?? '' ), esc_html( $last ? ( $statuses[ $last['status'] ] ?? '' ) : '—' ), esc_html( ! empty( $data['followup'] ) ? '✓' : '—' ), esc_html( $data['due'] ) );
+		printf( '<tr><td><a href="%s">%d</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>', esc_url( $url ), (int) $post->ID, esc_html( $data['name'] ?? '' ), esc_html( $data['mobile'] ?? '' ), esc_html( get_the_date( '', $post ) ), esc_html( $statuses[ $data['status'] ?? '' ] ?? '' ), esc_html( $last ? ( $statuses[ $last['status'] ] ?? '' ) : '—' ), esc_html( ! empty( $data['followup'] ) ? '✓' : '—' ), esc_html( $data['due'] ?? '' ) );
 	}
-	echo '</tbody></table>';
+	echo '</tbody></table></div>';
 	$pagination_base = str_replace( '999999999', '%#%', add_query_arg( 'paged', '999999999' ) );
 	$links           = paginate_links(
 		array(

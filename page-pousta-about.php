@@ -17,7 +17,7 @@ $contact = pousta_get_settings( 'contact' );
 $home    = pousta_get_settings( 'homepage' );
 $faq     = pousta_get_settings( 'faq' );
 $media   = pousta_get_settings( 'media' );
-foreach ( array( 'phone', 'hours', 'address', 'about', 'institute' ) as $field ) {
+foreach ( array( 'phone', 'hours', 'address', 'about', 'institute', 'mission', 'values', 'quality_process' ) as $field ) {
 	if ( isset( $contact[ $field ] ) && ! is_string( $contact[ $field ] ) ) {
 		unset( $contact[ $field ] ); }
 }
@@ -77,6 +77,17 @@ endwhile;
 				pousta_home_image( (int) $home['story_image'], 'large', array( 'loading' => 'lazy' ) ); }
 		?>
 </section><?php endif; ?>
+	<?php
+	foreach ( array(
+		'mission'         => 'مأموریت ما',
+		'values'          => 'ارزش‌های ما',
+		'quality_process' => 'فرایند بررسی اصالت و کیفیت',
+	) as $field => $label ) :
+		?>
+		<?php if ( ! empty( $contact[ $field ] ) ) : ?>
+			<section class="about-section"><h2><?php echo esc_html( $label ); ?></h2><p><?php echo nl2br( esc_html( $contact[ $field ] ) ); ?></p></section>
+		<?php endif; ?>
+	<?php endforeach; ?>
 	<?php
 	if ( ! empty( $contact['institute'] ) ) :
 		?>

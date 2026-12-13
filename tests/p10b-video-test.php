@@ -8,6 +8,9 @@ $upload = wp_upload_dir();
 $video_file = trailingslashit( $upload['path'] ) . $marker . '.mp4';
 $caption_file = trailingslashit( $upload['path'] ) . $marker . '.vtt';
 $ids = array();
+$revoked = '';
+add_filter( 'pre_option_pousta_video_revoked', static function () use ( &$revoked ) { return $revoked; } );
+add_filter( 'pre_update_option_pousta_video_revoked', static function ( $value, $old ) use ( &$revoked ) { $revoked = $value; return $old; }, 10, 2 );
 try {
 	file_put_contents( $video_file, "\0\0\0\x18ftypmp42" );
 	file_put_contents( $caption_file, "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nSynthetic test\n" );
@@ -39,6 +42,8 @@ try {
 	ob_start(); pousta_accessible_video(); $changed = ob_get_clean();
 	if ( false !== strpos( $changed, '<video' ) ) { throw new RuntimeException( 'Changed content retained verification.' ); }
 	$home['video_text'] = 'Synthetic test alternative.';
+	ob_start(); pousta_accessible_video(); $reverted = ob_get_clean();
+	if ( false !== strpos( $reverted, '<video' ) ) { throw new RuntimeException( 'Observed changed media silently regained approval.' ); }
 	wp_delete_attachment( $ids[1], true );
 	ob_start(); pousta_accessible_video(); $deleted = ob_get_clean();
 	if ( false !== strpos( $deleted, '<video' ) ) { throw new RuntimeException( 'Deleted caption remained visible.' ); }
