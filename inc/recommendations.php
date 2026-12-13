@@ -131,6 +131,16 @@ function pousta_recommend_eligible( $product, $budget = null ) {
 	return null === $budget || ( '' !== $product->get_price() && (float) $product->get_price() <= $budget );
 }
 
+/** Compare ranked products by score, then stable product ID.
+ *
+ * @param array $a First ranked item.
+ * @param array $b Second ranked item.
+ * @return int Sort order.
+ */
+function pousta_recommend_compare( $a, $b ) {
+	return $a['score'] === $b['score'] ? $a['product']->get_id() <=> $b['product']->get_id() : $b['score'] <=> $a['score'];
+}
+
 /** Deterministic bounded selection reusable by later features.
  *
  * @param mixed  $source Source product.
@@ -193,11 +203,6 @@ function pousta_recommend_products( $source, $mode = 'related', $options = array
 			'reasons' => $rank['reasons'],
 		);
 	}
-	usort(
-		$results,
-		static function ( $a, $b ) {
-			return $a['score'] === $b['score'] ? $a['product']->get_id() <=> $b['product']->get_id() : $b['score'] <=> $a['score'];
-		}
-	);
+	usort( $results, 'pousta_recommend_compare' );
 	return array_slice( $results, 0, 4 );
 }

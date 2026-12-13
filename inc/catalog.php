@@ -64,13 +64,33 @@ function pousta_catalog_query( $query ) {
 		}
 		$term = get_term( (int) $raw, $definition[0] );
 		if ( $term && ! is_wp_error( $term ) ) {
+			$term_ids = array( $term->term_id );
+			if ( 'pousta_skin' === $key && '1' === pousta_catalog_get( 'pousta_quiz_match' ) ) {
+				$all_skin = get_term_by( 'slug', 'suitable-all', 'pa_skin-type' );
+				if ( $all_skin instanceof WP_Term ) {
+					$term_ids[] = $all_skin->term_id;
+				}
+			}
 			$tax_query[] = array(
 				'taxonomy'         => $definition[0],
 				'field'            => 'term_id',
-				'terms'            => array( $term->term_id ),
+				'terms'            => $term_ids,
 				'include_children' => true,
 			);
 		}
+	}
+	// Broad quiz preferences can span two explicitly tagged concerns.
+	$care_terms = array(
+		'hydration'  => array( 'hydration', 'barrier-care' ),
+		'brightness' => array( 'brightness', 'sun-protection' ),
+	);
+	$care       = pousta_catalog_get( 'pousta_care' );
+	if ( isset( $care_terms[ $care ] ) ) {
+		$tax_query[] = array(
+			'taxonomy' => 'pa_skin-concern',
+			'field'    => 'slug',
+			'terms'    => $care_terms[ $care ],
+		);
 	}
 	if ( '1' === pousta_catalog_get( 'pousta_stock' ) ) {
 		$visibility  = wc_get_product_visibility_term_ids();
@@ -199,7 +219,15 @@ function pousta_catalog_categories() {
 
 /** Render filter entry point and no-JS access. */
 function pousta_catalog_filter_trigger() {
-	$labels = array();
+	$labels      = array();
+	$care_labels = array(
+		'hydration'  => 'آبرسانی و مراقبت از سد پوستی',
+		'brightness' => 'شفافیت و محافظت آفتاب',
+	);
+	$care        = pousta_catalog_get( 'pousta_care' );
+	if ( isset( $care_labels[ $care ] ) ) {
+		$labels[] = $care_labels[ $care ];
+	}
 	foreach ( pousta_catalog_dimensions() as $key => $definition ) {
 		$value = pousta_catalog_get( $key );
 		if ( ctype_digit( $value ) && strlen( $value ) <= 10 && taxonomy_exists( $definition[0] ) ) {
@@ -230,7 +258,7 @@ function pousta_catalog_filter_trigger() {
 /** Distinguish an empty catalog context from an empty filtered result. */
 function pousta_catalog_empty() {
 	$filtered = is_search();
-	foreach ( array_merge( array_keys( pousta_catalog_dimensions() ), array( 'min_price', 'max_price', 'pousta_stock' ) ) as $key ) {
+	foreach ( array_merge( array_keys( pousta_catalog_dimensions() ), array( 'min_price', 'max_price', 'pousta_stock', 'pousta_care' ) ) as $key ) {
 		$filtered = $filtered || '' !== pousta_catalog_get( $key );
 	}
 	$message = $filtered ? 'محصولی با این انتخاب‌ها پیدا نشد. فیلترها را تغییر دهید یا حذف کنید.' : 'در این بخش هنوز محصولی برای نمایش وجود ندارد.';
@@ -259,6 +287,12 @@ function pousta_catalog_filter_form( $prefix ) {
 	$base = pousta_catalog_base_url();
 	?>
 	<form class="catalog-filter-form" method="get" action="<?php echo esc_url( $base ); ?>">
+		<?php if ( in_array( pousta_catalog_get( 'pousta_care' ), array( 'hydration', 'brightness' ), true ) ) : ?>
+			<input type="hidden" name="pousta_care" value="<?php echo esc_attr( pousta_catalog_get( 'pousta_care' ) ); ?>">
+		<?php endif; ?>
+		<?php if ( '1' === pousta_catalog_get( 'pousta_quiz_match' ) ) : ?>
+			<input type="hidden" name="pousta_quiz_match" value="1">
+		<?php endif; ?>
 		<?php if ( is_search() ) : ?>
 			<input type="hidden" name="s" value="<?php echo esc_attr( get_search_query() ); ?>"><input type="hidden" name="post_type" value="product">
 		<?php endif; ?>

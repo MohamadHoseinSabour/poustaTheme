@@ -1,0 +1,7 @@
+# P11-A — Skin quiz and deterministic recommendations
+
+Authorized by the owner-supplied P11-A instruction. Only the quiz and reusable eligibility are in scope; the routine builder, bulk cart, chat, merge and P12 are not authorized. Answers are transient, non-medical and never persist by default.
+
+Observed local taxonomy slugs and IDs: `pa_skin-type` normal 24, dry 25, oily 26, combination 27, suitable-all 28; `pa_skin-concern` hydration 35, oil-control 36, barrier-care 37, brightness 62 and sun-protection 63; `pa_routine-step` cleanser 29, moisturizer 30, sunscreen 31; `pa_time-of-use` am 32, pm 33, both 34. Existing demo ingredient slugs are `pousta-demo-niacinamide` 51 and `pousta-demo-hyaluronic` 52. IDs are evidence only; runtime looks up canonical slugs. Hydration maps to hydration/barrier-care, oil to oil-control, and brightness to brightness/sun-protection. On explicit owner instruction the last two terms were created without assigning any product; administrator classification remains necessary.
+
+P06 related scoring is preserved. Quiz candidates require actual skin suitability when selected and a real preference term; routine slots require explicit canonical step, time and skin. Per-product budget uses WooCommerce's stored price units and an available purchasable variation. Bounded deterministic queries, secure input validation, native cards and explicit empty states are required. Tests must cover the actual local store, privacy, keyboard and 390/1280 layouts.
