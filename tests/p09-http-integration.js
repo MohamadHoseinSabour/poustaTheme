@@ -47,6 +47,8 @@ let wishFixtureAttempt = false;
 let purchaseUser = 0;
 let zoneAttempt = false;
 let purchaseAttempt = false;
+let routineCleanup;
+let routineGuestCleanup;
 
 function db( payload ) {
 	const result = spawnSync( php, [ phar, '--path=' + wpRoot, 'eval-file', path.join( __dirname, 'p09-http-db.php' ) ], {
@@ -619,6 +621,50 @@ async function main() {
 	const account = ( await json( probe, 'Account probe' ) ).data;
 	check( account.id > 0 && account.proof && account.nonce, 'Native customer proof missing.' );
 	const authHeaders = { 'X-Pousta-Test-Token': token, 'X-WP-Nonce': account.nonce };
+	if ( process.env.POUSTA_P11B_CART === '1' ) {
+		const routine = await context.post( endpoint + '/pousta/v1/routine', { headers: authHeaders, data: { skin: 'dry', concern: 'hydration', time: 'am', budget: null } } );
+		check( routine.status() === 200, 'Routine selection unavailable.' );
+		const choices = ( await json( routine, 'Routine' ) ).slots;
+		const selected = choices.find( ( slot ) => slot.items.some( ( item ) => item.choices.some( ( choice ) => choice.id === 0 ) ) );
+		check( selected, 'No eligible simple routine candidate.' );
+		const product = selected.items.find( ( item ) => item.choices.some( ( choice ) => choice.id === 0 ) );
+		const ajax = 'http://127.0.0.1:' + localPort + '/wp5/wp-admin/admin-ajax.php';
+		const setup = await context.post( ajax, { headers: { Origin: origin }, form: { action: 'pousta_routine_bootstrap' } } );
+		const issued = ( await json( setup, 'Routine session' ) ).data;
+		check( setup.status() === 200 && issued && issued.operation && issued.token, 'Customer routine session unavailable.' );
+		const wcCookie = ( await context.storageState() ).cookies.find( ( cookie ) => cookie.name.startsWith( 'wp_woocommerce_session_' ) );
+		check( wcCookie, 'Customer WC session cookie missing.' );
+		let decodedCookie = wcCookie.value;
+		for ( let i = 0; i < 3 && ! decodedCookie.includes( '|' ); i++ ) decodedCookie = decodeURIComponent( decodedCookie );
+		routineCleanup = { user_id: account.id, operation: issued.operation, token: issued.token, session: decodedCookie.split( '|' )[0] };
+		const payload = { ...issued, skin: 'dry', concern: 'hydration', time: 'am', budget: null, items: [ { product: product.id, variation: 0, attributes: [], quantity: 1, step: selected.slot, period: 'am' } ] };
+		const add = await context.post( ajax, { headers: { Origin: origin }, form: { action: 'pousta_routine_add', payload: JSON.stringify( payload ) } } );
+		const added = ( await json( add, 'Routine cart' ) ).data;
+		check( add.status() === 200 && added.state === 'complete' && added.items[0].ok, 'Verified customer routine cart failed.' );
+		const current = await context.post( ajax, { form: { action: 'pousta_http_probe' } } );
+		check( ( await json( current, 'Post-cart proof' ) ).data.proof, 'Routine cart altered verified checkout proof.' );
+		console.log( 'Verified OTP customer native HTTP routine add and checkout proof passed.' );
+		const guest = await request.newContext( { extraHTTPHeaders: { Host: host, 'X-Pousta-Test-Token': token }, timeout: 10000 } );
+		try {
+			const guestSetup = await guest.post( ajax, { headers: { Origin: origin }, form: { action: 'pousta_routine_bootstrap' } } );
+			const guestIssued = ( await json( guestSetup, 'Guest routine session' ) ).data;
+			check( guestSetup.status() === 200 && guestIssued && guestIssued.operation && guestIssued.token, 'Guest routine session unavailable.' );
+			const guestCookie = ( await guest.storageState() ).cookies.find( ( cookie ) => cookie.name.startsWith( 'wp_woocommerce_session_' ) );
+			check( guestCookie, 'Guest WC session cookie missing.' );
+			let decoded = guestCookie.value;
+			for ( let i = 0; i < 3 && ! decoded.includes( '|' ); i++ ) decoded = decodeURIComponent( decoded );
+			routineGuestCleanup = { session: decoded.split( '|' )[0], operation: guestIssued.operation, token: guestIssued.token };
+			const guestPayload = { ...payload, ...guestIssued };
+			const guestAdd = await guest.post( ajax, { headers: { Origin: origin }, form: { action: 'pousta_routine_add', payload: JSON.stringify( guestPayload ) } } );
+			const guestResult = ( await json( guestAdd, 'Guest routine cart' ) ).data;
+			check( guestAdd.status() === 200 && guestResult.state === 'complete' && guestResult.items[0].ok, 'Guest routine cart failed.' );
+			const guestReplay = await guest.post( ajax, { headers: { Origin: origin }, form: { action: 'pousta_routine_add', payload: JSON.stringify( guestPayload ) } } );
+			check( ( await json( guestReplay, 'Guest replay' ) ).data.count === guestResult.count, 'Guest replay changed the cart.' );
+			const checkout = await guest.get( endpoint + '/wc/store/v1/checkout' );
+			check( checkout.status() === 401, 'Guest Store API checkout guard did not reject access.' );
+			console.log( 'Isolated guest native HTTP routine add and replay passed; mail and outbound HTTP blocked.' );
+		} finally { await guest.dispose(); }
+	}
 	const sessionPath = endpoint + '/pousta-test/v1/session';
 	check( ( await context.get( sessionPath, { headers: { 'X-Pousta-Test-Token': token } } ) ).status() === 401, 'REST accepted missing nonce.' );
 	const session = await context.get( sessionPath, { headers: authHeaders } );
@@ -668,6 +714,14 @@ async function main() {
 		if ( context ) await context.dispose();
 		if ( server && server.exitCode === null ) { server.kill(); await Promise.race( [ new Promise( ( resolve ) => server.once( 'exit', resolve ) ), new Promise( ( resolve ) => setTimeout( resolve, 3000 ) ) ] ); }
 		let cleanupFailed = false;
+		if ( routineGuestCleanup ) {
+			try { check( db( { mode: 'p11b-guest-cleanup', phone, ip, ...routineGuestCleanup } ) === 'clean', 'Routine guest session cleanup failed.' ); }
+			catch ( error ) { failed = failed || error; cleanupFailed = true; }
+		}
+		if ( routineCleanup && baseline ) {
+			try { check( db( { mode: 'p11b-routine-cleanup', phone, ip, users: baseline.users, ...routineCleanup } ) === 'clean', 'Routine customer session cleanup failed.' ); }
+			catch ( error ) { failed = failed || error; cleanupFailed = true; }
+		}
 		if ( purchaseAttempt && purchaseUser ) {
 			try { check( JSON.parse( db( { mode: 'p09d-orders-remove', phone, ip, user_id: purchaseUser, users: baseline.users, marker: orderMarker } ) ) === 'removed', 'Purchase order cleanup failed.' ); }
 			catch ( error ) { failed = failed || error; cleanupFailed = true; }
@@ -703,7 +757,7 @@ async function main() {
 			}
 		}
 		if ( cleanupFailed ) {
-			fs.writeFileSync( path.join( tmp, 'recovery.json' ), JSON.stringify( { key, phone, phone2, ip, flow, flow2, baseline, baseline2, coupon, couponMarker, orderFixture, orderMarker, wishMarker, purchaseUser } ), { mode: 0o600 } );
+			fs.writeFileSync( path.join( tmp, 'recovery.json' ), JSON.stringify( { key, phone, phone2, ip, flow, flow2, baseline, baseline2, coupon, couponMarker, orderFixture, orderMarker, wishMarker, purchaseUser, routineCleanup, routineGuestCleanup } ), { mode: 0o600 } );
 			console.error( 'Private fixture recovery data retained in ' + tmp );
 		} else fs.rmSync( tmp, { recursive: true, force: true } );
 	}

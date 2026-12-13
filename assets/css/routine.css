@@ -1,0 +1,9 @@
+.pousta-routine-form label, [data-routine] label { display: block; margin-block: 12px; }
+[data-routine] select, [data-routine] input { display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px; border: 1px solid #a6b196; border-radius: 12px; font: inherit; background: #fff; color: #23261e; }
+[data-routine] button { min-height: 44px; border: 0; border-radius: 12px; padding: 8px 16px; background: #55643c; color: #fff; font: inherit; cursor: pointer; }
+[data-routine] :focus-visible { outline: 3px solid #23261e; outline-offset: 3px; }
+.routine-slot { margin-block: 16px; padding: 12px; background: #fff; border: 1px solid #d3d8c7; border-radius: 14px; }
+.routine-slot img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; }
+.routine-slot label input[type="checkbox"] { display: inline-block; width: auto; min-height: auto; }
+.routine-slot p { margin-block: 8px; }
+@media (prefers-reduced-motion: reduce) { [data-routine] * { scroll-behavior: auto; animation: none; transition: none; } }

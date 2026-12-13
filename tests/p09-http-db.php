@@ -8,6 +8,34 @@ global $wpdb;
 $tables = pousta_otp_tables();
 $phone = pousta_normalize_mobile( $input['phone'] );
 if ( ! $phone || ! filter_var( $input['ip'], FILTER_VALIDATE_IP ) ) { exit( 2 ); }
+if ( 'p11b-guest-cleanup' === $input['mode'] ) {
+	$session_id = $input['session'] ?? '';
+	if ( ! is_string( $session_id ) || ! preg_match( '/^t_[a-f0-9]{30}$/D', $session_id ) || ! preg_match( '/^[a-f0-9]{32}$/D', $input['operation'] ?? '' ) || ! preg_match( '/^[a-f0-9]{64}$/D', $input['token'] ?? '' ) ) { exit( 3 ); }
+	wc_load_cart(); $session = WC()->session;
+	if ( ! $session instanceof WC_Session_Handler ) { exit( 3 ); }
+	$record = $session->get_session( $session_id, array() ); $ledger = pousta_routine_ledger_key( $session_id, $input['operation'] );
+	if ( ! is_array( $record ) || ! isset( $record['pousta_routine_token'] ) || ! hash_equals( $input['token'], (string) maybe_unserialize( $record['pousta_routine_token'] ) ) || ! is_array( get_transient( $ledger ) ) ) { exit( 3 ); }
+	delete_transient( $ledger ); $session->delete_session( $session_id ); echo 'clean'; exit;
+}
+if ( 'p11b-routine-cleanup' === $input['mode'] ) {
+	$id = (int) ( $input['user_id'] ?? 0 );
+	if ( ! $id || in_array( $id, $input['users'] ?? array(), true ) || ! preg_match( '/^[a-f0-9]{32}$/D', $input['operation'] ?? '' ) || ! preg_match( '/^[a-f0-9]{64}$/D', $input['token'] ?? '' ) || ! pousta_otp_identity_valid( $id, pousta_otp_identity_hash( $phone ) ) ) { exit( 3 ); }
+	$user = get_user_by( 'id', $id );
+	if ( ! $user || 0 !== strpos( $user->user_login, 'pousta_' ) ) { exit( 3 ); }
+	wc_load_cart(); $session = WC()->session;
+	if ( ! $session instanceof WC_Session_Handler ) { exit( 3 ); }
+	$session_id = $input['session'] ?? '';
+	if ( ! is_string( $session_id ) || ( (string) $id !== $session_id && ! preg_match( '/^t_[a-f0-9]{30}$/D', $session_id ) ) ) { exit( 3 ); }
+	foreach ( array_unique( array( $session_id, (string) $id ) ) as $candidate_session ) {
+		$record = $session->get_session( $candidate_session, array() );
+		$ledger = pousta_routine_ledger_key( $candidate_session, $input['operation'] );
+		if ( empty( $record ) && is_array( get_transient( $ledger ) ) ) { delete_transient( $ledger ); echo 'clean'; exit; }
+		if ( is_array( $record ) && isset( $record['pousta_routine_token'] ) && hash_equals( $input['token'], (string) maybe_unserialize( $record['pousta_routine_token'] ) ) && is_array( get_transient( $ledger ) ) ) {
+			delete_transient( $ledger ); $session->delete_session( $candidate_session ); echo 'clean'; exit;
+		}
+	}
+	exit( 3 );
+}
 $keys = array();
 foreach ( array( 'send-phone', 'verify-phone' ) as $kind ) { $keys[] = pousta_otp_hash( 'rate:' . $kind, $phone ); }
 foreach ( array( 'send-ip', 'verify-ip' ) as $kind ) { $keys[] = pousta_otp_hash( 'rate:' . $kind, $input['ip'] ); }

@@ -160,7 +160,8 @@ if ( pousta_home_enabled( 'skin-quiz' ) ) {
 }
 if ( pousta_home_enabled( 'routine-builder' ) ) {
 	pousta_home_start( 'routine-builder', 'چیدمان روتین مراقبت', 'home-olive' );
-	echo '<p>' . esc_html__( 'این امکان هنوز در دسترس نیست.', 'pousta' ) . '</p></section>';
+	echo '<p>' . esc_html__( 'محصولات پایهٔ صبح و شب را بر اساس مشخصات واقعی بررسی کنید.', 'pousta' ) . '</p>';
+	echo '<button type="button" class="home-action" data-drawer="pousta-routine" aria-controls="pousta-routine" aria-expanded="false">' . esc_html__( 'چیدمان روتین', 'pousta' ) . '</button></section>';
 }
 // 20 native purchasable set category only; 21 real ingredient filter; 22 configured brand.
 if ( pousta_home_enabled( 'bundles' ) && taxonomy_exists( 'product_cat' ) ) {

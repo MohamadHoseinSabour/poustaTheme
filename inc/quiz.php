@@ -48,11 +48,16 @@ function pousta_quiz_price_available( $product, $budget = null ) {
  * @return bool Eligible.
  */
 function pousta_quiz_routine_slot( $product, $skin, $step, $time, $budget = null ) {
-	if ( ! $product instanceof WC_Product || ! in_array( $skin, array( 'dry', 'oily', 'normal', 'combination' ), true ) || ! in_array( $time, array( 'am', 'pm' ), true ) || ! in_array( $step, array( 'cleanser', 'moisturizer', 'sunscreen' ), true ) || ( 'pm' === $time && 'sunscreen' === $step ) || ( null !== $budget && ( ! is_numeric( $budget ) || ! is_finite( (float) $budget ) || $budget < 0 || $budget > 1000000000000 ) ) || ! pousta_recommend_eligible( $product, $budget ) ) {
+	if ( ! $product instanceof WC_Product || ! in_array( $skin, array( 'unknown', 'dry', 'oily', 'normal', 'combination' ), true ) || ! in_array( $time, array( 'am', 'pm' ), true ) || ! in_array( $step, array( 'cleanser', 'moisturizer', 'sunscreen' ), true ) || ( 'pm' === $time && 'sunscreen' === $step ) || ( null !== $budget && ( ! is_numeric( $budget ) || ! is_finite( (float) $budget ) || $budget < 0 || $budget > 1000000000000 ) ) || ! pousta_recommend_eligible( $product, $budget ) ) {
 		return false;
 	}
-	$data = pousta_recommend_dimensions( $product );
-	return pousta_recommend_skin_match( array( $skin ), $data['skin'] ) && in_array( $step, $data['step'], true ) && ( in_array( $time, $data['time'], true ) || in_array( 'both', $data['time'], true ) );
+	$data        = pousta_recommend_dimensions( $product );
+	$basic_steps = array_values( array_intersect( array( 'cleanser', 'moisturizer', 'sunscreen' ), $data['step'] ) );
+	if ( array_diff( $data['skin'], array( 'dry', 'oily', 'normal', 'combination', 'suitable-all' ) ) || array_diff( $data['time'], array( 'am', 'pm', 'both' ) ) ) {
+		return false;
+	}
+	$skin_match = 'unknown' === $skin ? in_array( 'suitable-all', $data['skin'], true ) : pousta_recommend_skin_match( array( $skin ), $data['skin'] );
+	return count( $data['step'] ) === 1 && count( $basic_steps ) === 1 && $basic_steps[0] === $step && $skin_match && ( in_array( $time, $data['time'], true ) || in_array( 'both', $data['time'], true ) );
 }
 
 /** Bounded deterministic recommendations based on genuine preference metadata.
@@ -68,14 +73,27 @@ function pousta_quiz_products( $skin, $preference, $budget = null ) {
 		return array();
 	}
 	$ranked = array();
-	foreach ( wc_get_products(
+	$query  = new WP_Query(
 		array(
-			'limit'   => 100,
-			'status'  => 'publish',
-			'orderby' => 'ID',
-			'order'   => 'ASC',
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'fields'         => 'ids',
+			'orderby'        => 'ID',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Bounded native term query.
+			'tax_query'      => array(
+				array(
+					'taxonomy' => 'pa_skin-concern',
+					'field'    => 'slug',
+					'terms'    => $concerns[ $preference ],
+				),
+			),
 		)
-	) as $product ) {
+	);
+	foreach ( $query->posts as $product_id ) {
+		$product = wc_get_product( $product_id );
 		if ( ! $product instanceof WC_Product || ! pousta_recommend_eligible( $product, $budget ) || ! pousta_quiz_price_available( $product, $budget ) ) {
 			continue;
 		}
@@ -98,17 +116,26 @@ function pousta_quiz_products( $skin, $preference, $budget = null ) {
 	);
 }
 
-/** Register a read-only POST endpoint; choices are never persisted or logged here. */
-function pousta_quiz_route() {
+/** Register a read-only discovery endpoint.
+ *
+ * @param string $path Route path.
+ * @param string $callback Handler name.
+ */
+function pousta_discovery_route( $path, $callback ) {
 	register_rest_route(
 		'pousta/v1',
-		'/quiz',
+		$path,
 		array(
 			'methods'             => 'POST',
 			'permission_callback' => '__return_true',
-			'callback'            => 'pousta_quiz_result',
+			'callback'            => $callback,
 		)
 	);
+}
+
+/** Register a read-only POST endpoint; choices are never persisted or logged here. */
+function pousta_quiz_route() {
+	pousta_discovery_route( '/quiz', 'pousta_quiz_result' );
 }
 add_action( 'rest_api_init', 'pousta_quiz_route' );
 
@@ -164,8 +191,8 @@ function pousta_quiz_result( $request ) {
 /** Render a three-stage quiz in the existing homepage section. */
 function pousta_quiz_form() {
 	?>
-	<form class="pousta-quiz" data-quiz novalidate data-endpoint="<?php echo esc_url( rest_url( 'pousta/v1/quiz' ) ); ?>">
-		<p><?php esc_html_e( 'این انتخاب‌ها راهنمای خرید هستند و تشخیص پزشکی نیستند. پاسخ‌ها ذخیره نمی‌شوند.', 'pousta' ); ?></p>
+	<form class="pousta-quiz" method="post" action="#skin-quiz" autocomplete="off" data-quiz novalidate data-endpoint="<?php echo esc_url( rest_url( 'pousta/v1/quiz' ) ); ?>">
+		<p><?php esc_html_e( 'این انتخاب‌ها راهنمای خرید هستند و تشخیص پزشکی نیستند. پاسخ‌ها ذخیره نمی‌شوند؛ در صورت انتخاب لینک فروشگاه، فیلترهای عمومی در نشانی نمایش داده می‌شوند.', 'pousta' ); ?></p>
 		<p data-quiz-progress aria-live="polite"><?php esc_html_e( 'مرحله ۱ از ۳', 'pousta' ); ?></p>
 		<fieldset data-quiz-stage="1"><legend><?php esc_html_e( 'حدود دو ساعت بعد از شست‌وشو، پوست شما معمولاً چه احساسی دارد؟', 'pousta' ); ?></legend>
 			<?php
@@ -194,7 +221,7 @@ function pousta_quiz_form() {
 			<label for="pousta-quiz-budget"><?php esc_html_e( 'حداکثر قیمت هر محصول (اختیاری)', 'pousta' ); ?> <?php echo function_exists( 'get_woocommerce_currency_symbol' ) ? wp_kses_post( get_woocommerce_currency_symbol() ) : ''; ?><input id="pousta-quiz-budget" name="budget" type="number" min="0" max="9999999999" step="0.01" inputmode="decimal"></label>
 			<button type="button" data-quiz-back><?php esc_html_e( 'بازگشت', 'pousta' ); ?></button> <button type="submit"><?php esc_html_e( 'مشاهده پیشنهادها', 'pousta' ); ?></button>
 		</fieldset>
-		<div data-quiz-stage="3" hidden><h3 tabindex="-1"><?php esc_html_e( 'نتیجه انتخاب شما', 'pousta' ); ?></h3><p data-quiz-summary></p><p><?php esc_html_e( 'پیشنهادها بر اساس انتخاب شما و مشخصات ثبت‌شدهٔ محصولات هستند؛ تشخیص پزشکی محسوب نمی‌شوند.', 'pousta' ); ?></p><div data-quiz-result aria-live="polite"></div><a data-quiz-catalog href="<?php echo esc_url( pousta_wc_page_url( 'shop' ) ); ?>"><?php esc_html_e( 'مشاهده محصولات فروشگاه', 'pousta' ); ?></a><p><?php esc_html_e( 'چیدمان روتین هنوز در دسترس نیست؛ انتخاب‌های این آزمون ذخیره یا منتقل نمی‌شوند.', 'pousta' ); ?></p><button type="button" data-quiz-back><?php esc_html_e( 'بازگشت', 'pousta' ); ?></button> <button type="button" data-quiz-restart><?php esc_html_e( 'شروع دوباره', 'pousta' ); ?></button></div>
+		<div data-quiz-stage="3" hidden><h3 tabindex="-1"><?php esc_html_e( 'نتیجه انتخاب شما', 'pousta' ); ?></h3><p data-quiz-summary></p><p><?php esc_html_e( 'پیشنهادها بر اساس انتخاب شما و مشخصات ثبت‌شدهٔ محصولات هستند؛ تشخیص پزشکی محسوب نمی‌شوند.', 'pousta' ); ?></p><div data-quiz-result aria-live="polite"></div><a data-quiz-catalog href="<?php echo esc_url( pousta_wc_page_url( 'shop' ) ); ?>"><?php esc_html_e( 'مشاهده محصولات فروشگاه', 'pousta' ); ?></a><p><?php esc_html_e( 'در صورت انتخاب، پاسخ‌ها فقط در همین صفحه به روتین منتقل می‌شوند.', 'pousta' ); ?></p><button type="button" data-routine-from-quiz data-drawer="pousta-routine" aria-controls="pousta-routine" aria-expanded="false"><?php esc_html_e( 'بررسی روتین', 'pousta' ); ?></button> <button type="button" data-quiz-back><?php esc_html_e( 'بازگشت', 'pousta' ); ?></button> <button type="button" data-quiz-restart><?php esc_html_e( 'شروع دوباره', 'pousta' ); ?></button></div>
 		<noscript><p><?php esc_html_e( 'برای استفاده از آزمون، جاوااسکریپت لازم است.', 'pousta' ); ?></p></noscript>
 	</form>
 	<?php

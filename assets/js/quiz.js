@@ -7,8 +7,16 @@
   const result = form.querySelector('[data-quiz-result]');
   const summary = form.querySelector('[data-quiz-summary]');
   const catalog = form.querySelector('[data-quiz-catalog]');
+  form.querySelector('[data-routine-from-quiz]').addEventListener('click', () => {
+    const skin = form.querySelector('input[name="skin"]:checked');
+    const preference = form.querySelector('input[name="preference"]:checked');
+    if (skin && preference) document.dispatchEvent(new CustomEvent('pousta:routine-preferences', { detail: { skin: skin.value, preference: preference.value, budget: form.elements.budget.value } }));
+  });
   let stage = 1;
   let controller;
+  let requestVersion = 0;
+  const invalidate = () => { requestVersion += 1; if (controller) controller.abort(); };
+  form.addEventListener('change', invalidate);
   const show = (number) => {
     stage = number;
     stages.forEach((element) => { element.hidden = Number(element.dataset.quizStage) !== number; });
@@ -18,11 +26,11 @@
   };
   form.querySelector('[data-quiz-next]').addEventListener('click', () => show(2));
   form.querySelectorAll('[data-quiz-back]').forEach((button) => button.addEventListener('click', () => {
-    if (controller) controller.abort();
+    invalidate();
     show(stage - 1);
   }));
   form.querySelector('[data-quiz-restart]').addEventListener('click', () => {
-    if (controller) controller.abort();
+    invalidate();
     form.reset();
     result.replaceChildren();
     summary.textContent = '';
@@ -38,7 +46,9 @@
     result.textContent = 'در حال دریافت پیشنهادها…';
     catalog.hidden = true;
     show(3);
+    invalidate();
     controller = new AbortController();
+    const thisRequest = requestVersion;
     try {
       const budget = form.elements.budget.value;
       const response = await fetch(form.dataset.endpoint, {
@@ -47,12 +57,13 @@
       });
       if (!response.ok) throw new Error('request failed');
       const data = await response.json();
+      if (thisRequest !== requestVersion || stage !== 3) return;
       result.innerHTML = data.count ? data.html : '<p>با اطلاعات فعلی محصول مناسبی پیدا نشد. ممکن است مشخصات برخی محصولات هنوز کامل نباشد.</p>';
       document.dispatchEvent(new Event('pousta:cards-added'));
       catalog.href = data.url;
       catalog.hidden = false;
     } catch (error) {
-      if (error.name !== 'AbortError') result.textContent = 'دریافت پیشنهادها ممکن نشد. به مرحله قبل برگردید و دوباره تلاش کنید.';
+      if (error.name !== 'AbortError' && thisRequest === requestVersion && stage === 3) result.textContent = 'دریافت پیشنهادها ممکن نشد. به مرحله قبل برگردید و دوباره تلاش کنید.';
     }
   });
 })();

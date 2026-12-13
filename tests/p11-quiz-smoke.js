@@ -1,6 +1,10 @@
 const { chromium } = require('@playwright/test');
+const { execFileSync } = require('child_process');
+const termId = (taxonomy, slug) => execFileSync('cmd.exe', ['/d', '/s', '/c', `wp --path=X:/apps/wamp/www/wp5 term get ${taxonomy} ${slug} --by=slug --field=term_id`], { encoding: 'utf8' }).trim();
 
 (async () => {
+  const skinId = termId('pa_skin-type', 'combination');
+  const concernId = termId('pa_skin-concern', 'oil-control');
   const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
   try {
     for (const width of [390, 1280]) {
@@ -27,7 +31,8 @@ const { chromium } = require('@playwright/test');
         await wish.click();
       }
       const link = await quiz.locator('[data-quiz-catalog]').getAttribute('href');
-      if (!link.includes('pousta_skin=27') || !link.includes('pousta_concern=36')) throw new Error('Incorrect catalog filters');
+      const catalogParams = new URL(link).searchParams;
+      if (catalogParams.get('pousta_skin') !== skinId || catalogParams.get('pousta_concern') !== concernId) throw new Error('Incorrect catalog filters');
       const productLink = await quiz.locator('.home-products a[href]').first().getAttribute('href');
       const catalogResponse = await page.request.get(link);
       if (!catalogResponse.ok() || !(await catalogResponse.text()).includes(productLink)) throw new Error('Selected recommendation missing from filtered catalog');
