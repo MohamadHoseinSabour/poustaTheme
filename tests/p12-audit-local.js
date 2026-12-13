@@ -9,6 +9,7 @@ const views = [
   ['home', '/'], ['shop', '/?page_id=8'], ['product', '/?p=56'], ['variable-product', '/?p=34'],
   ['cart-empty', '/?page_id=9'], ['checkout-guest', '/?page_id=10'], ['account-guest', '/?page_id=11'],
   ['magazine', '/?pousta_journal=1'], ['article', '/?p=62'], ['about-contact', '/?page_id=773'],
+  ['category', '/?product_cat=moisturizers'], ['brand', '/?product_brand=pousta-demo-brand-1'],
   ['search-empty', '/?s=pousta-no-such-item-1234'], ['not-found', '/pousta-audit-not-a-real-page/'],
 ];
 
