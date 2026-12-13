@@ -124,7 +124,7 @@ function pousta_routine_expand_variation( $product, $choice ) {
 		foreach ( $expanded as $entry ) {
 			foreach ( $all_options[ $name ] as $option ) {
 				$combination                       = $entry;
-				$combination['attributes'][ $key ] = sanitize_title( $option );
+				$combination['attributes'][ $key ] = taxonomy_exists( $name ) ? sanitize_title( $option ) : $option;
 				$combination['label']              = trim( $entry['label'] . ' ' . wc_attribute_label( $name, $product ) . ': ' . $option );
 				$next[]                            = $combination;
 			}

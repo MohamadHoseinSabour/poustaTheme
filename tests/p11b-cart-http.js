@@ -77,6 +77,36 @@ const phar = 'X:/apps/wamp/bin/wp-cli/wp-cli.phar';
     const slot = drawer.locator('.routine-slot').first();
     const products = slot.locator('label').first().locator('select');
     assert((await products.locator('option').count()) > 1, 'No alternative product in fixture slot');
+    if (process.env.POUSTA_P11C_VISUAL === '1') {
+      const names = await products.locator('option').allTextContents();
+      const variableIndex = names.findIndex((name) => name.includes('Pousta P11B disposable variable'));
+      assert(variableIndex >= 0, 'Variable fixture missing from visible slot');
+      await products.selectOption({ index: variableIndex });
+      await slot.locator('select').last().selectOption({ index: 1 });
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await slot.locator('select').last().scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `C:/Users/mmhhs/.codex/pousta-p11c-review/${width}-variable.png` });
+        await drawer.locator('p').filter({ hasText: 'جمع تقریبی محصولات انتخابی' }).scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `C:/Users/mmhhs/.codex/pousta-p11c-review/${width}-subtotal.png` });
+      }
+      fixture({ mode: 'stock', id: fixtureData.wildcard });
+      const bootstrapResponse = page.waitForResponse((response) => (response.request().postData() || '').includes('action=pousta_routine_bootstrap'));
+      await drawer.getByRole('button', { name: 'افزودن انتخاب‌ها به سبد خرید' }).click();
+      const uiAuth = (await (await bootstrapResponse).json()).data;
+      identity.token = uiAuth.token; identity.operations.push(uiAuth.operation);
+      const sessionCookie = (await context.cookies()).find((cookie) => cookie.name.startsWith('wp_woocommerce_session_'));
+      let decoded = sessionCookie.value;
+      for (let i = 0; i < 3 && !decoded.includes('|'); i += 1) decoded = decodeURIComponent(decoded);
+      identity.session = decoded.split('|')[0];
+      await drawer.getByRole('status').filter({ hasText: 'موارد ناموفق' }).waitFor({ timeout: 20000 });
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await drawer.getByRole('status').scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `C:/Users/mmhhs/.codex/pousta-p11c-review/${width}-partial-success.png` });
+      }
+      fixture({ mode: 'stock-reset', id: fixtureData.wildcard });
+    }
     await products.selectOption({ index: 1 });
     assert.strictEqual(await products.inputValue(), '1', 'Alternative selection failed');
     const enabled = slot.locator('input[type="checkbox"]');
@@ -90,7 +120,9 @@ const phar = 'X:/apps/wamp/bin/wp-cli/wp-cli.phar';
     const baseline = await cart(context);
     assert(baseline.items.some((line) => line.id === a.product), 'Native pre-existing cart item missing');
     assert(baseline.coupons.some((line) => line.code === fixtureData.coupon), 'Coupon missing');
-    const auth = await bootstrap(context, identity);
+    const simultaneousBootstrap = await Promise.all([bootstrap(context, identity), bootstrap(context, identity)]);
+    const auth = simultaneousBootstrap[0];
+    assert(simultaneousBootstrap.every((entry) => entry.token === auth.token), 'Concurrent bootstrap changed the session token');
     const otherAuth = await bootstrap(other, otherIdentity);
     const payload = { ...auth, skin: 'dry', concern: 'hydration', time: 'both', budget: null, items: [b, { ...a, quantity: 999 }] };
     const foreign = await ajax(context, 'pousta_routine_add', payload, 'http://foreign.invalid');
@@ -107,6 +139,18 @@ const phar = 'X:/apps/wamp/bin/wp-cli/wp-cli.phar';
     const afterReplay = await cart(context);
     assert.deepStrictEqual(replay.data.items, result.data.items, 'replay outcome changed');
     assert.deepStrictEqual(afterReplay.items.map((v) => [v.key, v.quantity]), after.items.map((v) => [v.key, v.quantity]), 'replay changed cart');
+    const changedReplay = await (await ajax(context, 'pousta_routine_add', { ...payload, items: [{ ...b, quantity: 2 }] })).json();
+    assert.strictEqual(changedReplay.data.state, 'rejected', 'changed operation payload was accepted');
+    assert.deepStrictEqual((await cart(context)).items.map((v) => [v.key, v.quantity]), after.items.map((v) => [v.key, v.quantity]), 'changed replay altered cart');
+    const ledgerState = (mode) => {
+      const result = spawnSync(php, [phar, '--path=X:/apps/wamp/www/wp5', 'eval-file', 'tests/p11c-ledger.php'], { env: { ...process.env, POUSTA_DEMO_ALLOW: 'local-development' }, input: JSON.stringify({ mode, session: identity.session, token: identity.token, operation: auth.operation }), encoding: 'utf8', windowsHide: true });
+      assert.strictEqual(result.status, 0, `Ledger fixture ${mode} failed`);
+    };
+    ledgerState('interrupted');
+    assert.strictEqual((await (await ajax(context, 'pousta_routine_add', payload)).json()).data.state, 'processing', 'Interrupted operation replay was not blocked');
+    ledgerState('expired');
+    try { assert.strictEqual((await (await ajax(context, 'pousta_routine_add', payload)).json()).data.state, 'expired', 'Expired operation accepted'); }
+    finally { ledgerState('restore'); }
     const next = await bootstrap(context, identity);
     const retry = { ...next, skin: 'dry', concern: 'hydration', time: 'both', budget: null, items: [{ ...a, quantity: 1 }] };
     const concurrent = await Promise.all([ajax(context, 'pousta_routine_add', retry), ajax(context, 'pousta_routine_add', retry)]);
@@ -123,6 +167,34 @@ const phar = 'X:/apps/wamp/bin/wp-cli/wp-cli.phar';
     assert(parallelResults.every((r) => r.success && r.data.items[0].ok), 'different concurrent operations failed');
     const afterParallel = await cart(context);
     for (const product of [a.product, b.product]) assert.strictEqual(afterParallel.items.find((line) => line.id === product).quantity, finalCart.items.find((line) => line.id === product).quantity + 1, 'concurrent cart update was lost');
+    let overlapCart = afterParallel;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const overlapAuth = await bootstrap(context, identity);
+      const nativeCart = await context.request.get(`${base}/wp-json/wc/store/v1/cart`);
+      const nativeNonce = nativeCart.headers().nonce;
+      const aLine = overlapCart.items.find((line) => line.id === a.product);
+      const bQuantity = overlapCart.items.find((line) => line.id === b.product).quantity;
+      const overlapping = await Promise.all([
+        ajax(context, 'pousta_routine_add', makePayload(overlapAuth, b)),
+        context.request.post(`${base}/wp-json/wc/store/v1/cart/update-item`, { headers: { Nonce: nativeNonce, Origin: origin }, data: { key: aLine.key, quantity: aLine.quantity + 1 } }),
+      ]);
+      assert((await overlapping[0].json()).data.items[0].ok && overlapping[1].ok(), 'Overlapping native cart operation failed');
+      overlapCart = await cart(context);
+      assert.strictEqual(overlapCart.items.find((line) => line.id === a.product).quantity, aLine.quantity + 1, 'Native cart update was lost');
+      assert.strictEqual(overlapCart.items.find((line) => line.id === b.product).quantity, bQuantity + 1, 'Routine cart update was lost');
+      assert(overlapCart.coupons.some((line) => line.code === fixtureData.coupon), 'Coupon lost during concurrent update');
+    }
+    const couponAuth = await bootstrap(context, identity);
+    const couponNonce = (await context.request.get(`${base}/wp-json/wc/store/v1/cart`)).headers().nonce;
+    const previousB = overlapCart.items.find((line) => line.id === b.product).quantity;
+    const couponOverlap = await Promise.all([
+      ajax(context, 'pousta_routine_add', makePayload(couponAuth, b)),
+      context.request.post(`${base}/wp-json/wc/store/v1/cart/remove-coupon`, { headers: { Nonce: couponNonce, Origin: origin }, data: { code: fixtureData.coupon } }),
+    ]);
+    assert((await couponOverlap[0].json()).data.items[0].ok && couponOverlap[1].ok(), 'Overlapping coupon removal failed');
+    const couponCart = await cart(context);
+    assert(!couponCart.coupons.some((line) => line.code === fixtureData.coupon), 'Concurrent coupon removal was lost');
+    assert.strictEqual(couponCart.items.find((line) => line.id === b.product).quantity, previousB + 1, 'Routine addition was lost during coupon removal');
     const corrupted = await ajax(other, 'pousta_routine_add', { ...otherAuth, token: 'invalid', skin: 'dry', concern: 'hydration', time: 'both', budget: null, items: [a] });
     assert.strictEqual(corrupted.status(), 403, 'invalid secret accepted');
     const fixtureRoutine = await (await context.request.post(`${base}/wp-json/pousta/v1/routine`, { data: { skin: 'dry', concern: 'hydration', time: 'am', budget: null } })).json();
@@ -130,7 +202,7 @@ const phar = 'X:/apps/wamp/bin/wp-cli/wp-cli.phar';
     assert(selected, 'Fixture variable product not suggested');
     const v = selected.choices.find((choice) => choice.id === fixtureData.child);
     assert(v, 'Available variation missing');
-    const wildcard = selected.choices.find((choice) => choice.id === fixtureData.wildcard && choice.attributes.attribute_format === 'large');
+    const wildcard = selected.choices.find((choice) => choice.id === fixtureData.wildcard && choice.attributes.attribute_format === 'Large Size');
     assert(wildcard, 'Valid wildcard variation combination missing');
     const baseItem = { product: fixtureData.parent, variation: v.id, attributes: v.attributes, quantity: 1, period: 'am', step: 'cleanser' };
     const submitOne = async (entry, ceiling = null) => {
@@ -143,6 +215,13 @@ const phar = 'X:/apps/wamp/bin/wp-cli/wp-cli.phar';
     assert(!(await submitOne(baseItem, '119')).ok, 'Over-budget variation accepted');
     assert((await submitOne(baseItem, '120')).ok, 'Valid variation rejected');
     assert((await submitOne({ ...baseItem, variation: wildcard.id, attributes: wildcard.attributes }, '125')).ok, 'Valid wildcard variation rejected');
+    const wildcardSmall = selected.choices.find((choice) => choice.id === fixtureData.wildcard && choice.attributes.attribute_format === 'small');
+    assert(wildcardSmall, 'Second wildcard option missing');
+    assert((await submitOne({ ...baseItem, variation: wildcardSmall.id, attributes: wildcardSmall.attributes }, '125')).ok, 'Distinct wildcard selection rejected');
+    const batchAuth = await bootstrap(context, identity);
+    const wildcardBatch = [wildcard, wildcardSmall].map((choice) => ({ ...baseItem, variation: choice.id, attributes: choice.attributes }));
+    const batchResult = await (await ajax(context, 'pousta_routine_add', { ...batchAuth, skin: 'dry', concern: 'hydration', time: 'am', budget: '125', items: wildcardBatch })).json();
+    assert(batchResult.success && batchResult.data.items.every((entry) => entry.ok), 'Distinct wildcard choices in one operation were collapsed');
     assert(!(await submitOne({ ...baseItem, quantity: 2 })).ok, 'Insufficient remaining stock accepted');
     fixture({ mode: 'stock', id: fixtureData.child });
     assert(!(await submitOne(baseItem)).ok, 'Changed unavailable variation accepted');
