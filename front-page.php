@@ -152,14 +152,16 @@ if ( pousta_home_enabled( 'seasonal-collection' ) && ! empty( $merch['seasonal_t
 	pousta_home_cards( pousta_home_curated( isset( $merch['seasonal_products'] ) && is_array( $merch['seasonal_products'] ) ? $merch['seasonal_products'] : array() ) );
 	echo '</section>';
 }
-// 18–19 informative entries, without collecting answers or simulating a builder.
-foreach ( array(
-	'skin-quiz'       => 'آزمون شناخت پوست',
-	'routine-builder' => 'چیدمان روتین مراقبت',
-) as $key => $pousta_title ) {
-	if ( pousta_home_enabled( $key ) ) {
-		pousta_home_start( $key, $pousta_title, 'home-olive' );
-		echo '<p>' . esc_html__( 'این امکان هنوز در دسترس نیست.', 'pousta' ) . '</p></section>'; }
+// 18–19 quiz and the explicitly unavailable future routine builder.
+if ( pousta_home_enabled( 'skin-quiz' ) ) {
+	pousta_home_start( 'skin-quiz', 'آزمون شناخت پوست', 'home-olive' );
+	pousta_quiz_form();
+	echo '</section>';
+}
+if ( pousta_home_enabled( 'routine-builder' ) ) {
+	pousta_home_start( 'routine-builder', 'چیدمان روتین مراقبت', 'home-olive' );
+	echo '<p>' . esc_html__( 'محصولات پایهٔ صبح و شب را بر اساس مشخصات واقعی بررسی کنید.', 'pousta' ) . '</p>';
+	echo '<button type="button" class="home-action" data-drawer="pousta-routine" aria-controls="pousta-routine" aria-expanded="false">' . esc_html__( 'چیدمان روتین', 'pousta' ) . '</button></section>';
 }
 // 20 native purchasable set category only; 21 real ingredient filter; 22 configured brand.
 if ( pousta_home_enabled( 'bundles' ) && taxonomy_exists( 'product_cat' ) ) {

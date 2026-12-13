@@ -160,3 +160,10 @@ The order number below is the 39-section owner inventory; source `data-section-i
 | 39 / 41 | `newsletter` | REMOVE: excluded email collection | removed |
 
 Before/after attachments require `_pousta_consent_verified` = `1` on both images, factual caption and the existing enabled setting; no consent is inferred from a demo image. Consultation remains P10, quiz/routine P11. The site uses posts on the front, so the former homepage-as-magazine link is omitted; actual post links work and no reading option is changed. Native sale and budget scans are bounded to 24 recent eligible products, so very large catalogs may need an indexed query in a later phase.
+# P11-A quiz — reference mapping
+
+`_8/code.html` quiz modal lines 3767–3793 informed the existing homepage section's two questions and third result stage. The supplied prototype conflated normal and combination skin; the authorized version separates them and includes an unknown option. The interface stays in the existing section rather than introducing a modal, so focus trapping is unnecessary. Native data and an honest unavailable routine boundary replace the prototype's mock transfer. Independent visual review remains open.
+
+P11-B maps `_8/code.html` lines 2880–2912 to one shared routine drawer reachable from the homepage, quiz and mobile navigation. The prototype's hardcoded choices and total were replaced with actual WC products, exact variations and an explicitly estimated subtotal. Product slots, missing data, selected quantity and partial cart outcomes use native data; medical and unsupported mock claims were not carried forward. Independent visual review remains open.
+
+P11-C preserves the same reference-led drawer and adds honest operation recovery and attribute-specific variation grouping. Private 390/1280 Edge captures include quiz stages, direct entry, AM/PM, incomplete slots, variations, subtotal, full/partial results, lost-response recovery and native cart. Taste layout still reports whole-page/hero findings; no visual approval is implied.

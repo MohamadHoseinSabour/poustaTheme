@@ -106,6 +106,7 @@
 		} catch ( error ) { message( 'تغییر ذخیره نشد؛ محصول، ظرفیت فهرست و دسترسی مرورگر را بررسی کنید.' ); }
 		finally { busy = false; controls(); }
 	} );
+	document.addEventListener( 'pousta:cards-added', controls );
 	window.addEventListener( 'storage', ( event ) => { if ( ! config.verified && event.key === key ) initialize().catch( () => message( 'دریافت علاقه‌مندی‌ها انجام نشد.' ) ); } );
 	initialize().catch( () => { message( 'دریافت علاقه‌مندی‌ها انجام نشد؛ دوباره تلاش کنید.' ); controls(); } );
 }() );

@@ -26,9 +26,11 @@ function pousta_catalog_dictionary() {
 		'skin-concern'      => array(
 			'label' => 'نیاز پوست',
 			'terms' => array(
-				'hydration'    => 'آبرسانی',
-				'oil-control'  => 'کنترل چربی',
-				'barrier-care' => 'مراقبت از سد پوستی',
+				'hydration'      => 'آبرسانی',
+				'oil-control'    => 'کنترل چربی',
+				'barrier-care'   => 'مراقبت از سد پوستی',
+				'brightness'     => 'شفافیت',
+				'sun-protection' => 'محافظت آفتاب',
 			),
 		),
 		'active-ingredient' => array(

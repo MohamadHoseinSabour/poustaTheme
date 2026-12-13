@@ -148,6 +148,8 @@ function pousta_home_assets() {
 	$version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-home', get_template_directory_uri() . '/assets/css/home.css', array( 'pousta-shell' ), $version );
 	wp_enqueue_script( 'pousta-home', get_template_directory_uri() . '/assets/js/home.js', array(), $version, true );
+	wp_enqueue_style( 'pousta-quiz', get_template_directory_uri() . '/assets/css/quiz.css', array( 'pousta-home' ), $version );
+	wp_enqueue_script( 'pousta-quiz', get_template_directory_uri() . '/assets/js/quiz.js', array(), $version, true );
 }
 add_action( 'wp_enqueue_scripts', 'pousta_home_assets' );
 
