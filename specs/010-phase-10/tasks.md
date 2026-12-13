@@ -1,6 +1,6 @@
 # P10 tasks
 
-## P10-D final corrections — in progress
+## P10-D final corrections — local MVP ready for independent review
 
 - [x] D01 Consultation: role and XML-RPC HTTP denial, receipt failure, consent, POST search and concurrent updates/deletion tested.
 - [x] D02 Editorial: category/tag/search/reset and native product selection, save/reload/removal and inaccessible exclusion tested.
@@ -8,7 +8,7 @@
 - [x] D04 Real isolated admin settings, consultation, denial and read-only storefront/checkout regressions tested; original settings restored, identifiable fixtures removed.
 - [x] D05 Masked private review ZIP created at `C:\Users\mmhhs\.codex\pousta-p10d-review.zip`; independent visual review remains open.
 - [x] D06 Privacy checklist in `docs/consultation-privacy.md`; owner retention decision and all production release blockers remain open.
-- [ ] D07 Commit/push, draft PR and exact-head CI pending; see PR for the final revision and checks. No merge or P11.
+- [x] D07 Implementation committed and pushed; draft PR updated and implementation CI passed. The final documentation head and its CI are tracked in the PR. No merge or P11.
 
 - [x] T01 — P09 docs-only closeout a1d3721 passed both CI runs and PR #10 merged normally as ca86e4c; P10 branch and preliminary Spec Kit files established.
 - [x] T02 — References, environment and privacy boundary inspected; owner retention decision remains a release requirement.
@@ -18,7 +18,7 @@
 
 P10-C: guest form, private CPT, bounded validation and rates, one-use submissions, admin list/history, version-locked updates, deletion and an owner-assisted privacy procedure are implemented. Local loopback tests cover real persistence and failure, replay, origin and nonce rejection, guest/subscriber denial, REST/search/feed/sitemap privacy, XSS, search/pagination, contact history, concurrent edits, follow-up/deletion, phone rate limits and viewport overflow. Actual WAMP Edge screenshots cover the form at 390/1280; independent visual review remains open. Implementation CI passed; PR #11 tracks CI for the final documentation head.
 - [x] T06 — Actual local functional, security, visual and focused regression tests; independent visual review remains open.
-- [ ] T07 — Reports, handoff, PR and exact-head CI; independent review.
+- [x] T07 — Reports, handoff and PR updated; final-head CI is tracked in the PR. Independent review remains open.
 
 ## P10-B bounded package
 
