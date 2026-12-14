@@ -59,6 +59,10 @@ if ( pousta_home_enabled( 'new-arrivals' ) && $recent ) {
 	}
 	echo '</div><div class="home-new-layout"><div class="home-new-feature">';
 	pousta_home_cards( array_slice( $recent, 0, 1 ) );
+	$new_description = trim( wp_strip_all_tags( $recent[0]->get_short_description() ) );
+	if ( '' !== $new_description ) {
+		echo '<p class="home-new-description">' . esc_html( wp_trim_words( $new_description, 22 ) ) . '</p>';
+	}
 	echo '</div>';
 	pousta_home_cards( array_slice( $recent, 1, 4 ) );
 	echo '</div></section>';

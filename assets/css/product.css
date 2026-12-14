@@ -36,4 +36,7 @@ body.single-product form.cart .quantity label.screen-reader-text { position: sta
 @media (max-width: 767px) {
   body.single-product { scroll-padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
   body.single-product form.cart button, body.single-product form.cart input, body.single-product form.cart select { scroll-margin-block-end: calc(96px + env(safe-area-inset-bottom)); }
+  body.single-product .woocommerce-product-gallery__image img { max-height: 330px; object-fit: contain; }
+  body.single-product .woocommerce-product-gallery { padding: 10px; margin-block-end: 14px; }
+  body.single-product .product_title { font-size: 1.25rem; margin-block: 8px; }
 }

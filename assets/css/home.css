@@ -9,6 +9,7 @@ body.home main { padding-block-start: 10px; }
 .home-eyebrow { display: inline-flex; padding: 3px 10px; border-radius: 999px; background: var(--pousta-olive-light); color: var(--pousta-olive-dark); font-size: .6875rem; font-weight: 700; }
 .home-accent { color: #b66347; }
 .home-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 4px; }
+@media (max-width: 767px) { .home-hero-actions { gap: 8px; } .home-hero-actions .home-action, .home-hero-actions .home-action-secondary { padding-inline: 14px; font-size: .78rem; } }
 .home-hero-actions .pousta-icon { width: 16px; height: 16px; }
 .home-action-secondary { display: inline-flex; align-items: center; min-height: 44px; padding: 7px 18px; border: 1px solid var(--pousta-olive); border-radius: 999px; color: var(--pousta-olive-dark); text-decoration: none; }
 .home-slide-copy h1, .home-slide-copy h2, .home-hero-fallback h1 { color: var(--pousta-header); font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.5; margin: 0 0 8px; }
@@ -147,6 +148,7 @@ body.home main { padding-block-start: 10px; }
 .home-section-head .home-view-all { margin: 0; flex-shrink: 0; font-size: .8rem; }
 .home-new-layout { display: grid; gap: 14px; }
 .home-new-feature .home-products { display: block; overflow: visible; padding: 0; }
+.home-new-description { margin: 10px 4px 0; color: #4c5942; font-size: .85rem; line-height: 1.8; }
 .home-new-feature .home-products > li:only-child .pousta-card { grid-template-columns: minmax(96px, 40%) minmax(0, 1fr); }
 .home-seasonal-banner { position: relative; overflow: hidden; min-height: 220px; display: flex; align-items: end; border-radius: 24px; background: var(--pousta-header); color: #fff; }
 .home-seasonal-banner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -176,4 +178,7 @@ body.home main { padding-block-start: 10px; }
   .home-discovery-layout { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(0, 3fr); align-items: start; gap: 20px; }
   .home-discovery-copy .home-terms { flex-wrap: wrap; overflow: visible; }
   .home-discovery-layout .home-products { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+  .home-discovery-layout .home-products { grid-template-columns: repeat(auto-fill, minmax(160px, 220px)); }
+  #bundles .home-new-layout:has(> .home-new-feature:only-child) { display: block; }
+  #bundles .home-new-layout > .home-new-feature:only-child { max-width: 480px; }
 }

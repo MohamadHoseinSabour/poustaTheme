@@ -14,4 +14,9 @@
 .pousta-quiz [data-quiz-result] .card-copy a, .pousta-quiz [data-quiz-result] .card-options { color: var(--pousta-olive-dark); }
 .pousta-quiz [hidden] { display: none; }
 .pousta-quiz [data-quiz-progress] { font-weight: 700; color: var(--pousta-surface); }
+.pousta-quiz label { display: flex; align-items: center; gap: 10px; min-height: 50px; }
+.pousta-quiz input[type="radio"] { width: 20px; height: 20px; flex: 0 0 20px; }
+.pousta-quiz fieldset legend { font-size: 1.05rem; line-height: 1.7; }
+.pousta-quiz [data-quiz-result] .pousta-card { margin-block: 10px; }
+@media (min-width: 768px) { #pousta-quiz { width: min(92vw, 680px); } }
 @media (prefers-reduced-motion: reduce) { .pousta-quiz * { scroll-behavior: auto; animation: none; transition: none; } }

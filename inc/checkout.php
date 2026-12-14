@@ -6,6 +6,30 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Keep protected products out of native cart-page product-grid recommendations.
+ *
+ * WooCommerce's legacy product-grid cache key is calculated before pre_get_posts;
+ * disable that cache on the cart so the scoped password filter is applied.
+ *
+ * @param bool $cacheable Existing cache decision.
+ * @return bool
+ */
+function pousta_cart_grid_cacheable( $cacheable ) {
+	return function_exists( 'is_cart' ) && is_cart() ? false : $cacheable;
+}
+add_filter( 'woocommerce_blocks_product_grid_is_cacheable', 'pousta_cart_grid_cacheable' );
+
+/** Filter only WooCommerce's cart-page legacy product-grid queries.
+ *
+ * @param WP_Query $query Current query.
+ */
+function pousta_cart_grid_public_products( $query ) {
+	if ( function_exists( 'is_cart' ) && is_cart() && $query instanceof Automattic\WooCommerce\Blocks\Utils\BlocksWpQuery && 'product' === $query->get( 'post_type' ) ) {
+		$query->set( 'has_password', false );
+	}
+}
+add_action( 'pre_get_posts', 'pousta_cart_grid_public_products' );
+
 /** Check OTP proof attached to this exact native customer session.
  *
  * Password authentication and user-wide metadata are not OTP proof. Until a

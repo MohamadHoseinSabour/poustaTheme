@@ -5,6 +5,11 @@
 .pousta-auth form { display: grid; gap: 10px; margin-block-start: 20px; }
 .pousta-auth form[hidden] { display: none; }
 .pousta-auth input { min-height: 48px; width: 100%; border: 1px solid #a8ad99; border-radius: 12px; padding: 10px 14px; text-align: left; font: inherit; }
+.pousta-auth label { color: var(--pousta-header); font-weight: 700; }
+.pousta-auth input { direction: ltr; background: #fff; letter-spacing: .04em; }
+.pousta-auth input:focus { border-color: var(--pousta-olive); }
+.pousta-auth [data-auth-code] input { letter-spacing: .2em; }
+.pousta-auth button[type="submit"] { width: 100%; }
 .pousta-auth button, .woocommerce-account .woocommerce button.button { min-height: 46px; border: 0; border-radius: 999px; background: #55643c; color: #fff; padding: 10px 20px; font: inherit; cursor: pointer; }
 .pousta-auth button:disabled { opacity: .6; cursor: not-allowed; }
 .pousta-auth-actions { display: flex; flex-wrap: wrap; gap: 8px; }

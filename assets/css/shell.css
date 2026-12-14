@@ -62,6 +62,11 @@ html { scrollbar-gutter: stable; }
 .pousta-drawer .woocommerce-mini-cart-item img { width: 58px; height: 70px; object-fit: cover; float: inline-start; margin-inline-end: 12px; }
 .pousta-drawer .remove { font-size: 1.3rem; margin-inline-end: 8px; }
 .pousta-drawer .buttons a { display: inline-block; background: var(--pousta-olive); color: #fff; padding: 10px 18px; border-radius: 12px; margin-inline-end: 5px; text-decoration: none; }
+.pousta-drawer .woocommerce-mini-cart-item { border: 1px solid #e9e7df; border-radius: 16px; background: #fff; margin-block: 10px; padding: 12px; line-height: 1.7; }
+.pousta-drawer .woocommerce-mini-cart-item a:not(.remove) { color: var(--pousta-ink); font-weight: 700; overflow-wrap: anywhere; text-decoration: none; }
+.pousta-drawer .woocommerce-mini-cart-item img { border-radius: 10px; }
+.pousta-drawer .woocommerce-mini-cart__total { display: flex; justify-content: space-between; gap: 10px; padding-block: 14px; border-block: 1px solid #e9e7df; }
+.pousta-drawer .woocommerce-mini-cart .remove { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
 .pousta-card { min-width: 0; display: flex; flex-direction: column; gap: 8px; background: #fff; color: var(--pousta-ink); border-radius: 18px; padding: 10px; border: 1px solid #e9e7df; }
 .card-media { position: relative; overflow: hidden; border-radius: 14px; background: #f5f2e9; }
 .card-image { display: grid; place-items: center; aspect-ratio: 4 / 5; text-decoration: none; }
@@ -78,6 +83,7 @@ html { scrollbar-gutter: stable; }
 .pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr) 44px; align-items: end; }
 .card-price { min-width: 0; direction: rtl; font-weight: 700; overflow-wrap: anywhere; line-height: 1.6; }
 .card-price .amount { display: inline-block; white-space: normal; overflow-wrap: anywhere; unicode-bidi: isolate; max-width: 100%; }
+.card-price .woocommerce-Price-currencySymbol { margin-inline-start: .2em; unicode-bidi: isolate; }
 .card-price del { display: block; opacity: .65; font-size: .75rem; font-weight: 400; }
 .card-add { display: grid; place-items: center; width: 44px; height: 44px; background: var(--pousta-olive); color: #fff; border-radius: 50%; }
 .card-options { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; font-size: .8rem; }
