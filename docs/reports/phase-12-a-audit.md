@@ -1,5 +1,20 @@
 # P12-A audit — working findings
 
+## P12-B3 final limited correction disposition
+
+Based on reviewed checkpoint `2392693e3329b34667a197918f39694ea75bbc8a`, the accepted mobile/desktop account endpoint navigation, editorial, About and consultation improvements remain intact. Two material reference-fidelity corrections are complete:
+
+- **Account dashboard (`_4`):** `pousta_account_dashboard()` in `inc/account.php` and `assets/css/account.css` restore the dark greeting panel with initials or neutral local user-icon avatar, genuine customer display data without exposing generated `pousta_` login identifiers, clear logout link (`wc_logout_url`), compact sand dashboard introduction without duplicating customer info or mentioning passwords, and four functional shortcut cards using genuine native WooCommerce endpoint URLs (`orders`, `edit-address`, `edit-account`, `pousta-wishlist`) with safe optional counts (`wc_get_customer_order_count`, bounded `_pousta_wishlist` validation).
+- **Homepage consultation hub (`_8`):** `#consultation-hub` in `front-page.php` and `assets/css/home.css` restore the pale-olive panel (`#e7ebd9`), meaningful heading, concise copy and two distinct actions connected to the existing `#pousta-quiz` dialog (`skin-quiz` gated) and `#consultation` form (`pousta_about_url()` gated), with mobile compact row alignment and balanced desktop layout; no new AI service was added and dead actions remain prevented when sections or targets are disabled.
+
+Preserved existing visual backlog: filter density, routine compactness, independent visual/accessibility review and necessary native WooCommerce adaptations. Added non-blocking P12-B3 reviewer findings:
+- Oversized unused space for single related-product cards in articles.
+- Remaining minor typography and editorial density differences.
+- Owner-dependent portraits, imagery and business content.
+- Blank image areas in desktop homepage magazine and related-article evidence — queued for **P12-C** investigation to distinguish premature screenshot capture from actual lazy-loading or image-rendering failures without disabling lazy loading globally.
+
+All prior production release blockers (shipping configuration, real MeliPayamak delivery, identity-key operations, real payment/callbacks/retry, consultation retention, owner-approved media/copy/video captions and independent visual/accessibility sign-off) remain open.
+
 ## P12-B3 disposition
 
 P12-10: compressed archive search and category disclosure, responsive featured story, bounded article image and readable content/TOC; actual category, synthetic tag, combined search, pagination, anchors and selected related product were checked. P12-12: every native account navigation link is visible and keyboard-focusable at 360/390/430, with a desktop sidebar and native customer views. About, consultation, homepage invitation/team and footer received scoped layout improvements. Local visual findings for independent review: filter density and routine compactness are minor backlog; actual portrait/product photography and business copy depend on the owner; native account/checkout behavior is a necessary adaptation. Order-detail appearance was not tested because no real or synthetic order was created. The original reference external images were blocked. Taste guidance identified repeated demo imagery; no quantitative Taste pass is claimed. P12-C/D and every previous production release gate remain open.

@@ -26,6 +26,24 @@
 .woocommerce-account .woocommerce-MyAccount-content table { max-width: 100%; }
 .woocommerce-account .woocommerce-MyAccount-content .woocommerce-message, .woocommerce-account .woocommerce-MyAccount-content .woocommerce-info { line-height: 1.8; }
 .woocommerce-account .woocommerce-MyAccount-content address { font-style: normal; line-height: 1.9; }
+.pousta-account-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--pousta-header); color: #fffdf9; border-radius: 22px; padding: 18px 16px; margin-block-end: 16px; }
+.pousta-account-hero-main { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; }
+.pousta-account-avatar { width: 46px; height: 46px; border-radius: 999px; background: var(--pousta-sand); color: var(--pousta-header); display: grid; place-items: center; font-weight: 700; font-size: .95rem; flex: 0 0 46px; }
+.pousta-account-hero-copy { min-width: 0; }
+.pousta-account-hero-copy h2 { margin: 0 0 4px; color: #fffdf9; font-size: 1.05rem; line-height: 1.45; }
+.pousta-account-hero-sub { margin: 0; color: #d7dec8; font-size: .78rem; line-height: 1.6; overflow-wrap: anywhere; }
+.woocommerce-account .woocommerce-MyAccount-content a.pousta-account-logout { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 999px; background: #ffffff24; border: 1px solid #ffffff38; color: #fffdf9; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.woocommerce-account .woocommerce-MyAccount-content a.pousta-account-logout:focus-visible { outline: 3px solid #fffdf9; outline-offset: 3px; }
+.pousta-account-intro { background: var(--pousta-sand); color: var(--pousta-ink); border-radius: 20px; padding: 16px; margin-block-end: 16px; line-height: 1.85; }
+.pousta-account-intro p { margin: 0; }
+.pousta-account-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.woocommerce-account .woocommerce-MyAccount-content a.pousta-account-tile { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 44px; background: var(--pousta-surface); border: 1px solid #e4e6d8; border-radius: 18px; padding: 14px; color: var(--pousta-ink); text-decoration: none; }
+.woocommerce-account .woocommerce-MyAccount-content a.pousta-account-tile:hover { border-color: var(--pousta-olive); }
+.pousta-account-tile strong { display: block; color: var(--pousta-header); font-size: .9rem; line-height: 1.5; }
+.pousta-account-tile span { display: block; color: #4c5942; font-size: .78rem; line-height: 1.6; }
+@media (max-width: 359px) { .pousta-account-hero { flex-wrap: wrap; } .pousta-account-tiles { grid-template-columns: 1fr; } }
 @media (min-width: 900px) {
   .woocommerce-account .woocommerce-MyAccount-navigation ul { grid-template-columns: 1fr; }
+  .pousta-account-hero { padding: 20px 22px; }
+  .pousta-account-tiles { gap: 12px; }
 }

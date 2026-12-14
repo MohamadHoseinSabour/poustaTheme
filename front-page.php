@@ -105,18 +105,29 @@ if ( pousta_home_enabled( 'shop-by-budget' ) && $shop && function_exists( 'wc_pr
 		echo '</section>';
 	}
 }
-// 12 consultation: link to the native private request form.
-if ( pousta_home_enabled( 'consultation-hub' ) && pousta_about_url() ) {
-	pousta_home_start( 'consultation-hub', 'راه ارتباط با پوستا', 'home-olive' );
-	if ( pousta_consultation_intro( $home['consultation'] ?? '' ) ) {
-		echo '<p>' . esc_html( pousta_consultation_intro( $home['consultation'] ) ) . '</p>';
+// 12 consultation: pale-olive guidance hub with real quiz trigger and consultation request link.
+$consultation_about = pousta_about_url();
+$consultation_quiz  = pousta_home_enabled( 'skin-quiz' );
+if ( pousta_home_enabled( 'consultation-hub' ) && ( $consultation_quiz || $consultation_about ) ) {
+	$consultation_intro = pousta_consultation_intro( $home['consultation'] ?? '' );
+	echo '<section id="consultation-hub" class="home-section home-olive-light" aria-labelledby="consult-heading"><div class="home-consult-panel"><div class="home-consult-copy">';
+	echo '<h2 id="consult-heading">' . esc_html__( 'مرکز راهنمایی و مشاوره پوستا', 'pousta' ) . '</h2>';
+	if ( $consultation_intro ) {
+		echo '<p>' . esc_html( $consultation_intro ) . '</p>';
 	} else {
-		echo '<p>' . esc_html__( 'درخواست خود را از طریق فرم مشاوره ثبت کنید.', 'pousta' ) . '</p>';
+		echo '<p>' . esc_html__( 'مسیر آزمون شناخت پوست برای انتخاب اولیه محصولات، در کنار امکان ثبت درخواست مشاوره با تیم مجموعه.', 'pousta' ) . '</p>';
 	}
 	if ( ! empty( $contact['phone'] ) ) {
-		echo '<p>' . esc_html( $contact['phone'] ) . '</p>'; }
-	printf( '<a href="%s">%s</a>', esc_url( pousta_about_url() . '#consultation' ), esc_html__( 'درخواست مشاوره', 'pousta' ) );
-	echo '</section>';
+		echo '<p class="home-consult-phone">' . esc_html( $contact['phone'] ) . '</p>';
+	}
+	echo '</div><div class="home-consult-actions">';
+	if ( $consultation_quiz ) {
+		echo '<button type="button" class="home-action" data-drawer="pousta-quiz" aria-controls="pousta-quiz" aria-expanded="false">' . esc_html__( 'آزمون شناخت پوست', 'pousta' ) . '</button>';
+	}
+	if ( $consultation_about ) {
+		printf( '<a class="home-action-secondary" href="%s">%s</a>', esc_url( $consultation_about . '#consultation' ), esc_html__( 'درخواست مشاوره انسانی', 'pousta' ) );
+	}
+	echo '</div></div></section>';
 }
 // 13–15 story, fictional or actual configured team, and institute introduction.
 if ( pousta_home_enabled( 'our-story' ) && ! empty( $contact['about'] ) ) {
