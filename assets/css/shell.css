@@ -83,6 +83,7 @@ html { scrollbar-gutter: stable; }
 .pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr) 44px; align-items: end; }
 .pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr); }
 .card-price { min-width: 0; direction: rtl; font-weight: 700; line-height: 1.6; overflow-x: auto; }
+.card-price[tabindex="0"]:focus-visible { outline: 3px solid var(--pousta-olive-dark); outline-offset: 2px; }
 .card-price .amount { display: inline-block; white-space: nowrap; overflow-wrap: normal; unicode-bidi: isolate; }
 .card-price .woocommerce-Price-currencySymbol { margin-inline-start: .2em; unicode-bidi: isolate; }
 .card-price del { display: block; opacity: .65; font-size: .75rem; font-weight: 400; }

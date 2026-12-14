@@ -4,7 +4,7 @@ const out = 'C:/Users/mmhhs/.codex/pousta-p12b2-review';
 (async () => {
   const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
   try {
-    for (const width of [390, 1280]) {
+    for (const width of [360, 390, 430, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const data = await (await page.request.post('http://localhost/wp5/wp-json/pousta/v1/routine', { data: { skin: 'dry', concern: 'hydration', time: 'both', budget: null } })).json();
       const products = data.slots.flatMap(slot => slot.items).filter(item => !item.url.includes('disposable'));
@@ -12,7 +12,19 @@ const out = 'C:/Users/mmhhs/.codex/pousta-p12b2-review';
       const variable = products.find(item => item.choices.some(choice => choice.id));
       if (!simple || !variable) throw new Error('Missing persistent demo products');
       await page.goto(simple.url, { waitUntil: 'networkidle' });
+      const checkPrices = async scope => {
+        const problems = await scope.locator('.amount').evaluateAll(nodes => nodes.filter(node => {
+          if (!node.getClientRects().length) return false;
+          const area = node.closest('.card-price');
+          if (area && area.clientWidth && area.scrollWidth > area.clientWidth + 1) return true;
+          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); let text; const positions = [];
+          while ((text = walker.nextNode())) for (let i = 0; i < text.length; i++) if (/[0-9\u06f0-\u06f9\u0660-\u0669]/.test(text.data[i])) { const range = document.createRange(); range.setStart(text, i); range.setEnd(text, i + 1); positions.push(range.getBoundingClientRect().top); }
+          return new Set(positions).size > 1;
+        }).length);
+        if (problems) throw new Error(`${width}: ordinary product prices require horizontal scrolling`);
+      };
       await page.evaluate(() => document.fonts.ready);
+      await checkPrices(page);
       await page.screenshot({ path: `${out}/${width}-product-simple.png` });
       await page.goto(variable.url, { waitUntil: 'networkidle' });
       const variation = page.locator('form.variations_form');
@@ -24,6 +36,7 @@ const out = 'C:/Users/mmhhs/.codex/pousta-p12b2-review';
       }
       await variation.locator('input.variation_id').waitFor({ state: 'attached' });
       await page.waitForFunction(() => Number(document.querySelector('input.variation_id')?.value) > 0);
+      await checkPrices(page);
       await page.screenshot({ path: `${out}/${width}-product-variable.png` });
       await page.goto('http://localhost/wp5/shop/', { waitUntil: 'networkidle' });
       const ordering = page.locator('select.orderby');
@@ -41,6 +54,7 @@ const out = 'C:/Users/mmhhs/.codex/pousta-p12b2-review';
       await page.locator('[data-drawer="pousta-wishlist"]').filter({ visible: true }).first().click();
       const wishlist = page.locator('#pousta-wishlist');
       await wishlist.locator('.pousta-card').first().waitFor();
+      await checkPrices(wishlist);
       await wishlist.screenshot({ path: `${out}/${width}-wishlist-populated.png` });
       await wishlist.locator('[data-wishlist-toggle]').first().click();
       await wishlist.getByText('هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.').waitFor();
