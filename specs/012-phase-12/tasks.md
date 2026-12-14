@@ -11,7 +11,7 @@
 - [x] B1-09–11 — Scoped visual comparison, Edge responsive/functional checks and quality checks; limitations and remaining findings recorded in the phase report.
 - [x] B1-12 — Deliver the B1 review package and reconcile draft PR #13; both final-head CI results are verified in the PR delivery record.
 - [x] B1-C01 — Reviewer correction delivered for independent visual review: configured demo hero and fallback, corrected headings/category/new-arrival/seasonal/discovery structures, focused Edge and quality checks, private comparison evidence. Independent visual acceptance remains open; see handoff.
-- [ ] B2 — Authorized; continuation corrects cart/checkout/recovery evidence and simple-product routine controls. Full reference-aligned paired component evidence, price/accessibility checks and final acceptance remain. See handoff.
+- [ ] B2 — Acceptance continuation: routine summary shortcut, short-viewport focus tests, price presentation, product/empty-cart and quiz refinements; component reference captures started. Complete price-context and exceptional overflow access, component comparisons, final evidence and CI before readiness. See handoff.
 - [ ] P12-B3, C/D and P13 — Not authorized; do not merge P12.
 
 Actual evidence and limits are in `docs/reports/phase-12-a-audit.md`; the final private ZIP is outside Git. The final commit SHA and both remote CI outcomes must be checked in PR #13 before the review handoff is delivered.

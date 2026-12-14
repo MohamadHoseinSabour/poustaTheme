@@ -61,6 +61,11 @@
       let periodGroup;
       let add;
       const total = node('p');
+      const jump = node('button', 'رفتن به جمع و افزودن به سبد');
+      jump.type = 'button'; jump.className = 'routine-jump';
+      jump.addEventListener('click', () => { if (add) (add.disabled ? total : add).focus(); });
+      total.tabIndex = -1;
+      results.append(jump);
       const refresh = () => {
         const unique = new Map();
         selected.forEach((entry) => {
@@ -92,6 +97,7 @@
         const displayItem = () => {
           const item = slot.items[Number(select.value)]; entry.item = item;
           detail.replaceChildren();
+          detail.classList.toggle('routine-product--no-image', !item.image);
           if (item.image) { const img = node('img'); img.src = item.image; img.alt = ''; detail.append(img); }
           const link = node('a', item.name); link.href = item.url; detail.append(link, node('p', item.reason));
           const price = node('strong'); price.className = 'routine-price'; detail.append(price);

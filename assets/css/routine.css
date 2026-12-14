@@ -8,8 +8,8 @@
 .routine-slot p { margin-block: 8px; }
 @media (prefers-reduced-motion: reduce) { [data-routine] * { scroll-behavior: auto; animation: none; transition: none; } }
 
-#pousta-routine { width: min(96vw, 1080px); box-sizing: border-box; scroll-padding-block-end: 180px; }
-#pousta-routine .drawer-head { position: sticky; top: -20px; z-index: 3; background: #fffdf8; padding-block: 12px; }
+#pousta-routine { width: min(96vw, 1080px); box-sizing: border-box; }
+#pousta-routine .drawer-head { background: #fffdf8; padding-block: 12px; }
 .routine-preferences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .routine-preferences label { font-size: .84rem; font-weight: 700; color: var(--pousta-header); }
 .routine-preferences select, .routine-preferences input { margin-block-start: 6px; }
@@ -21,16 +21,18 @@
 .routine-slot { margin-block: 10px; }
 .routine-slot h4 { margin: 0 0 6px; color: var(--pousta-olive-dark); }
 .routine-slot label { font-size: .83rem; }
-.routine-slot select, .routine-slot input, .routine-slot a { scroll-margin-block-end: 180px; }
+.routine-slot select, .routine-slot input, .routine-slot a { scroll-margin-block: 12px; }
 .routine-product { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 4px 12px; }
+.routine-product--no-image { grid-template-columns: minmax(0, 1fr); }
+.routine-product--no-image label { grid-column: 1; }
 .routine-product img { grid-row: span 3; width: 96px; height: 108px; }
 .routine-product a { color: var(--pousta-header); font-weight: 700; overflow-wrap: anywhere; }
 .routine-price { color: var(--pousta-olive-dark); direction: rtl; unicode-bidi: isolate; }
 .routine-product p { margin: 0; font-size: .8rem; }
 .routine-product label { margin: 0; grid-column: 2; }
 .routine-slot > label:last-child input { max-width: 110px; }
-.routine-summary { position: sticky; bottom: -20px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px; background: #fffdf8; border: 1px solid #d3d8c7; border-radius: 16px; box-shadow: 0 -4px 16px #23261e12; }
-.routine-summary { position: static; box-shadow: none; }
+.routine-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px; background: #fffdf8; border: 1px solid #d3d8c7; border-radius: 16px; }
+.routine-jump { justify-self: start; }
 .routine-summary p { margin: 0; flex: 1 1 100%; font-size: .82rem; line-height: 1.6; }
 .routine-summary p:first-child { font-weight: 700; color: var(--pousta-header); }
 .routine-summary button { border-radius: 999px; }

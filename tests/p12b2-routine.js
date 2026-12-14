@@ -32,6 +32,8 @@ const out = 'C:/Users/mmhhs/.codex/pousta-p12b2-review';
         await dialog.getByRole('status').scrollIntoViewIfNeeded();
         await page.screenshot({ path: `${out}/${width}-routine-recovery-status.png` });
         await dialog.getByRole('button', { name: 'سبد را بررسی کردم؛ بازنشانی روتین' }).scrollIntoViewIfNeeded();
+        await dialog.getByRole('button', { name: 'سبد را بررسی کردم؛ بازنشانی روتین' }).focus();
+        if (!await dialog.getByRole('button', { name: 'سبد را بررسی کردم؛ بازنشانی روتین' }).evaluate(node => node === document.activeElement)) throw new Error('Recovery reset not keyboard reachable');
         await page.screenshot({ path: `${out}/${width}-routine-recovery-reset.png` });
         await dialog.getByRole('button', { name: 'افزودن انتخاب‌ها به سبد خرید' }).click();
         const status = dialog.getByRole('status').filter({ hasText: 'محصول افزوده شد' });
