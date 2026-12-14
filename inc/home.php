@@ -277,6 +277,26 @@ function pousta_home_brand_products( $brand ) {
 	return pousta_home_curated( $ids );
 }
 
+/** Render a local, category-specific fallback when no taxonomy thumbnail exists.
+ *
+ * @param string $slug Category slug.
+ */
+function pousta_home_category_icon( $slug ) {
+	$paths = array(
+		'sunscreen'    => '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',
+		'cleansers'    => '<path d="M12 3S5 11 5 15a7 7 0 0 0 14 0c0-4-7-12-7-12z"/><path d="M8 15a4 4 0 0 0 4 4"/>',
+		'serums'       => '<path d="M10 3h4v5l2 2v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9l2-2zM10 6h4M10 14h4"/>',
+		'moisturizers' => '<path d="M4 10h16l-1 9H5zM6 10V7h12v3M8 7V5h8v2"/><path d="M12 12s-2 2-2 3a2 2 0 0 0 4 0c0-1-2-3-2-3z"/>',
+		'toners'       => '<path d="M9 3h6v3H9zM8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9zM9 13h6"/>',
+		'eye-care'     => '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+		'masks'        => '<path d="M5 5c4-2 10-2 14 0v7c0 4-3 7-7 9-4-2-7-5-7-9zM8 10h2m4 0h2M9 15c2 1 4 1 6 0"/>',
+		'lip-body'     => '<path d="M12 20S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11-9 11z"/>',
+		'bundles'      => '<path d="M4 9h16v12H4zM3 6h18v3H3zM12 6v15M12 6c-5 0-6-1-5-3 1-2 4 0 5 3zm0 0c5 0 6-1 5-3-1-2-4 0-5 3z"/>',
+	);
+	$path  = isset( $paths[ $slug ] ) ? $paths[ $slug ] : $paths['toners'];
+	echo '<svg class="pousta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $path . '</svg>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed local SVG paths only.
+}
+
 /** Term navigation backed by live WooCommerce taxonomies.
  *
  * @param string $section Section ID.
@@ -297,13 +317,28 @@ function pousta_home_terms( $section, $taxonomy, $title, $param = '', $products 
 	);
 	if ( is_wp_error( $terms ) || ! $terms ) {
 		return; }
-	pousta_home_start( $section, $title, 'home-discovery' );
+	$preview = $param && in_array( $section, array( 'shop-by-concern', 'shop-by-skin' ), true );
+	$key     = 'shop-by-concern' === $section ? 'home_concern' : 'home_skin';
+	// These query parameters choose only a bounded, public preview, never a product query.
+	$requested = isset( $_GET[ $key ] ) && is_scalar( $_GET[ $key ] ) ? absint( wp_unslash( $_GET[ $key ] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preview selection.
+	$selected  = reset( $terms );
+	foreach ( $terms as $candidate ) {
+		if ( $requested === (int) $candidate->term_id ) {
+			$selected = $candidate;
+			break;
+		}
+	}
+	if ( 'product_cat' === $taxonomy && pousta_wc_page_url( 'shop' ) ) {
+		printf( '<section id="%s" class="home-section home-discovery"><div class="home-section-head"><h2>%s</h2><a class="home-view-all" href="%s">%s</a></div>', esc_attr( $section ), esc_html( $title ), esc_url( pousta_wc_page_url( 'shop' ) ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
+	} else {
+		pousta_home_start( $section, $title, 'home-discovery' );
+	}
 	echo '<ul class="home-terms">';
 	foreach ( $terms as $term ) {
-		$url = $param ? add_query_arg( $param, $term->term_id, pousta_wc_page_url( 'shop' ) ) : get_term_link( $term );
+		$url = $preview ? add_query_arg( $key, $term->term_id, home_url( '/' ) ) . '#' . $section : ( $param ? add_query_arg( $param, $term->term_id, pousta_wc_page_url( 'shop' ) ) : get_term_link( $term ) );
 		if ( is_wp_error( $url ) || ! $url ) {
 			continue; }
-		echo '<li><a href="' . esc_url( $url ) . '">';
+		echo '<li><a href="' . esc_url( $url ) . '"' . ( $preview && $selected->term_id === $term->term_id ? ' aria-current="true"' : '' ) . '>';
 		if ( 'product_cat' === $taxonomy ) {
 			$thumbnail = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
 			echo '<span class="home-term-image">';
@@ -317,28 +352,27 @@ function pousta_home_terms( $section, $taxonomy, $title, $param = '', $products 
 					)
 				);
 			} else {
-				echo '<svg class="pousta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6v3H9zM8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3z"/><path d="M10 13c0-1.2 2-3 2-3s2 1.8 2 3a2 2 0 1 1-4 0z"/></svg>';
+				pousta_home_category_icon( $term->slug );
 			}
 			echo '</span>';
 		}
 		echo '<span>' . esc_html( $term->name ) . '</span></a></li>';
 	}
 	echo '</ul>';
-	if ( $param && $products && in_array( $section, array( 'shop-by-concern', 'shop-by-skin' ), true ) ) {
-		$term    = reset( $terms );
+	if ( $preview ) {
 		$matches = array_filter(
 			$products,
-			static function ( $product ) use ( $term, $taxonomy ) {
-				return has_term( $term->term_id, $taxonomy, $product->get_id() );
+			static function ( $product ) use ( $selected, $taxonomy ) {
+				return has_term( $selected->term_id, $taxonomy, $product->get_id() );
 			}
 		);
+		printf( '<p class="home-filter-caption">%s</p>', esc_html( sprintf( /* translators: %s: an actual product classification. */ __( 'محصولات: %s', 'pousta' ), $selected->name ) ) );
 		if ( $matches ) {
-			printf( '<p class="home-filter-caption">%s</p>', esc_html( sprintf( /* translators: %s: an actual product classification. */ __( 'محصولات: %s', 'pousta' ), $term->name ) ) );
 			pousta_home_cards( array_slice( array_values( $matches ), 0, 4 ) );
+		} else {
+			echo '<p>' . esc_html__( 'در محصولات اخیر، موردی برای این انتخاب وجود ندارد.', 'pousta' ) . '</p>';
 		}
-	}
-	if ( 'product_cat' === $taxonomy && pousta_wc_page_url( 'shop' ) ) {
-		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( pousta_wc_page_url( 'shop' ) ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
+		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( add_query_arg( $param, $selected->term_id, pousta_wc_page_url( 'shop' ) ) ), esc_html__( 'مشاهده در فروشگاه', 'pousta' ) );
 	}
 	echo '</section>';
 }
@@ -463,10 +497,11 @@ function pousta_home_promotions() {
 function pousta_home_shelf( $id, $title, $products, $optional = true ) {
 	if ( ( $optional && ! pousta_home_enabled( $id ) ) || ! $products ) {
 		return; }
-	pousta_home_start( $id, $title );
-	pousta_home_cards( $products );
+	printf( '<section id="%s" class="home-section"><div class="home-section-head"><h2>%s</h2>', esc_attr( $id ), esc_html( $title ) );
 	if ( pousta_wc_page_url( 'shop' ) ) {
 		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( pousta_wc_page_url( 'shop' ) ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
 	}
+	echo '</div>';
+	pousta_home_cards( $products );
 	echo '</section>';
 }

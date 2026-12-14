@@ -52,7 +52,17 @@ pousta_home_promotions();
 $featured = pousta_home_curated( isset( $merch['featured'] ) && is_array( $merch['featured'] ) ? $merch['featured'] : array() );
 pousta_home_shelf( 'best-sellers', 'منتخب پوستا', $featured );
 pousta_home_terms( 'popular-brands', 'product_brand', 'برندهای کاتالوگ' );
-pousta_home_shelf( 'new-arrivals', 'تازه‌ترین محصولات', array_slice( $recent, 0, 8 ) );
+if ( pousta_home_enabled( 'new-arrivals' ) && $recent ) {
+	echo '<section id="new-arrivals" class="home-section"><div class="home-section-head"><h2>' . esc_html__( 'تازه‌ترین محصولات', 'pousta' ) . '</h2>';
+	if ( $shop ) {
+		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( $shop ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
+	}
+	echo '</div><div class="home-new-layout"><div class="home-new-feature">';
+	pousta_home_cards( array_slice( $recent, 0, 1 ) );
+	echo '</div>';
+	pousta_home_cards( array_slice( $recent, 1, 4 ) );
+	echo '</div></section>';
+}
 // 09–11 discovery links use the actual P05 filter vocabulary and configured currency.
 pousta_home_terms( 'shop-by-concern', 'pa_skin-concern', 'بر اساس نیاز پوست', 'pousta_concern', $recent );
 pousta_home_terms( 'shop-by-skin', 'pa_skin-type', 'بر اساس نوع پوست', 'pousta_skin', $recent );
@@ -69,16 +79,25 @@ if ( pousta_home_enabled( 'shop-by-budget' ) && $shop && function_exists( 'wc_pr
 	);
 	if ( $prices ) {
 		sort( $prices );
-		$limit = $prices[ (int) floor( ( count( $prices ) - 1 ) / 2 ) ];
+		$limits = array_values( array_unique( array( $prices[ (int) floor( ( count( $prices ) - 1 ) / 3 ) ], $prices[ (int) floor( 2 * ( count( $prices ) - 1 ) / 3 ) ], end( $prices ) ) ) );
+		$choice = isset( $_GET['home_budget'] ) && is_scalar( $_GET['home_budget'] ) ? absint( wp_unslash( $_GET['home_budget'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preview selection.
+		$choice = min( $choice, count( $limits ) - 1 );
+		$limit  = $limits[ $choice ];
 		pousta_home_start( 'shop-by-budget', 'خرید با توجه به بودجه', 'home-sand' );
-		printf( '<p>%s</p><a class="home-action" href="%s">%s %s</a>', esc_html__( 'مرور محصولات بر اساس قیمت فعلی فروشگاه', 'pousta' ), esc_url( add_query_arg( 'max_price', $limit, $shop ) ), esc_html__( 'تا', 'pousta' ), wp_kses_post( wc_price( $limit ) ) );
+		echo '<p>' . esc_html__( 'مرور محصولات بر اساس قیمت فعلی فروشگاه', 'pousta' ) . '</p><ul class="home-terms">';
+		foreach ( $limits as $index => $price ) {
+			printf( '<li><a href="%s"%s>%s %s</a></li>', esc_url( add_query_arg( 'home_budget', $index, home_url( '/' ) ) . '#shop-by-budget' ), $index === $choice ? ' aria-current="true"' : '', esc_html__( 'تا', 'pousta' ), wp_kses_post( wc_price( $price ) ) );
+		}
+		echo '</ul>';
 		$affordable = array_filter(
 			$recent,
 			static function ( $product ) use ( $limit ) {
-				return (float) wc_get_price_to_display( $product ) <= $limit;
+				$price = (float) wc_get_price_to_display( $product );
+				return $price > 0 && $price <= $limit;
 			}
 		);
 		pousta_home_cards( array_slice( array_values( $affordable ), 0, 4 ) );
+		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( add_query_arg( 'max_price', $limit, $shop ) ), esc_html__( 'مشاهده در فروشگاه', 'pousta' ) );
 		echo '</section>';
 	}
 }
@@ -147,13 +166,15 @@ if ( pousta_home_enabled( 'institute' ) && ! empty( $contact['institute'] ) ) {
 $expert = pousta_home_curated( isset( $merch['expert'] ) && is_array( $merch['expert'] ) ? $merch['expert'] : array() );
 pousta_home_shelf( 'expert-picks', 'پیشنهادهای منتخب مجموعه', $expert );
 if ( pousta_home_enabled( 'seasonal-collection' ) && ! empty( $merch['seasonal_title'] ) ) {
-	pousta_home_start( 'seasonal-collection', $merch['seasonal_title'], 'home-sand' );
+	echo '<section id="seasonal-collection" class="home-section"><div class="home-seasonal-banner">';
 	if ( ! empty( $merch['seasonal_image'] ) ) {
 		pousta_home_image( (int) $merch['seasonal_image'], 'large', array( 'loading' => 'lazy' ) ); }
+	echo '<div class="home-seasonal-copy"><h2>' . esc_html( $merch['seasonal_title'] ) . '</h2>';
 	if ( ! empty( $merch['seasonal_text'] ) ) {
 		echo '<p>' . esc_html( $merch['seasonal_text'] ) . '</p>'; }
 	if ( ! empty( $merch['seasonal_url'] ) ) {
 		printf( '<a class="home-action" href="%s">%s</a>', esc_url( $merch['seasonal_url'] ), esc_html__( 'مشاهده مجموعه', 'pousta' ) ); }
+	echo '</div></div>';
 	pousta_home_cards( pousta_home_curated( isset( $merch['seasonal_products'] ) && is_array( $merch['seasonal_products'] ) ? $merch['seasonal_products'] : array() ) );
 	echo '</section>';
 }
