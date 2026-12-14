@@ -29,7 +29,10 @@ const out = 'C:/Users/mmhhs/.codex/pousta-p12b2-review';
         });
         await dialog.getByRole('button', { name: 'افزودن انتخاب‌ها به سبد خرید' }).click();
         await dialog.getByRole('status').filter({ hasText: 'نتیجه دریافت نشد' }).waitFor({ timeout: 20000 });
-        await dialog.screenshot({ path: `${out}/${width}-routine-recovery.png` });
+        await dialog.getByRole('status').scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${out}/${width}-routine-recovery-status.png` });
+        await dialog.getByRole('button', { name: 'سبد را بررسی کردم؛ بازنشانی روتین' }).scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${out}/${width}-routine-recovery-reset.png` });
         await dialog.getByRole('button', { name: 'افزودن انتخاب‌ها به سبد خرید' }).click();
         const status = dialog.getByRole('status').filter({ hasText: 'محصول افزوده شد' });
         await status.waitFor({ timeout: 20000 });
@@ -43,7 +46,13 @@ const out = 'C:/Users/mmhhs/.codex/pousta-p12b2-review';
         await page.goto('http://localhost/wp5/cart/', { waitUntil: 'networkidle' });
         await page.locator('.wc-block-cart-items__row, .shop_table .cart_item').first().waitFor();
         await page.waitForFunction(() => !document.querySelector('.wc-block-components-skeleton, .wc-block-cart__skeleton, .is-loading'));
+        await page.locator('.wc-block-components-totals-item__value, .cart_totals .amount').first().waitFor();
+        await page.waitForFunction(() => [...document.querySelectorAll('[class*="skeleton"]')].every(node => !node.getClientRects().length));
         await page.screenshot({ path: `${out}/${width}-cart-populated.png` });
+        await page.goto('http://localhost/wp5/checkout/', { waitUntil: 'networkidle' });
+        await page.locator('[data-pousta-auth], .pousta-auth-required').first().waitFor();
+        if (!/checkout|my-account/.test(page.url())) throw new Error('Unexpected guest checkout redirect');
+        await page.screenshot({ path: `${out}/${width}-guest-checkout.png` });
         console.log(`${width}: real cart, lost-response retry and generated session checked.`);
       } finally {
         if (authPromise) {

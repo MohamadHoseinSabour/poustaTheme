@@ -81,8 +81,8 @@ html { scrollbar-gutter: stable; }
 .pousta-credit { overflow-wrap: anywhere; }
 .card-bottom { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; margin-block-start: auto; }
 .pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr) 44px; align-items: end; }
-.card-price { min-width: 0; direction: rtl; font-weight: 700; overflow-wrap: anywhere; line-height: 1.6; }
-.card-price .amount { display: inline-block; white-space: normal; overflow-wrap: anywhere; unicode-bidi: isolate; max-width: 100%; }
+.card-price { min-width: 0; direction: rtl; font-weight: 700; line-height: 1.6; overflow-x: auto; }
+.card-price .amount { display: inline-block; white-space: nowrap; overflow-wrap: normal; unicode-bidi: isolate; }
 .card-price .woocommerce-Price-currencySymbol { margin-inline-start: .2em; unicode-bidi: isolate; }
 .card-price del { display: block; opacity: .65; font-size: .75rem; font-weight: 400; }
 .card-add { display: grid; place-items: center; width: 44px; height: 44px; background: var(--pousta-olive); color: #fff; border-radius: 50%; }
@@ -104,6 +104,7 @@ html { scrollbar-gutter: stable; }
   .desktop-nav { gap: 16px; }
 }
 @media (max-width: 767px) { body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); } }
+@media (max-width: 767px) { .pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 782px) { .admin-bar .skip-link:focus { inset-block-start: calc(1rem + 46px); } }
 
 .card-copy h2 a, .card-copy h3 a { display: flex; align-items: center; min-height: 44px; }

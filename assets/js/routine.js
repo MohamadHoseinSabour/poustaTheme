@@ -59,6 +59,7 @@
       let inFlight = false;
       let previousPeriod = '';
       let periodGroup;
+      let add;
       const total = node('p');
       const refresh = () => {
         const unique = new Map();
@@ -71,6 +72,7 @@
         });
         const sum = [...unique.values()].reduce((amount, item) => amount + item.price * item.qty, 0);
         total.textContent = `جمع تقریبی محصولات انتخابی: ${money(sum)}؛ هزینهٔ ارسال، مالیات و تخفیف در سبد محاسبه می‌شود.`;
+        if (add && !cartPending) add.disabled = unique.size === 0;
       };
       data.slots.forEach((slot) => {
         if (slot.period !== previousPeriod) { periodGroup = node('div'); periodGroup.className = `routine-period routine-period--${slot.period}`; periodGroup.append(node('h3', slot.period === 'am' ? 'روتین صبح' : 'روتین شب')); results.append(periodGroup); previousPeriod = slot.period; }
@@ -92,18 +94,25 @@
           detail.replaceChildren();
           if (item.image) { const img = node('img'); img.src = item.image; img.alt = ''; detail.append(img); }
           const link = node('a', item.name); link.href = item.url; detail.append(link, node('p', item.reason));
-          const variationLabel = node('label', item.choices.length > 1 || item.choices[0].id ? 'انتخاب تنوع' : 'محصول');
+          const price = node('strong'); price.className = 'routine-price'; detail.append(price);
+          if (item.choices.length === 1 && !item.choices[0].id) {
+            entry.choice = item.choices[0]; price.textContent = entry.choice.price_text;
+            quantity.max = String(Math.min(item.max, entry.choice.max || 20));
+            if (Number(quantity.value) > Number(quantity.max)) quantity.value = quantity.max;
+            refresh(); return;
+          }
+          const variationLabel = node('label', 'انتخاب تنوع');
           const variation = node('select');
           item.choices.forEach((choice, index) => { const option = node('option', `${choice.label || item.name} — ${choice.price_text}`); option.value = String(index); variation.append(option); });
           variationLabel.append(variation); detail.append(variationLabel);
-          const setChoice = () => { entry.choice = item.choices[Number(variation.value)]; quantity.max = String(Math.min(item.max, entry.choice.max || 20)); if (Number(quantity.value) > Number(quantity.max)) quantity.value = quantity.max; refresh(); };
+          const setChoice = () => { entry.choice = item.choices[Number(variation.value)]; price.textContent = entry.choice.price_text; quantity.max = String(Math.min(item.max, entry.choice.max || 20)); if (Number(quantity.value) > Number(quantity.max)) quantity.value = quantity.max; refresh(); };
           variation.addEventListener('change', setChoice); setChoice();
         };
         select.addEventListener('change', displayItem); enabled.addEventListener('change', refresh); quantity.addEventListener('input', refresh);
         displayItem(); periodGroup.append(panel);
       });
       const summary = node('div'); summary.className = 'routine-summary'; summary.append(total);
-      const add = node('button', 'افزودن انتخاب‌ها به سبد خرید'); add.type = 'button';
+      add = node('button', 'افزودن انتخاب‌ها به سبد خرید'); add.type = 'button';
       const status = node('div'); status.className = 'routine-status'; status.setAttribute('role', 'status');
       const cartLink = node('a', 'مشاهده سبد خرید'); cartLink.href = form.dataset.cart;
       const reset = node('button', 'سبد را بررسی کردم؛ بازنشانی روتین'); reset.type = 'button'; reset.hidden = true;
@@ -161,7 +170,7 @@
           operation = null; token = null; pendingBatch = null; pendingPreferences = null; cartPending = false; reset.hidden = !queuedPreferences; lockControls(false); refresh();
           if (queuedPreferences) status.append(node('p', 'انتخاب جدید آزمون آماده است؛ پس از بررسی نتیجه، روتین را بازنشانی کنید.'));
         } catch (error) { status.textContent = 'نتیجه دریافت نشد؛ برای دریافت نتیجهٔ همان درخواست دوباره تلاش کنید یا سبد را بررسی و روتین را بازنشانی کنید.'; reset.hidden = false; if (!operation) { cartPending = false; lockControls(false); } }
-        finally { inFlight = false; add.disabled = false; }
+        finally { inFlight = false; add.disabled = !pendingBatch && !selected.some((entry) => entry.enabled.checked); }
       });
       reset.addEventListener('click', () => {
         if (inFlight) return;
