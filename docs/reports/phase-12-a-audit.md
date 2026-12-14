@@ -1,5 +1,9 @@
 # P12-A audit — working findings
 
+## P12-B2 final minor correction
+
+The quiz catalog link uses the olive-dark token on its light surface (computed 9.75:1), with visible focus and actual filtered destinations in populated and empty results. Fresh real populated-guest checkout captures replace the identical empty-cart files in the verified private ZIP; both sessions and their operations were identified and removed. Remaining non-blocking comparison backlog: filter density, routine compactness versus reference, owner-dependent photography/business content, and necessary native WooCommerce visual adaptations. All prior production release blockers and independent review gates remain.
+
 ## P12-B2 closeout disposition
 
 P12-03 card price/action collision addressed in observed widths; ordinary home/shop cards fit at 360/390/430 and real product/variation/wishlist samples were exercised. Exceptional 19-digit synthetic amounts remain unbroken and use a labelled keyboard-scrollable region if necessary. P12-04 and P12-08 shopping presentations improved with wider routine, separate AM/PM panels, summary shortcut, recovery feedback and compact wishlist; native cart/OTP and recommendation contracts retained. Native empty-cart block filters password-protected products; no owner product was deleted. P12-01/02 limited shopping carryovers retained. Remaining nonblocking comparison differences: native filter drawer is longer than the prototype category rail; quiz uses accessible radio options rather than prototype select; cart and checkout remain distinct native pages. B3 account/editorial/footer, D accessibility review, owner-approved media/copy, and all shipping/payment/SMS/identity-key/privacy/video/session-handler gates remain open. Private 390/1280 comparison ZIP is outside Git; external reference images were blocked.
