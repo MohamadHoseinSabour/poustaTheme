@@ -1,5 +1,9 @@
 # P12-A audit — working findings
 
+## P12-B3 disposition
+
+P12-10: compressed archive search and category disclosure, responsive featured story, bounded article image and readable content/TOC; actual category, synthetic tag, combined search, pagination, anchors and selected related product were checked. P12-12: every native account navigation link is visible and keyboard-focusable at 360/390/430, with a desktop sidebar and native customer views. About, consultation, homepage invitation/team and footer received scoped layout improvements. Local visual findings for independent review: filter density and routine compactness are minor backlog; actual portrait/product photography and business copy depend on the owner; native account/checkout behavior is a necessary adaptation. Order-detail appearance was not tested because no real or synthetic order was created. The original reference external images were blocked. Taste guidance identified repeated demo imagery; no quantitative Taste pass is claimed. P12-C/D and every previous production release gate remain open.
+
 ## P12-B2 final minor correction
 
 The quiz catalog link uses the olive-dark token on its light surface (computed 9.75:1), with visible focus and actual filtered destinations in populated and empty results. Fresh real populated-guest checkout captures replace the identical empty-cart files in the verified private ZIP; both sessions and their operations were identified and removed. Remaining non-blocking comparison backlog: filter density, routine compactness versus reference, owner-dependent photography/business content, and necessary native WooCommerce visual adaptations. All prior production release blockers and independent review gates remain.

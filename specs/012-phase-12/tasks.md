@@ -13,6 +13,7 @@
 - [x] B1-C01 — Reviewer correction delivered for independent visual review: configured demo hero and fallback, corrected headings/category/new-arrival/seasonal/discovery structures, focused Edge and quality checks, private comparison evidence. Independent visual acceptance remains open; see handoff.
 - [x] B2 — Shopping closeout prepared for independent visual review: scoped price and keyboard checks, existing native integration evidence, component comparisons and private ZIP. Confirm exact final-head CI in PR #13; independent visual/accessibility approval and prior release gates remain open.
 - [x] B2 final minor correction — Quiz catalog link contrast, focus and filtered URL in real populated/empty results at 390/1280; real populated guest cart, OTP gate and 401, identifiable session cleanup and corrected ZIP entries checked. Confirm both CI runs on final head in PR #13; existing release gates remain open.
-- [ ] P12-B3, C/D and P13 — Not authorized; do not merge P12.
+- [x] B3 — Owner conveyed B2 acceptance at `47751c3`; account, editorial, About, consultation, homepage carryovers and footer refined. Local focused tests and private reference/actual evidence recorded; order-detail visual evidence unavailable without a real order. Independent review and final-head CI verification remain required.
+- [ ] P12-C, D and P13 — Not authorized; do not merge P12.
 
 Actual evidence and limits are in `docs/reports/phase-12-a-audit.md`; the final private ZIP is outside Git. The final commit SHA and both remote CI outcomes must be checked in PR #13 before the review handoff is delivered.

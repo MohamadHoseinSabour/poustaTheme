@@ -92,6 +92,11 @@ body.home main { padding-block-start: 10px; }
 .home-term-image img { width: 100%; height: 100%; object-fit: cover; }
 .home-term-image .pousta-icon { width: 30px; height: 30px; }
 #popular-brands .home-terms a { min-width: 120px; font-weight: 700; }
+#consultation-hub { padding: clamp(20px, 4vw, 36px); }
+#consultation-hub > p { max-width: 62ch; line-height: 1.9; }
+#consultation-hub > a { display: inline-flex; min-height: 44px; align-items: center; padding: 10px 20px; border: 1px solid currentColor; border-radius: 999px; text-decoration: none; }
+@media (max-width: 767px) { .home-team article:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 768px) { .home-team { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); } }
 #shop-by-concern { padding: 18px 14px; background: var(--pousta-header); color: #fff; border-radius: 26px; }
 #shop-by-skin { padding: 18px 14px; background: #f3f1e8; border: 1px solid #e9e7df; border-radius: 26px; }
 #shop-by-concern .home-terms a, #shop-by-skin .home-terms a, #shop-by-ingredient .home-terms a { border-radius: 999px; }

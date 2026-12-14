@@ -109,7 +109,10 @@ if ( pousta_home_enabled( 'shop-by-budget' ) && $shop && function_exists( 'wc_pr
 if ( pousta_home_enabled( 'consultation-hub' ) && pousta_about_url() ) {
 	pousta_home_start( 'consultation-hub', 'راه ارتباط با پوستا', 'home-olive' );
 	if ( pousta_consultation_intro( $home['consultation'] ?? '' ) ) {
-		echo '<p>' . esc_html( pousta_consultation_intro( $home['consultation'] ) ) . '</p>'; }
+		echo '<p>' . esc_html( pousta_consultation_intro( $home['consultation'] ) ) . '</p>';
+	} else {
+		echo '<p>' . esc_html__( 'درخواست خود را از طریق فرم مشاوره ثبت کنید.', 'pousta' ) . '</p>';
+	}
 	if ( ! empty( $contact['phone'] ) ) {
 		echo '<p>' . esc_html( $contact['phone'] ) . '</p>'; }
 	printf( '<a href="%s">%s</a>', esc_url( pousta_about_url() . '#consultation' ), esc_html__( 'درخواست مشاوره', 'pousta' ) );

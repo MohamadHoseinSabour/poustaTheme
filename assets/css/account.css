@@ -16,11 +16,16 @@
 .pousta-auth-actions button { color: #354328; background: #eef0e5; font-size: .85rem; }
 .pousta-auth-status { min-height: 2em; margin-block-end: 0; color: #633b29; }
 .pousta-auth :focus-visible, .woocommerce-account .woocommerce :focus-visible { outline: 3px solid #b66347; outline-offset: 3px; }
-.woocommerce-account .woocommerce-MyAccount-navigation ul { list-style: none; padding: 0; display: flex; gap: 8px; overflow-x: auto; }
-.woocommerce-account .woocommerce-MyAccount-navigation a { display: block; white-space: nowrap; padding: 10px 14px; border-radius: 999px; color: #354328; background: #eef0e5; text-decoration: none; }
+.woocommerce-account .woocommerce-MyAccount-navigation ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.woocommerce-account .woocommerce-MyAccount-navigation a { display: flex; align-items: center; min-height: 44px; padding: 10px 14px; border-radius: 12px; color: #354328; background: #eef0e5; text-decoration: none; }
 .woocommerce-account .woocommerce-MyAccount-navigation .is-active a { color: #fff; background: #55643c; }
 .woocommerce-account .woocommerce-MyAccount-content { background: #fffdf8; border: 1px solid #e4e6d8; border-radius: 18px; padding: 20px; overflow-x: auto; }
+.woocommerce-account .woocommerce-MyAccount-content > h2:first-child { background: var(--pousta-header); color: var(--pousta-surface); border-radius: 14px; padding: 18px; margin: 0 0 18px; font-size: 1.15rem; }
 .woocommerce-account .woocommerce input:not([type="checkbox"]):not([type="hidden"]), .woocommerce-account .woocommerce select { max-width: 100%; min-height: 44px; padding: 8px; border: 1px solid #a8ad99; border-radius: 10px; }
+.woocommerce-account .woocommerce-MyAccount-content a { color: #354328; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.woocommerce-account .woocommerce-MyAccount-content table { max-width: 100%; }
+.woocommerce-account .woocommerce-MyAccount-content .woocommerce-message, .woocommerce-account .woocommerce-MyAccount-content .woocommerce-info { line-height: 1.8; }
+.woocommerce-account .woocommerce-MyAccount-content address { font-style: normal; line-height: 1.9; }
 @media (min-width: 900px) {
-  .woocommerce-account .woocommerce-MyAccount-navigation ul { display: grid; }
+  .woocommerce-account .woocommerce-MyAccount-navigation ul { grid-template-columns: 1fr; }
 }
