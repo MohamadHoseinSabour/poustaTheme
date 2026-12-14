@@ -6,6 +6,10 @@
 - [x] A07 — Scoped keyboard/label, privacy and security boundary inventory; untested paths and release gates remain explicit.
 - [x] A08–A09 — Prioritized findings, evidence index and private ZIP, with masked customer/admin information.
 - [x] A10 — Audit documentation, task state and draft PR #13 reconciled; final commit and both exact-head CI results are verified in the PR delivery record.
-- [ ] P12-B/C/D and P13 — Not authorized; do not merge P12.
+- [x] B1-01–04 — Reference and token inspection; shared card, header and mobile-navigation refinements.
+- [x] B1-05–08 — Reference-led homepage, hero, merchandising, editorial and compact quiz/routine entry using real existing data.
+- [x] B1-09–11 — Scoped visual comparison, Edge responsive/functional checks and quality checks; limitations and remaining findings recorded in the phase report.
+- [x] B1-12 — Deliver the B1 review package and reconcile draft PR #13; both final-head CI results are verified in the PR delivery record.
+- [ ] P12-B2/B3, C/D and P13 — Not authorized; do not merge P12.
 
 Actual evidence and limits are in `docs/reports/phase-12-a-audit.md`; the final private ZIP is outside Git. The final commit SHA and both remote CI outcomes must be checked in PR #13 before the review handoff is delivered.

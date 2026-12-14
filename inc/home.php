@@ -283,8 +283,9 @@ function pousta_home_brand_products( $brand ) {
  * @param string $taxonomy Taxonomy.
  * @param string $title Heading.
  * @param string $param Optional catalog filter parameter.
+ * @param array  $products Optional actual product objects for a bounded preview.
  */
-function pousta_home_terms( $section, $taxonomy, $title, $param = '' ) {
+function pousta_home_terms( $section, $taxonomy, $title, $param = '', $products = array() ) {
 	if ( ! pousta_home_enabled( $section ) || ! taxonomy_exists( $taxonomy ) || ( $param && ! pousta_wc_page_url( 'shop' ) ) ) {
 		return; }
 	$terms = get_terms(
@@ -316,13 +317,26 @@ function pousta_home_terms( $section, $taxonomy, $title, $param = '' ) {
 					)
 				);
 			} else {
-				echo '<span aria-hidden="true">' . esc_html( mb_substr( $term->name, 0, 1 ) ) . '</span>';
+				echo '<svg class="pousta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6v3H9zM8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l1-3z"/><path d="M10 13c0-1.2 2-3 2-3s2 1.8 2 3a2 2 0 1 1-4 0z"/></svg>';
 			}
 			echo '</span>';
 		}
 		echo '<span>' . esc_html( $term->name ) . '</span></a></li>';
 	}
 	echo '</ul>';
+	if ( $param && $products && in_array( $section, array( 'shop-by-concern', 'shop-by-skin' ), true ) ) {
+		$term    = reset( $terms );
+		$matches = array_filter(
+			$products,
+			static function ( $product ) use ( $term, $taxonomy ) {
+				return has_term( $term->term_id, $taxonomy, $product->get_id() );
+			}
+		);
+		if ( $matches ) {
+			printf( '<p class="home-filter-caption">%s</p>', esc_html( sprintf( /* translators: %s: an actual product classification. */ __( 'محصولات: %s', 'pousta' ), $term->name ) ) );
+			pousta_home_cards( array_slice( array_values( $matches ), 0, 4 ) );
+		}
+	}
 	if ( 'product_cat' === $taxonomy && pousta_wc_page_url( 'shop' ) ) {
 		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( pousta_wc_page_url( 'shop' ) ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
 	}
@@ -368,18 +382,38 @@ function pousta_home_hero() {
 		);
 		if ( $mobile !== $desktop && $mobile_src ) {
 			echo '</picture>'; }
+		if ( ! empty( $slide['photo_label'] ) ) {
+			printf( '<span class="home-photo-label">%s</span>', esc_html( $slide['photo_label'] ) );
+		}
 		echo '</div><div class="home-slide-copy">';
-		$tag = 0 === $index ? 'h1' : 'h2';
-		printf( '<%1$s>%2$s</%1$s>', esc_attr( $tag ), esc_html( ! empty( $slide['heading'] ) ? $slide['heading'] : __( 'محصولات مراقبت پوست', 'pousta' ) ) );
+		if ( ! empty( $slide['eyebrow'] ) ) {
+			printf( '<span class="home-eyebrow">%s</span>', esc_html( $slide['eyebrow'] ) );
+		}
+		$tag     = 0 === $index ? 'h1' : 'h2';
+		$heading = ! empty( $slide['heading'] ) && is_string( $slide['heading'] ) ? $slide['heading'] : __( 'محصولات مراقبت پوست', 'pousta' );
+		$accent  = ! empty( $slide['accent'] ) && is_string( $slide['accent'] ) ? $slide['accent'] : '';
+		$pos     = '' !== $accent ? strpos( $heading, $accent ) : false;
+		$title   = false === $pos ? esc_html( $heading ) : esc_html( substr( $heading, 0, $pos ) ) . '<span class="home-accent">' . esc_html( $accent ) . '</span>' . esc_html( substr( $heading, $pos + strlen( $accent ) ) );
+		printf( '<%1$s>%2$s</%1$s>', esc_attr( $tag ), wp_kses_post( $title ) );
 		if ( ! empty( $slide['body'] ) ) {
 			echo '<p>' . esc_html( $slide['body'] ) . '</p>'; }
+		echo '<div class="home-hero-actions">';
 		if ( ! empty( $slide['url'] ) && ! empty( $slide['cta'] ) ) {
-			printf( '<a class="home-action" href="%s">%s</a>', esc_url( $slide['url'] ), esc_html( $slide['cta'] ) ); }
+			printf( '<a class="home-action" href="%s"><span>%s</span>', esc_url( $slide['url'] ), esc_html( $slide['cta'] ) );
+			pousta_icon( 'arrow' );
+			echo '</a>'; }
+		if ( ! empty( $slide['secondary_url'] ) && ! empty( $slide['secondary_cta'] ) ) {
+			printf( '<a class="home-action-secondary" href="%s">%s</a>', esc_url( $slide['secondary_url'] ), esc_html( $slide['secondary_cta'] ) ); }
+		echo '</div>';
 		echo '</div></article>';
 	}
 	echo '</div>';
 	if ( count( $slides ) > 1 ) {
-		echo '<div class="home-slider-controls" hidden><button type="button" data-hero-prev aria-label="' . esc_attr__( 'اسلاید قبلی', 'pousta' ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><span data-hero-status aria-live="polite" dir="ltr"></span><button type="button" data-hero-next aria-label="' . esc_attr__( 'اسلاید بعدی', 'pousta' ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>';
+		echo '<div class="home-slider-controls" hidden aria-label="' . esc_attr__( 'انتخاب اسلاید', 'pousta' ) . '">';
+		foreach ( $slides as $index => $slide ) {
+			printf( '<button type="button" class="home-dot" data-hero-dot="%1$d" aria-label="%2$s" aria-pressed="%3$s"><span></span></button>', (int) $index, esc_attr( sprintf( /* translators: %d: slide number. */ __( 'اسلاید %d', 'pousta' ), $index + 1 ) ), 0 === $index ? 'true' : 'false' );
+		}
+		echo '</div>';
 	}
 	echo '</section>';
 }

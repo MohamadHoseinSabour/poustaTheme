@@ -8,6 +8,10 @@
   const summary = form.querySelector('[data-quiz-summary]');
   const catalog = form.querySelector('[data-quiz-catalog]');
   form.querySelector('[data-routine-from-quiz]').addEventListener('click', () => {
+    const dialog = form.closest('dialog');
+    if (dialog && dialog.open) dialog.close();
+  }, true);
+  form.querySelector('[data-routine-from-quiz]').addEventListener('click', () => {
     const skin = form.querySelector('input[name="skin"]:checked');
     const preference = form.querySelector('input[name="preference"]:checked');
     if (skin && preference) document.dispatchEvent(new CustomEvent('pousta:routine-preferences', { detail: { skin: skin.value, preference: preference.value, budget: form.elements.budget.value } }));

@@ -21,9 +21,9 @@
   --pousta-header: #2a3520;
   --pousta-sand: #efe2d4;
   --pousta-ink: #23261e;
-  --pousta-padding: 14px;
-  --pousta-section-gap: 22px;
-  --pousta-chapter-gap: 34px;
+  --pousta-padding: 18px;
+  --pousta-section-gap: 44px;
+  --pousta-chapter-gap: 60px;
   --pousta-radius: 14px;
 }
 
@@ -42,6 +42,6 @@ button, input, select, textarea { font: inherit; }
 input, select, textarea { max-width: 100%; border: 1px solid #6c7065; border-radius: var(--pousta-radius); padding: .65rem .8rem; }
 button { cursor: pointer; }
 @media (max-width: 359px) { :root { --pousta-padding: 12px; } }
-@media (min-width: 768px) { :root { --pousta-padding: 24px; --pousta-section-gap: 40px; --pousta-chapter-gap: 56px; } }
-@media (min-width: 1024px) { :root { --pousta-padding: 32px; --pousta-section-gap: 48px; --pousta-chapter-gap: 64px; } }
+@media (min-width: 768px) { :root { --pousta-section-gap: 40px; --pousta-chapter-gap: 56px; } }
+@media (min-width: 1024px) { :root { --pousta-section-gap: 48px; --pousta-chapter-gap: 64px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }

@@ -43,7 +43,7 @@ add_action( 'wp_enqueue_scripts', 'pousta_about_assets' );
  * @param string $name Icon identifier.
  */
 function pousta_icon( $name ) {
-	$allowed = array( 'menu', 'search', 'bag', 'heart', 'home', 'shop', 'user', 'close', 'grid', 'arrow', 'plus' );
+	$allowed = array( 'menu', 'search', 'bag', 'heart', 'home', 'shop', 'user', 'close', 'grid', 'arrow', 'plus', 'routine' );
 	if ( ! in_array( $name, $allowed, true ) ) {
 		return; }
 	$url = get_template_directory_uri() . '/assets/icons.svg#' . $name;

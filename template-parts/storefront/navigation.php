@@ -20,7 +20,7 @@ $journal = pousta_journal_url();
 else :
 	?>
 		<span class="bottom-disabled"><?php pousta_icon( 'shop' ); ?><?php esc_html_e( 'فروشگاه', 'pousta' ); ?></span><?php endif; ?>
-	<button class="bottom-routine" type="button" data-drawer="pousta-routine" aria-controls="pousta-routine" aria-expanded="false"><?php pousta_icon( 'plus' ); ?><span><?php esc_html_e( 'روتین پوست', 'pousta' ); ?></span></button>
+	<button class="bottom-routine" type="button" data-drawer="pousta-routine" aria-controls="pousta-routine" aria-expanded="false"><?php pousta_icon( 'routine' ); ?><span><?php esc_html_e( 'روتین پوست', 'pousta' ); ?></span></button>
 	<?php
 	if ( $cart ) :
 		?>
