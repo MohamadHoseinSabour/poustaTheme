@@ -161,12 +161,19 @@ body.home main { padding-block-start: 10px; }
 #shop-by-concern .home-terms a:not([aria-current="true"]) { background: transparent; color: #fff; border-color: #c1c8b6; }
 #shop-by-concern .home-view-all { color: #fff; }
 .home-term-image .pousta-icon { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#shop-by-concern .home-products, #shop-by-skin .home-products, #shop-by-budget .home-products { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+#shop-by-concern .home-products:has(> li:only-child), #shop-by-skin .home-products:has(> li:only-child), #shop-by-budget .home-products:has(> li:only-child) { grid-template-columns: minmax(0, 390px); }
+@media (max-width: 767px) {
+  #shop-by-concern .pousta-card--simple .card-bottom, #shop-by-skin .pousta-card--simple .card-bottom, #shop-by-budget .pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr); }
+}
 @media (min-width: 768px) {
   #categories .home-terms { justify-content: space-between; }
   .home-new-layout { grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); align-items: start; gap: 20px; }
   .home-new-layout > .home-products, #seasonal-collection .home-products, #shop-by-concern .home-products, #shop-by-skin .home-products, #shop-by-budget .home-products, #bundles .home-products, #featured-brand .home-products { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); overflow: visible; }
-  .home-new-feature .home-products > li:only-child .pousta-card { display: flex; }
-  .home-new-feature .card-image { max-height: 260px; }
+  .home-new-feature .home-products > li:only-child .pousta-card { display: grid; grid-template-columns: minmax(96px, 45%) minmax(0, 1fr); }
   .home-seasonal-banner { min-height: 320px; }
   .home-posts article:first-child { grid-column: 1 / -1; }
+  .home-discovery-layout { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(0, 3fr); align-items: start; gap: 20px; }
+  .home-discovery-copy .home-terms { flex-wrap: wrap; overflow: visible; }
+  .home-discovery-layout .home-products { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
 }

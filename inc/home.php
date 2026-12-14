@@ -333,6 +333,9 @@ function pousta_home_terms( $section, $taxonomy, $title, $param = '', $products 
 	} else {
 		pousta_home_start( $section, $title, 'home-discovery' );
 	}
+	if ( $preview ) {
+		echo '<div class="home-discovery-layout"><div class="home-discovery-copy">';
+	}
 	echo '<ul class="home-terms">';
 	foreach ( $terms as $term ) {
 		$url = $preview ? add_query_arg( $key, $term->term_id, home_url( '/' ) ) . '#' . $section : ( $param ? add_query_arg( $param, $term->term_id, pousta_wc_page_url( 'shop' ) ) : get_term_link( $term ) );
@@ -367,12 +370,14 @@ function pousta_home_terms( $section, $taxonomy, $title, $param = '', $products 
 			}
 		);
 		printf( '<p class="home-filter-caption">%s</p>', esc_html( sprintf( /* translators: %s: an actual product classification. */ __( 'محصولات: %s', 'pousta' ), $selected->name ) ) );
+		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( add_query_arg( $param, $selected->term_id, pousta_wc_page_url( 'shop' ) ) ), esc_html__( 'مشاهده در فروشگاه', 'pousta' ) );
+		echo '</div>';
 		if ( $matches ) {
 			pousta_home_cards( array_slice( array_values( $matches ), 0, 4 ) );
 		} else {
 			echo '<p>' . esc_html__( 'در محصولات اخیر، موردی برای این انتخاب وجود ندارد.', 'pousta' ) . '</p>';
 		}
-		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( add_query_arg( $param, $selected->term_id, pousta_wc_page_url( 'shop' ) ) ), esc_html__( 'مشاهده در فروشگاه', 'pousta' ) );
+		echo '</div>';
 	}
 	echo '</section>';
 }

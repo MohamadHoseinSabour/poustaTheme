@@ -10,7 +10,7 @@
 - [x] B1-05–08 — Reference-led homepage, hero, merchandising, editorial and compact quiz/routine entry using real existing data.
 - [x] B1-09–11 — Scoped visual comparison, Edge responsive/functional checks and quality checks; limitations and remaining findings recorded in the phase report.
 - [x] B1-12 — Deliver the B1 review package and reconcile draft PR #13; both final-head CI results are verified in the PR delivery record.
-- [ ] B1-C01 — Reviewer correction in progress: heading/category/new-arrival/seasonal/discovery structures implemented with initial responsive checks; configured hero UI, full comparison evidence and final acceptance remain outstanding. See handoff.
+- [x] B1-C01 — Reviewer correction delivered for independent visual review: configured demo hero and fallback, corrected headings/category/new-arrival/seasonal/discovery structures, focused Edge and quality checks, private comparison evidence. Independent visual acceptance remains open; see handoff.
 - [ ] P12-B2/B3, C/D and P13 — Not authorized; do not merge P12.
 
 Actual evidence and limits are in `docs/reports/phase-12-a-audit.md`; the final private ZIP is outside Git. The final commit SHA and both remote CI outcomes must be checked in PR #13 before the review handoff is delivered.

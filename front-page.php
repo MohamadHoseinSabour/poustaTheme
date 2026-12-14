@@ -199,7 +199,18 @@ if ( pousta_home_enabled( 'routine-builder' ) ) {
 if ( pousta_home_enabled( 'bundles' ) && taxonomy_exists( 'product_cat' ) ) {
 	$bundle_term = get_term_by( 'slug', 'bundles', 'product_cat' );
 	if ( $bundle_term ) {
-		pousta_home_shelf( 'bundles', 'مجموعه محصولات', pousta_home_products( array( 'category' => array( $bundle_term->slug ) ) ) ); }
+		$bundle_products = pousta_home_products( array( 'category' => array( $bundle_term->slug ) ) );
+		$bundle_url      = get_term_link( $bundle_term );
+		if ( $bundle_products && ! is_wp_error( $bundle_url ) ) {
+			echo '<section id="bundles" class="home-section home-sand"><div class="home-section-head"><h2>' . esc_html__( 'مجموعه محصولات', 'pousta' ) . '</h2>';
+			printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( $bundle_url ), esc_html__( 'مشاهده مجموعه‌ها', 'pousta' ) );
+			echo '</div><div class="home-new-layout"><div class="home-new-feature">';
+			pousta_home_cards( array_slice( $bundle_products, 0, 1 ) );
+			echo '</div>';
+			pousta_home_cards( array_slice( $bundle_products, 1, 4 ) );
+			echo '</div></section>';
+		}
+	}
 }
 pousta_home_terms( 'shop-by-ingredient', 'pa_active-ingredient', 'مواد مؤثر', 'pousta_ingredient' );
 if ( pousta_home_enabled( 'featured-brand' ) && ! empty( $merch['featured_brand'] ) && taxonomy_exists( 'product_brand' ) ) {
@@ -209,6 +220,9 @@ if ( pousta_home_enabled( 'featured-brand' ) && ! empty( $merch['featured_brand'
 		$brand_products = pousta_home_brand_products( $brand );
 		if ( ! is_wp_error( $pousta_link ) && $brand_products ) {
 			pousta_home_start( 'featured-brand', $brand->name, 'home-sand' );
+			if ( ! empty( $brand->description ) ) {
+				echo '<p>' . esc_html( wp_strip_all_tags( $brand->description ) ) . '</p>';
+			}
 			printf( '<a class="home-action" href="%s">%s</a>', esc_url( $pousta_link ), esc_html__( 'مشاهده محصولات برند', 'pousta' ) );
 			pousta_home_cards( array_slice( $brand_products, 0, 4 ) );
 			echo '</section>'; }

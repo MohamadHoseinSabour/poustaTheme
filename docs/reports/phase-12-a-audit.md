@@ -1,5 +1,9 @@
 # P12-A audit — working findings
 
+## P12-B1 correction 01 disposition
+
+P12-01/02 have further structural corrections: existing demo hero slides demonstrate configured labels, accent and secondary destination; category icons differentiate real terms; recent products, discovery panels and seasonal merchandising use native data. Taxonomy and budget previews are bounded to recent eligible products and link to the full catalog; an empty preview does not imply no catalog matches. The featured article and footer service links have clearer hierarchy. Reference/current evidence is private; reference remote images were blocked and some long mobile captures include the real fixed navigation. Independent visual acceptance and genuine photography remain open. P12-04 and earlier B2/B3, production integration, privacy, rights, shipping and accessibility gates remain unchanged.
+
 ## P12-B1 disposition
 
 - **P12-03 addressed for the shared card collision:** `template-parts/product/card.php`, `assets/css/shell.css` and `assets/css/home.css` separate variable/unavailable actions from prices; simple-product actions retain the reference's side-by-side form. Actual 360–1440 Edge samples found no price/action intersections; synthetic long-title/long-price stress is tested only in memory, never presented as real product content. Variable ranges can still wrap on narrow cards; B2 should review final currency presentation with actual catalog data.
