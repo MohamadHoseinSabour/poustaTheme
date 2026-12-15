@@ -33,6 +33,7 @@
 .woocommerce-checkout label { font-weight: 700; line-height: 1.7; }
 .woocommerce-checkout .woocommerce-checkout-review-order-table td, .woocommerce-checkout .woocommerce-checkout-review-order-table th { padding: 10px; }
 .woocommerce-checkout #customer_details .col-1, .woocommerce-checkout #customer_details .col-2 { float: none; width: 100%; }
+.woocommerce-checkout .select2-container--default .select2-selection--single .select2-selection__placeholder { color: #5c6352; }
 @media (min-width: 900px) {
   .woocommerce-checkout form.checkout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 12px 32px; align-items: start; }
   .woocommerce-checkout #customer_details { grid-row: span 2; }

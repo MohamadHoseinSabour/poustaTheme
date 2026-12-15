@@ -85,7 +85,7 @@ body.home main { padding-block-start: 10px; }
 .home-benefits svg { flex: 0 0 18px; color: var(--pousta-olive); }
 .home-section { margin-block: var(--pousta-section-gap); }
 .home-section.home-sand, .home-section.home-olive { margin-block: var(--pousta-chapter-gap); }
-.home-view-all { display: inline-block; margin-block-start: 10px; color: var(--pousta-olive-dark); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.home-view-all { display: inline-flex; align-items: center; min-height: 28px; padding-block: 4px; margin-block-start: 10px; color: var(--pousta-olive-dark); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 #categories .home-terms { gap: 18px; }
 #categories .home-terms a { width: 68px; display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; background: transparent; text-align: center; font-size: .72rem; }
 .home-term-image { width: 60px; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; border: 1px solid #e9e7df; border-radius: 50%; background: #fff; color: var(--pousta-olive-dark); }
@@ -155,9 +155,9 @@ body.home main { padding-block-start: 10px; }
 #education-videos video { display:block; width:100%; max-width:960px; height:auto; border-radius:18px; }
 
 /* Section actions belong to the heading, not below an unrelated product rail. */
-.home-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-block-end: 18px; }
-.home-section-head h2 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.45rem); line-height: 1.5; }
-.home-section-head .home-view-all { margin: 0; flex-shrink: 0; font-size: .8rem; }
+.home-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; margin-block-end: 18px; }
+.home-section-head h2 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.45rem); line-height: 1.5; min-width: 0; }
+.home-section-head .home-view-all { margin: 0; flex-shrink: 0; max-width: 100%; font-size: .8rem; }
 .home-new-layout { display: grid; gap: 14px; }
 .home-new-feature .home-products { display: block; overflow: visible; padding: 0; }
 .home-new-description { margin: 10px 4px 0; color: #4c5942; font-size: .85rem; line-height: 1.8; }

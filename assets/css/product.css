@@ -37,6 +37,10 @@ body.single-product .woocommerce-tabs .panel { background: #fff; border-radius: 
 body.single-product div.product span.onsale { inset-inline-start: 12px; inset-inline-end: auto; top: 12px; background: #a95039; color: #fff; }
 body.single-product div.product p.stock.in-stock { color: #3b4729; }
 body.single-product form.cart .quantity label.screen-reader-text { position: static !important; clip: auto !important; clip-path: none !important; width: auto !important; height: auto !important; overflow: visible !important; display: block; font-size: .8rem; }
+@media (max-width: 479px) {
+  body.single-product .variations, body.single-product .variations tbody, body.single-product .variations tr, body.single-product .variations th, body.single-product .variations td { display: block; width: 100%; }
+  body.single-product .variations select { width: 100%; min-width: 0; }
+}
 @media (max-width: 767px) {
   body.single-product { scroll-padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
   body.single-product form.cart button, body.single-product form.cart input, body.single-product form.cart select { scroll-margin-block-end: calc(96px + env(safe-area-inset-bottom)); }

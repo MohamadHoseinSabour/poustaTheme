@@ -1,5 +1,13 @@
 # P12-A audit — working findings
 
+## P12-D final security, accessibility and integration acceptance disposition
+
+Owner conveyed independent acceptance of **P12-C** at checkpoint `151d7327a43bfec67186e34556235f22fce17f94` (CI push `49431222778`, PR `49431230043`); only P12-D is authorized. Full compatibility verification, checkout error/CLS diagnosis, accessibility fixes, regression results, final acceptance register (P0/P1/P2/Owner/Untested Compatibility), and preserved release blockers are recorded in `docs/reports/phase-12-d-acceptance.md` and `C:\Users\mmhhs\.codex\pousta-p12d-review-final.zip`.
+
+- **Remaining P12-C checkout findings resolved:** `errorsCount: 9` on `checkoutAuthLoopback` proved 100% caused by cross-port CORS rejection of WC core plugin fonts (`WooCommerce.woff2/.woff/.ttf` on `http://localhost` vs `http://localhost:<port>`); zero JS exceptions or HTTP 4xx/5xx occurred. Desktop CLS (`0.1471` / `0.0631` targeted) stems from dynamic `DIV#order_review` height changes on WC `update_order_review`, `persian-woocommerce` Select2 initialization, and `YekanBakh` font swap.
+- **Material accessibility fixes applied:** Darkened `.cart-count` background `#b65f45 -> #9e4c34` (`4.46 -> 5.74:1` in `assets/css/shell.css`); improved checkout Select2 placeholder contrast `#999 -> #5c6352` (`2.85:1 -> >=4.5:1` in `assets/css/checkout.css`); added mobile bottom-nav `scroll-padding-block-end` / `scroll-margin-block-end` (`assets/css/shell.css`) and raised `.skip-link` `z-index: 300` (`assets/css/base.css`); fixed `360px` `200%`-text horizontal overflow on `home` (`.home-section-head` wrap & `28px` `.home-view-all` height in `assets/css/home.css`) and variable `product` (stacked `.variations` rows below `480px` in `assets/css/product.css`).
+- **Security, privacy, caching & HPOS compatibility verified:** WP `7.2` / WC `10.5.4` HPOS enabled (`true`), matching WC template overrides, `pousta_home_cards(..., true)` eligibility parity, `Cache-Control: no-store, private` headers, local Apache HTTP `403` on VCS/docs/specs/tests/configs, and passing OTP, wishlist, routine, checkout ownership, and consultation security regressions (`users: 1`, `orders: 0` clean teardown). Keep all P0 shipping/payment/SMS/identity-key and P13/owner blockers open.
+
 ## P12-C performance and resource optimization disposition
 
 Owner conveyed independent acceptance of **P12-B3** at checkpoint `f7c6c9982631fd009798c512f54127d14ea686c9` (CI push `49420964595`, PR `49420970619`); only P12-C is authorized. Full comparable measurements, asset waterfalls, regression details and P13 server recommendations are recorded in `docs/reports/phase-12-c-performance.md` and `C:\Users\mmhhs\.codex\pousta-p12c-review-final.zip`.
