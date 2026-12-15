@@ -1,5 +1,9 @@
 # P12-A audit — working findings
 
+## P12 final closeout disposition
+
+Independent acceptance of **P12-C** (`151d7327a43bfec67186e34556235f22fce17f94`) and conditional **P12-D** acceptance (`933d4a22db4512297479452fdace7b3583803dd5`, CI push `49506914688`, PR `49506922178`) are recorded, and all three pre-merge checks passed without runtime changes (`docs/reports/phase-12-d-acceptance.md` Section 7): bounded HTML `409` cart-lock timeout recovery on both `pousta_routine_bootstrap` and `pousta_routine_add` (preserving cart, coupon, and exact `operation` ID across retry plus explicit Reset unlock), `390px` `[data-drawer="pousta-menu"]` keyboard open/focus-trap/Escape/focus-restoration, and `.skip-link` visual stacking (`elementFromPoint` = `A.skip-link` above header) + `#main-content` focus entry. Remaining documented limitations (full screen-reader audit, promo contrast over approved production media, production checkout/plugin testing, cold-start temporary `409`, alternative session handlers / Cart-Token compatibility) and all Section 15 release blockers remain open. Automated PR #13 edit/merge is unavailable (`gh` / GitHub token absent); `main` stays at `60d49475b9627f49e663d11cfb8d2250bafe891f` pending manual PR #13 ready/merge by the owner.
+
 ## P12-D final security, accessibility and integration acceptance disposition
 
 Owner conveyed independent acceptance of **P12-C** at checkpoint `151d7327a43bfec67186e34556235f22fce17f94` (CI push `49431222778`, PR `49431230043`); only P12-D is authorized. Full compatibility verification, checkout error/CLS diagnosis, accessibility fixes, regression results, final acceptance register (P0/P1/P2/Owner/Untested Compatibility), and preserved release blockers are recorded in `docs/reports/phase-12-d-acceptance.md` and `C:\Users\mmhhs\.codex\pousta-p12d-review-final.zip`.

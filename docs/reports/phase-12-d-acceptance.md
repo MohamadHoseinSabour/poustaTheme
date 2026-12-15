@@ -68,3 +68,24 @@ Remaining observed non-blocking accessibility notes (no full WCAG certification 
 - **Functional & Security runs:** `p09-phone.php` (18 cases), `p09-session-guard.php` (9 cases), `p09-legacy-matching.php` (7 cases), `p09-fake-guard.php`, `p09-wp-session-guard.php` (4 checks), `p09-otp-integration.php`, `p10c-core.php`, `p10d-security.php` (5 roles), `p11-rules.php` (26 checks), `p11b-cart-http.js`, `p11c-ui-regression.js`, `p10c-http.js`, `p09-http-integration.js`, and `p12c-regressions.js` (re-run after final CSS fixes) all exited `0`.
 - **Clean database state:** `users: 1` (`admin` only), `orders: 0`, zero disposable coupons, products, consultation rows or guest test sessions retained.
 - **Private review archive:** `C:\Users\mmhhs\.codex\pousta-p12d-review-final.zip` (excluded from Git).
+
+## 7. Pre-Merge Verification Closeout (Post-`933d4a2`)
+
+Independent acceptance of **P12-C** (`151d7327a43bfec67186e34556235f22fce17f94`, push `49431222778`, PR `49431230043`) and conditional acceptance of **P12-D** (`933d4a22db4512297479452fdace7b3583803dd5`, push `49506914688`, PR `49506922178`) are recorded. All three scoped pre-merge verification checks passed with no runtime code defects found:
+
+1. **Cart-lock HTTP 409 timeout recovery (isolated MySQL lock reproduction against live `admin-ajax.php`):**
+   - **Bootstrap HTML `409`:** Holding `routine-cart:<session>` via `pousta_otp_lock()` forced a real 3s `GET_LOCK` timeout returning HTML HTTP `409` (`سبد در حال پردازش است؛ دوباره تلاش کنید.`). Pre-existing cart item (`qty=1`) and coupon stayed intact; Add (`disabled=false`) and Reset (`visible=true`) remained operable.
+   - **`pousta_routine_add` HTML `409` + safe retry:** Triggering real HTML `409` after `operation` issuance (`53f7926b6b28aee702865d68758742ae`) left existing cart item/quantity/coupon untouched without adding the routine item; retrying Add reused the exact same `operation` ID (`53f7926b6b28aee702865d68758742ae`) and added the item exactly once (`qty=1`).
+   - **Explicit Reset recovery:** After HTML `409` on `pousta_routine_add`, clicking `سبد را بررسی کردم؛ بازنشانی روتین` unlocked controls (`disabled=false`), cleared slots and preserved cart contents/coupon.
+2. **Mobile menu drawer (`[data-drawer="pousta-menu"]` at `390px`):** Keyboard `Enter` opened `#pousta-menu` (`open=true`, `aria-expanded="true"`, labelled, focus inside), 20 `Tab` presses stayed trapped inside `#pousta-menu`, and `Escape` closed `#pousta-menu`, set `aria-expanded="false"`, and restored focus directly to `[data-drawer="pousta-menu"]`.
+3. **Skip link stacking & destination (`home@390`, `home@1280`, `shop@390`):** Focused `.skip-link` (`z-index: 300`) resolved via `document.elementFromPoint()` as the topmost visual element (`A.skip-link`) above `.site-header` (`headerTop=0`), confirming geometric overlap only (not visual occlusion). Pressing `Enter` activated `#main-content` and moved subsequent `Tab` focus inside `#main-content`.
+
+### Preserved Limitations and Release Blockers
+
+- Full screen-reader testing remains outstanding.
+- Promotional text contrast over images requires verification against approved production media.
+- Production checkout stability and native plugin compatibility require deployment testing.
+- Cold-start contention may still produce a safe temporary `409`.
+- Alternative session handlers and Cart-Token compatibility remain unverified.
+- All Section 15 production release blockers (shipping, real payment/callbacks/`order-pay`, live MeliPayamak, identity-key provisioning/backup/recovery, consultation privacy/retention, approved copy/media/font/video rights, server/cache config, unknown extensions, production verification) remain open.
+- **GitHub PR #13 merge limitation:** Authenticated GitHub CLI (`gh`) and API tokens (`GITHUB_TOKEN`, `GH_TOKEN`) are unavailable in this local environment; branch protection is preserved (`main` remains at `60d49475b9627f49e663d11cfb8d2250bafe891f`) and the owner must reconcile PR #13 description, mark ready, merge via normal PR workflow, and start P13 only after merge.
