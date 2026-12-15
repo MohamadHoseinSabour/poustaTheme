@@ -19,6 +19,31 @@
 .editorial-featured .editorial-card { background:#2a3520; color:#fffdf9; }
 .editorial-featured .editorial-card h2,.editorial-featured .editorial-card a { color:#fffdf9; }
 .editorial-featured .editorial-meta { color:#d7dec8; }
+.editorial-featured .editorial-card img { aspect-ratio: 16/9; max-height: 360px; }
+.editorial-featured .editorial-card > div { padding: clamp(18px, 3vw, 32px); }
+.editorial-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; max-width: 620px; align-items: center; }
+.editorial-search label { font-weight: 700; }
+.editorial-search label, .editorial-search a { grid-column: 1 / -1; }
+.editorial-search a { color: #354328; text-underline-offset: 3px; }
+.editorial-category-filter { border-block: 1px solid #d9ddcf; padding-block: 4px; }
+.editorial-category-filter summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: #354328; font-weight: 700; }
+.editorial-category-filter summary::before { content: '+'; font-size: 1.2rem; }
+.editorial-category-filter[open] summary::before { content: '−'; }
+.editorial-wrap > h1 { font-size: clamp(1.5rem, 3vw, 2.3rem); }
+.editorial-wrap > h1 { margin-block: 12px 4px; }
+.editorial-wrap > h1 + p { margin-block: 0 12px; }
+.editorial-chips { gap: 6px; margin-block: 12px; }
+.editorial-chips a { font-size: .875rem; padding: 6px 12px; }
+.editorial-wrap > img.wp-post-image { display: block; width: 100%; max-height: 440px; aspect-ratio: 16/9; object-fit: cover; border-radius: 20px; }
+.editorial-prose { max-width: 78ch; margin-inline: auto; line-height: 2.1; }
+.editorial-prose h2, .editorial-prose h3 { margin-block: 1.7em .6em; line-height: 1.5; }
+.editorial-prose figure { max-width: 100%; margin-inline: 0; }
+.editorial-toc { max-width: 78ch; margin-inline: auto; }
+.editorial-toc a { color: #354328; text-underline-offset: 3px; }
+@media(min-width:768px) {
+  .editorial-featured .editorial-card { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+  .editorial-featured .editorial-card img { height: 100%; max-height: 360px; }
+}
 .editorial-chips a[aria-current="page"] { background:#55643c; color:#fff; }
 .editorial-toc { background:#e7ebd9; border-radius:18px; padding:18px 24px; margin-block:20px; }
 .editorial-toc h2 { font-size:1.1rem; }

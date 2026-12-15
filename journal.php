@@ -50,8 +50,12 @@ $tags       = get_tags(
 		<?php
 		if ( $journal_tag ) :
 			?>
-		<input type="hidden" name="journal_tag" value="<?php echo esc_attr( $journal_tag ); ?>"><?php endif; ?><label for="journal-search"><?php esc_html_e( 'جستجو در مقالات', 'pousta' ); ?></label><input id="journal-search" name="journal_search" type="search" maxlength="120" value="<?php echo esc_attr( $journal_search ); ?>"><button type="submit"><?php esc_html_e( 'جستجو', 'pousta' ); ?></button><a href="<?php echo esc_url( pousta_journal_url() ); ?>"><?php esc_html_e( 'پاک کردن فیلترها', 'pousta' ); ?></a></form>
-	<nav class="editorial-chips" aria-label="<?php esc_attr_e( 'دسته‌های نوشته', 'pousta' ); ?>"><a href="<?php echo esc_url( pousta_journal_url() ); ?>"><?php esc_html_e( 'همه نوشته‌ها', 'pousta' ); ?></a>
+		<input type="hidden" name="journal_tag" value="<?php echo esc_attr( $journal_tag ); ?>"><?php endif; ?><label for="journal-search"><?php esc_html_e( 'جستجو در مقالات', 'pousta' ); ?></label><input id="journal-search" name="journal_search" type="search" maxlength="120" value="<?php echo esc_attr( $journal_search ); ?>"><button type="submit"><?php esc_html_e( 'جستجو', 'pousta' ); ?></button>
+		<?php
+		if ( $journal_search || $journal_category || $journal_tag ) :
+			?>
+			<a href="<?php echo esc_url( pousta_journal_url() ); ?>"><?php esc_html_e( 'پاک کردن فیلترها', 'pousta' ); ?></a><?php endif; ?></form>
+	<details class="editorial-category-filter" <?php echo $journal_category ? 'open' : ''; ?>><summary><?php esc_html_e( 'دسته‌های نوشته', 'pousta' ); ?></summary><nav class="editorial-chips" aria-label="<?php esc_attr_e( 'دسته‌های نوشته', 'pousta' ); ?>"><a href="<?php echo esc_url( pousta_journal_url() ); ?>"><?php esc_html_e( 'همه نوشته‌ها', 'pousta' ); ?></a>
 	<?php
 	foreach ( $categories as $journal_term ) :
 		?>
@@ -69,23 +73,26 @@ $tags       = get_tags(
 			)
 		);
 		?>
-			"><?php echo esc_html( $journal_term->name ); ?></a><?php endforeach; ?></nav>
+				"><?php echo esc_html( $journal_term->name ); ?></a><?php endforeach; ?></nav></details>
 	<p><?php echo esc_html( sprintf( /* translators: %s: number of matching articles. */ __( '%s نوشته', 'pousta' ), number_format_i18n( $query->found_posts ) ) ); ?></p>
 	<?php
 	if ( $query->have_posts() ) :
 		?>
-		<?php if ( 1 === $journal_page && '' === $journal_search && ! is_category() && ! is_tag() && ! $journal_category && ! $journal_tag ) : ?>
+		<?php $show_featured = 1 === $journal_page && '' === $journal_search && ! is_category() && ! is_tag() && ! $journal_category && ! $journal_tag; ?>
+		<?php if ( $show_featured ) : ?>
 			<section class="editorial-featured"><h2><?php esc_html_e( 'نوشته برگزیده', 'pousta' ); ?></h2><?php pousta_editorial_card( $query->posts[0] ); ?></section>
 		<?php endif; ?>
+		<?php if ( count( $query->posts ) > ( $show_featured ? 1 : 0 ) ) : ?>
 		<h2><?php esc_html_e( 'تازه‌ترین نوشته‌ها', 'pousta' ); ?></h2>
 		<div class="editorial-grid">
-		<?php
-		foreach ( $query->posts as $journal_index => $journal_post ) {
-			if ( 0 === $journal_index && 1 === $journal_page && '' === $journal_search && ! is_category() && ! is_tag() && ! $journal_category && ! $journal_tag ) {
-				continue; }
+			<?php
+			foreach ( $query->posts as $journal_index => $journal_post ) {
+				if ( 0 === $journal_index && $show_featured ) {
+					continue; }
 				pousta_editorial_card( $journal_post ); }
-		?>
+			?>
 </div>
+		<?php endif; ?>
 		<?php
 		echo wp_kses_post(
 			paginate_links(

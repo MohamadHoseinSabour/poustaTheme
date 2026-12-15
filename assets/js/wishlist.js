@@ -52,6 +52,7 @@
 		}
 		const result = await call( config.base + '/products', { ids: items }, false );
 		containers.forEach( ( container ) => { container.innerHTML = result.products.map( ( product ) => product.html ).join( '' ); } );
+		document.dispatchEvent( new Event( 'pousta:cards-added' ) );
 		message( notice || ( result.products.length < items.length ? 'بعضی محصولات دیگر در دسترس نیستند.' : '' ) );
 		controls();
 	}

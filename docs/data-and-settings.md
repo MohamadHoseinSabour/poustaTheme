@@ -1,5 +1,7 @@
 # P01 proposed settings dictionary — draft
 
+P12-B1 hero slides retain their existing image, heading, body, primary CTA and URL. Optional `eyebrow`, `accent` (an exact substring of the heading), `photo_label`, `secondary_cta` and `secondary_url` can be set per slide; empty fields render no invented text or link. Secondary URLs use the existing bounded native sanitization. Existing slide values are not modified automatically.
+
 ## P03 native catalog starter (in progress)
 
 Native WC `product_brand` is reused. The private development site initially had no global attributes and only its default category. Explicit setup uses WC attribute APIs and WP term APIs, never product assignment or deletion. Created attributes may require a subsequent request before their taxonomies can accept terms. A same-name/different-slug term, differing label, incompatible attribute type or API error is surfaced; existing values are not overwritten. Empty or missing terms mean unknown, not a claim of suitability.

@@ -25,3 +25,15 @@
 .pousta-catalog-page nav.woocommerce-pagination ul li span.current { color: #fff; background: var(--pousta-olive-dark); }
 .pousta-catalog-page .woocommerce-ordering label { margin-inline-end: 8px; }
 .catalog-filter-button { border-radius: 30px; }
+.catalog-filter-form { padding-block: 18px; gap: 12px; }
+.catalog-filter-form label:not(.catalog-stock) { margin-block-start: 8px; color: var(--pousta-header); font-size: .9rem; }
+.catalog-filter-form select, .catalog-filter-form input:not([type="checkbox"]) { min-height: 48px; padding: 10px 12px; border: 1px solid #cbd2be; border-radius: 14px; background: #fff; color: var(--pousta-ink); font: inherit; }
+.catalog-filter-form .catalog-stock { border-block: 1px solid #e9e7df; padding-block: 8px; }
+.catalog-filter-form .catalog-apply { border-radius: 999px; font-weight: 700; }
+.catalog-filter-form a { color: var(--pousta-olive-dark); font-weight: 700; text-align: center; }
+.catalog-active { padding: 10px 14px; border-radius: 14px; background: var(--pousta-olive-light); color: var(--pousta-olive-dark); line-height: 1.7; }
+.pousta-catalog-page .woocommerce-ordering select { min-height: 44px; max-width: 100%; border: 1px solid #d6d8ca; border-radius: 12px; background: #fff; padding: 8px; font: inherit; }
+.pousta-catalog-page nav.woocommerce-pagination ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; border: 0; }
+.pousta-catalog-page nav.woocommerce-pagination ul li { border: 0; }
+.pousta-catalog-page nav.woocommerce-pagination ul li a, .pousta-catalog-page nav.woocommerce-pagination ul li span { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 12px; }
+@media (max-width: 767px) { .catalog-heading { margin-block: 12px; padding: 14px; } .catalog-heading h1 { margin-block: 4px; } .catalog-intro { margin-block-end: 6px; } }

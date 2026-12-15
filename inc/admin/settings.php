@@ -129,14 +129,19 @@ function pousta_settings_schema() {
 					'اسلایدها',
 					6,
 					array(
-						'enabled' => $toggle( 'فعال' ),
-						'desktop' => $image( 'تصویر دسکتاپ' ),
-						'mobile'  => $image( 'تصویر موبایل' ),
-						'alt'     => $text( 'متن جایگزین', 160 ),
-						'heading' => $text( 'عنوان' ),
-						'body'    => $area( 'متن', 240 ),
-						'cta'     => $text( 'متن دکمه', 50 ),
-						'url'     => $url( 'نشانی مقصد' ),
+						'enabled'       => $toggle( 'فعال' ),
+						'desktop'       => $image( 'تصویر دسکتاپ' ),
+						'mobile'        => $image( 'تصویر موبایل' ),
+						'alt'           => $text( 'متن جایگزین', 160 ),
+						'eyebrow'       => $text( 'برچسب کوتاه بالای عنوان', 80 ),
+						'accent'        => $text( 'بخش تأکیدی عنوان', 80 ),
+						'photo_label'   => $text( 'برچسب روی تصویر', 80 ),
+						'heading'       => $text( 'عنوان' ),
+						'body'          => $area( 'متن', 240 ),
+						'cta'           => $text( 'متن دکمه', 50 ),
+						'url'           => $url( 'نشانی مقصد' ),
+						'secondary_cta' => $text( 'متن دکمه دوم', 50 ),
+						'secondary_url' => $url( 'نشانی دکمه دوم' ),
 					)
 				),
 			),
@@ -290,8 +295,8 @@ function pousta_settings_schema() {
  * @return array Saved settings.
  */
 function pousta_get_settings( $group ) {
-	$schema = pousta_settings_schema();
-	if ( ! isset( $schema[ $group ] ) ) {
+	static $groups = array( 'identity', 'announcement', 'hero', 'promotion', 'merchandising', 'media', 'contact', 'homepage', 'footer', 'faq', 'sections', 'chat' );
+	if ( ! in_array( $group, $groups, true ) ) {
 		return array(); }
 	$value = get_option( 'pousta_' . $group, array() );
 	$value = is_array( $value ) ? $value : array();

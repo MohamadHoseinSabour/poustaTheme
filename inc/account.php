@@ -87,12 +87,107 @@ function pousta_account_menu_labels( $items ) {
 }
 add_filter( 'woocommerce_account_menu_items', 'pousta_account_menu_labels' );
 
-/** Welcome customers without displaying a generated login identifier. */
+/** Render a reference-aligned dashboard greeting, summary and native shortcut tiles. */
 function pousta_account_dashboard() {
-	$user = wp_get_current_user();
-	$name = trim( $user->first_name );
-	printf( '<h2>%s</h2>', esc_html( $name ? sprintf( /* translators: %s: customer first name. */ __( '%s، خوش آمدید', 'pousta' ), $name ) : __( 'به حساب کاربری خود خوش آمدید', 'pousta' ) ) );
-	echo '<p>' . esc_html__( 'از اینجا می‌توانید سفارش‌ها، آدرس‌ها و اطلاعات حساب خود را مدیریت کنید.', 'pousta' ) . '</p>';
+	$user      = wp_get_current_user();
+	$full_name = trim( $user->first_name . ' ' . $user->last_name );
+	$display   = '' !== $full_name ? $full_name : ( 0 !== strpos( (string) $user->display_name, 'pousta_' ) ? trim( (string) $user->display_name ) : '' );
+	$initials  = '';
+	if ( '' !== $display ) {
+		$words = preg_split( '/\s+/u', $display, -1, PREG_SPLIT_NO_EMPTY );
+		if ( is_array( $words ) ) {
+			$letters = array();
+			foreach ( array_slice( $words, 0, 2 ) as $word ) {
+				$letters[] = function_exists( 'mb_substr' ) ? mb_substr( $word, 0, 1, 'UTF-8' ) : substr( $word, 0, 1 );
+			}
+			$initials = implode( ' ', array_filter( $letters ) );
+		}
+	}
+	$account_url = pousta_wc_page_url( 'myaccount' );
+	$logout_url  = function_exists( 'wc_logout_url' ) ? wc_logout_url( $account_url ? $account_url : home_url( '/' ) ) : wp_logout_url( home_url( '/' ) );
+	$email       = is_email( $user->user_email ) ? $user->user_email : '';
+	$subtitle    = $email ? $email . ' · ' . __( 'حساب کاربری پوستا', 'pousta' ) : __( 'حساب کاربری پوستا', 'pousta' );
+
+	echo '<section class="pousta-account-hero" aria-labelledby="pousta-account-greeting">';
+	echo '<div class="pousta-account-hero-main"><span class="pousta-account-avatar" aria-hidden="true">';
+	if ( '' !== $initials ) {
+		echo '<span data-pousta-account-identity>' . esc_html( $initials ) . '</span>';
+	} else {
+		pousta_icon( 'user' );
+	}
+	echo '</span><div class="pousta-account-hero-copy" data-pousta-account-identity>';
+	printf(
+		'<h2 id="pousta-account-greeting">%s</h2>',
+		esc_html(
+			'' !== $display
+				? sprintf( /* translators: %s: customer display name. */ __( 'سلام %s', 'pousta' ), $display )
+				: __( 'به حساب کاربری خود خوش آمدید', 'pousta' )
+		)
+	);
+	echo '<p class="pousta-account-hero-sub">' . esc_html( $subtitle ) . '</p></div></div>';
+	printf(
+		'<a class="pousta-account-logout" href="%s" aria-label="%s">%s</a>',
+		esc_url( $logout_url ),
+		esc_attr__( 'خروج از حساب کاربری', 'pousta' ),
+		esc_html__( 'خروج', 'pousta' )
+	);
+	echo '</section>';
+
+	echo '<div class="pousta-account-intro"><p>';
+	esc_html_e( 'از پیشخوان حساب کاربری خود می‌توانید سفارش‌های اخیر، آدرس‌های صورتحساب و ارسال، اطلاعات حساب و علاقه‌مندی‌ها را مدیریت کنید.', 'pousta' );
+	echo '</p></div>';
+
+	if ( ! function_exists( 'wc_get_account_endpoint_url' ) ) {
+		return;
+	}
+	$orders_count = function_exists( 'wc_get_customer_order_count' ) ? (int) wc_get_customer_order_count( $user->ID ) : 0;
+	$orders_meta  = $orders_count > 0
+		? sprintf( /* translators: %s: order count. */ __( '%s سفارش ثبت‌شده', 'pousta' ), number_format_i18n( $orders_count ) )
+		: __( 'مشاهده وضعیت سفارش‌ها', 'pousta' );
+	$address_meta = function_exists( 'wc_shipping_enabled' ) && wc_shipping_enabled()
+		? __( 'صورتحساب و حمل‌ونقل', 'pousta' )
+		: __( 'نشانی صورتحساب', 'pousta' );
+	$saved        = get_user_meta( $user->ID, '_pousta_wishlist', true );
+	$wish_meta    = __( 'مشاهده محصولات برگزیده', 'pousta' );
+	if ( is_array( $saved ) && $saved && count( $saved ) <= 20 && function_exists( 'pousta_wishlist_product_valid' ) ) {
+		$wish_count = count( array_filter( $saved, 'pousta_wishlist_product_valid' ) );
+		if ( $wish_count > 0 ) {
+			$wish_meta = sprintf( /* translators: %s: saved wishlist item count. */ __( '%s محصول ذخیره‌شده', 'pousta' ), number_format_i18n( $wish_count ) );
+		}
+	}
+
+	$tiles = array(
+		array(
+			'url'   => wc_get_account_endpoint_url( 'orders' ),
+			'title' => __( 'سفارش‌های من', 'pousta' ),
+			'meta'  => $orders_meta,
+		),
+		array(
+			'url'   => wc_get_account_endpoint_url( 'edit-address' ),
+			'title' => __( 'آدرس‌های ثبت‌شده', 'pousta' ),
+			'meta'  => $address_meta,
+		),
+		array(
+			'url'   => wc_get_account_endpoint_url( 'edit-account' ),
+			'title' => __( 'اطلاعات حساب', 'pousta' ),
+			'meta'  => __( 'ویرایش نام و ایمیل', 'pousta' ),
+		),
+		array(
+			'url'   => wc_get_account_endpoint_url( 'pousta-wishlist' ),
+			'title' => __( 'علاقه‌مندی‌ها', 'pousta' ),
+			'meta'  => $wish_meta,
+		),
+	);
+	echo '<div class="pousta-account-tiles">';
+	foreach ( $tiles as $tile ) {
+		printf(
+			'<a class="pousta-account-tile" href="%s"><strong>%s</strong><span>%s</span></a>',
+			esc_url( $tile['url'] ),
+			esc_html( $tile['title'] ),
+			esc_html( $tile['meta'] )
+		);
+	}
+	echo '</div>';
 }
 
 /** Block native customer account mutations before WooCommerce processes them. */
@@ -137,7 +232,16 @@ function pousta_account_assets() {
 	}
 	$version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-account', get_template_directory_uri() . '/assets/css/account.css', array( 'pousta-shell' ), $version );
-	wp_enqueue_script( 'pousta-account', get_template_directory_uri() . '/assets/js/account.js', array(), $version, true );
+	wp_enqueue_script(
+		'pousta-account',
+		get_template_directory_uri() . '/assets/js/account.js',
+		array(),
+		$version,
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
 	$config = array(
 		'base'  => esc_url_raw( rest_url( 'pousta/v1/otp/' ) ),
 		'nonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',

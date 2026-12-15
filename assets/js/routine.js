@@ -22,7 +22,8 @@
     const parts = value.toFixed(Number(form.dataset.decimals)).split('.');
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, form.dataset.thousand);
     const amount = parts.join(form.dataset.decimal);
-    return form.dataset.format.replace('%1$s', form.dataset.currency).replace('%2$s', amount);
+    const format = form.dataset.format.replace(/(%[12]\$s)(?=%[12]\$s)/g, '$1\u00a0');
+    return format.replace('%1$s', `\u2068${form.dataset.currency}\u2069`).replace('%2$s', `\u2068${amount}\u2069`);
   };
   document.addEventListener('pousta:routine-preferences', (event) => {
     const data = event.detail;
@@ -57,7 +58,14 @@
       let pendingPreferences = null;
       let inFlight = false;
       let previousPeriod = '';
+      let periodGroup;
+      let add;
       const total = node('p');
+      const jump = node('button', 'رفتن به جمع و افزودن به سبد');
+      jump.type = 'button'; jump.className = 'routine-jump';
+      jump.addEventListener('click', () => { if (add) (add.disabled ? total : add).focus(); });
+      total.tabIndex = -1;
+      results.append(jump);
       const refresh = () => {
         const unique = new Map();
         selected.forEach((entry) => {
@@ -69,17 +77,18 @@
         });
         const sum = [...unique.values()].reduce((amount, item) => amount + item.price * item.qty, 0);
         total.textContent = `جمع تقریبی محصولات انتخابی: ${money(sum)}؛ هزینهٔ ارسال، مالیات و تخفیف در سبد محاسبه می‌شود.`;
+        if (add && !cartPending) add.disabled = unique.size === 0;
       };
       data.slots.forEach((slot) => {
-        if (slot.period !== previousPeriod) { results.append(node('h3', slot.period === 'am' ? 'روتین صبح' : 'روتین شب')); previousPeriod = slot.period; }
+        if (slot.period !== previousPeriod) { periodGroup = node('div'); periodGroup.className = `routine-period routine-period--${slot.period}`; periodGroup.append(node('h3', slot.period === 'am' ? 'روتین صبح' : 'روتین شب')); results.append(periodGroup); previousPeriod = slot.period; }
         const panel = node('section'); panel.className = 'routine-slot';
         panel.append(node('h4', labels[slot.slot]));
-        if (!slot.items.length) { panel.append(node('p', 'محصول مناسب با مشخصات و بودجهٔ انتخابی پیدا نشد؛ این مرحله خالی می‌ماند.')); results.append(panel); return; }
+        if (!slot.items.length) { panel.append(node('p', 'محصول مناسب با مشخصات و بودجهٔ انتخابی پیدا نشد؛ این مرحله خالی می‌ماند.')); periodGroup.append(panel); return; }
         const selectLabel = node('label', 'انتخاب محصول');
         const select = node('select');
         slot.items.forEach((item, index) => { const option = node('option', item.name); option.value = String(index); select.append(option); });
         selectLabel.append(select); panel.append(selectLabel);
-        const detail = node('div'); panel.append(detail);
+        const detail = node('div'); detail.className = 'routine-product'; panel.append(detail);
         const enabledLabel = node('label'); const enabled = node('input'); enabled.type = 'checkbox'; enabled.checked = true;
         enabledLabel.append(enabled, document.createTextNode(' انتخاب این محصول')); panel.append(enabledLabel);
         const quantityLabel = node('label', 'تعداد'); const quantity = node('input'); quantity.type = 'number'; quantity.min = '1'; quantity.max = '20'; quantity.value = '1'; quantityLabel.append(quantity); panel.append(quantityLabel);
@@ -88,21 +97,29 @@
         const displayItem = () => {
           const item = slot.items[Number(select.value)]; entry.item = item;
           detail.replaceChildren();
+          detail.classList.toggle('routine-product--no-image', !item.image);
           if (item.image) { const img = node('img'); img.src = item.image; img.alt = ''; detail.append(img); }
           const link = node('a', item.name); link.href = item.url; detail.append(link, node('p', item.reason));
-          const variationLabel = node('label', item.choices.length > 1 || item.choices[0].id ? 'انتخاب تنوع' : 'محصول');
+          const price = node('strong'); price.className = 'routine-price'; detail.append(price);
+          if (item.choices.length === 1 && !item.choices[0].id) {
+            entry.choice = item.choices[0]; price.textContent = entry.choice.price_text;
+            quantity.max = String(Math.min(item.max, entry.choice.max || 20));
+            if (Number(quantity.value) > Number(quantity.max)) quantity.value = quantity.max;
+            refresh(); return;
+          }
+          const variationLabel = node('label', 'انتخاب تنوع');
           const variation = node('select');
           item.choices.forEach((choice, index) => { const option = node('option', `${choice.label || item.name} — ${choice.price_text}`); option.value = String(index); variation.append(option); });
           variationLabel.append(variation); detail.append(variationLabel);
-          const setChoice = () => { entry.choice = item.choices[Number(variation.value)]; quantity.max = String(Math.min(item.max, entry.choice.max || 20)); if (Number(quantity.value) > Number(quantity.max)) quantity.value = quantity.max; refresh(); };
+          const setChoice = () => { entry.choice = item.choices[Number(variation.value)]; price.textContent = entry.choice.price_text; quantity.max = String(Math.min(item.max, entry.choice.max || 20)); if (Number(quantity.value) > Number(quantity.max)) quantity.value = quantity.max; refresh(); };
           variation.addEventListener('change', setChoice); setChoice();
         };
         select.addEventListener('change', displayItem); enabled.addEventListener('change', refresh); quantity.addEventListener('input', refresh);
-        displayItem(); results.append(panel);
+        displayItem(); periodGroup.append(panel);
       });
-      results.append(total);
-      const add = node('button', 'افزودن انتخاب‌ها به سبد خرید'); add.type = 'button';
-      const status = node('p'); status.setAttribute('role', 'status');
+      const summary = node('div'); summary.className = 'routine-summary'; summary.append(total);
+      add = node('button', 'افزودن انتخاب‌ها به سبد خرید'); add.type = 'button';
+      const status = node('div'); status.className = 'routine-status'; status.setAttribute('role', 'status');
       const cartLink = node('a', 'مشاهده سبد خرید'); cartLink.href = form.dataset.cart;
       const reset = node('button', 'سبد را بررسی کردم؛ بازنشانی روتین'); reset.type = 'button'; reset.hidden = true;
       const close = node('button', 'ادامه خرید'); close.type = 'button';
@@ -148,15 +165,18 @@
           }
           let successes = 0;
           result.items.forEach((outcome, index) => { if (outcome.ok && batch[index]) { successes += 1; batch[index].entries.forEach((entry) => { entry.enabled.checked = false; entry.enabled.dataset.routineCompleted = '1'; }); } });
-          const descriptions = result.items.map((outcome, index) => `${batch[index]?.entries[0]?.item.name || 'محصول'}: ${outcome.message}`).join('؛ ');
-          status.textContent = `${successes} از ${batch.length} محصول افزوده شد. ${descriptions} ${successes < batch.length ? 'موارد ناموفق را بررسی و دوباره تلاش کنید.' : ''}`;
+          const heading = node('p', `${successes} از ${batch.length} محصول افزوده شد.`);
+          const details = node('ul');
+          result.items.forEach((outcome, index) => details.append(node('li', `${batch[index]?.entries[0]?.item.name || 'محصول'}: ${outcome.message}`)));
+          status.replaceChildren(heading, details);
+          if (successes < batch.length) status.append(node('p', 'موارد ناموفق را بررسی و دوباره تلاش کنید.'));
           const mini = document.querySelector('[data-routine-minicart]'); if (mini) mini.innerHTML = result.mini_cart;
           const cartButton = document.querySelector('.shell-cart');
           if (cartButton) { let badge = cartButton.querySelector('.cart-count'); if (!badge) { badge = node('span'); badge.className = 'cart-count'; cartButton.append(badge); } badge.textContent = new Intl.NumberFormat('fa-IR').format(result.count); badge.hidden = !result.count; }
           operation = null; token = null; pendingBatch = null; pendingPreferences = null; cartPending = false; reset.hidden = !queuedPreferences; lockControls(false); refresh();
-          if (queuedPreferences) status.textContent += ' انتخاب جدید آزمون آماده است؛ پس از بررسی نتیجه، روتین را بازنشانی کنید.';
+          if (queuedPreferences) status.append(node('p', 'انتخاب جدید آزمون آماده است؛ پس از بررسی نتیجه، روتین را بازنشانی کنید.'));
         } catch (error) { status.textContent = 'نتیجه دریافت نشد؛ برای دریافت نتیجهٔ همان درخواست دوباره تلاش کنید یا سبد را بررسی و روتین را بازنشانی کنید.'; reset.hidden = false; if (!operation) { cartPending = false; lockControls(false); } }
-        finally { inFlight = false; add.disabled = false; }
+        finally { inFlight = false; add.disabled = !pendingBatch && !selected.some((entry) => entry.enabled.checked); }
       });
       reset.addEventListener('click', () => {
         if (inFlight) return;
@@ -165,7 +185,8 @@
         if (queuedPreferences) { const queued = queuedPreferences; queuedPreferences = null; applyPreferences(queued); }
         else { version += 1; results.replaceChildren(); }
       });
-      results.append(node('p', 'محصول مشترک صبح و شب یک بار با بیشترین تعداد انتخاب‌شده افزوده می‌شود.'), add, status, cartLink, reset, close);
+      summary.append(add, cartLink);
+      results.append(node('p', 'محصول مشترک صبح و شب یک بار با بیشترین تعداد انتخاب‌شده افزوده می‌شود.'), summary, status, reset, close);
       refresh();
     } catch (error) { if (error.name !== 'AbortError' && version === thisVersion) results.textContent = 'دریافت روتین ممکن نشد. دوباره تلاش کنید.'; }
   });

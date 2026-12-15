@@ -45,10 +45,27 @@ $pousta_account = pousta_wc_page_url( 'myaccount' );
 		if ( get_privacy_policy_url() ) :
 			?>
 			<a href="<?php echo esc_url( get_privacy_policy_url() ); ?>"><?php esc_html_e( 'حریم خصوصی', 'pousta' ); ?></a><?php endif; ?>
-			<?php
-			if ( $pousta_account ) :
-				?>
-			<a href="<?php echo esc_url( $pousta_account ); ?>"><?php esc_html_e( 'حساب کاربری', 'pousta' ); ?></a><?php endif; ?></section>
+		</section>
+		<section><h2><?php esc_html_e( 'خدمات مشتریان', 'pousta' ); ?></h2>
+		<?php if ( $pousta_account ) : ?>
+			<a href="<?php echo esc_url( $pousta_account ); ?>"><?php esc_html_e( 'حساب کاربری', 'pousta' ); ?></a>
+		<?php endif; ?>
+		<?php if ( pousta_about_url() ) : ?>
+			<a href="<?php echo esc_url( pousta_about_url() . '#consultation' ); ?>"><?php esc_html_e( 'درخواست مشاوره', 'pousta' ); ?></a>
+		<?php endif; ?>
+		<?php $pousta_faq = pousta_get_settings( 'faq' ); ?>
+		<?php
+		$pousta_faq_items = ! empty( $pousta_faq['items'] ) && is_array( $pousta_faq['items'] ) ? array_filter(
+			$pousta_faq['items'],
+			static function ( $item ) {
+				return ! empty( $item['question'] ) && ! empty( $item['answer'] );
+			}
+		) : array();
+		?>
+		<?php if ( pousta_home_enabled( 'faq' ) && $pousta_faq_items ) : ?>
+			<a href="<?php echo esc_url( home_url( '/#faq' ) ); ?>"><?php esc_html_e( 'پرسش‌های متداول', 'pousta' ); ?></a>
+		<?php endif; ?>
+		</section>
 		<?php
 		if ( ! empty( $pousta_contact['phone'] ) || ! empty( $pousta_contact['hours'] ) || ! empty( $pousta_contact['address'] ) ) :
 			?>

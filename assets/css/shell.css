@@ -20,7 +20,7 @@ html { scrollbar-gutter: stable; }
 .site-footer :focus-visible { outline-color: #fff; }
 .site-header .shell-search :focus-visible { outline-color: #3b4729; }
 .wc-block-components-notice-banner:focus-visible { outline: 3px solid #55643c; outline-offset: 3px; }
-.cart-count { position: absolute; top: -5px; inset-inline-end: -5px; border-radius: 50%; background: #b65f45; color: #fff; font-size: .7rem; min-width: 20px; line-height: 20px; text-align: center; }
+.cart-count { position: absolute; top: -5px; inset-inline-end: -5px; border-radius: 50%; background: #9e4c34; color: #fff; font-size: .7rem; min-width: 20px; line-height: 20px; text-align: center; }
 .shell-navigation { display: flex; flex-direction: row; align-items: center; gap: 8px; margin-block-start: 12px; }
 .shell-search { display: flex; align-items: center; flex: 1; min-width: 0; background: #fffdf8; color: #3b4729; border-radius: 14px; padding-inline: 8px; }
 .shell-search-label { flex: none; font-size: .75rem; padding-inline: 4px; white-space: nowrap; }
@@ -33,6 +33,7 @@ html { scrollbar-gutter: stable; }
 .site-footer a { color: #fff; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 .footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-block: 20px; }
+@media (max-width: 767px) { .footer-columns section:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .footer-columns h2 { font-size: .95rem; margin: 0 0 12px; }
 .footer-columns a { display: block; padding-block: 4px; }
 .footer-columns p { margin: 6px 0; }
@@ -62,7 +63,12 @@ html { scrollbar-gutter: stable; }
 .pousta-drawer .woocommerce-mini-cart-item img { width: 58px; height: 70px; object-fit: cover; float: inline-start; margin-inline-end: 12px; }
 .pousta-drawer .remove { font-size: 1.3rem; margin-inline-end: 8px; }
 .pousta-drawer .buttons a { display: inline-block; background: var(--pousta-olive); color: #fff; padding: 10px 18px; border-radius: 12px; margin-inline-end: 5px; text-decoration: none; }
-.pousta-card { min-width: 0; display: flex; flex-direction: column; gap: 10px; background: #fff; border-radius: 18px; padding: 10px; border: 1px solid #e9e7df; }
+.pousta-drawer .woocommerce-mini-cart-item { border: 1px solid #e9e7df; border-radius: 16px; background: #fff; margin-block: 10px; padding: 12px; line-height: 1.7; }
+.pousta-drawer .woocommerce-mini-cart-item a:not(.remove) { color: var(--pousta-ink); font-weight: 700; overflow-wrap: anywhere; text-decoration: none; }
+.pousta-drawer .woocommerce-mini-cart-item img { border-radius: 10px; }
+.pousta-drawer .woocommerce-mini-cart__total { display: flex; justify-content: space-between; gap: 10px; padding-block: 14px; border-block: 1px solid #e9e7df; }
+.pousta-drawer .woocommerce-mini-cart .remove { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
+.pousta-card { min-width: 0; display: flex; flex-direction: column; gap: 8px; background: #fff; color: var(--pousta-ink); border-radius: 18px; padding: 10px; border: 1px solid #e9e7df; }
 .card-media { position: relative; overflow: hidden; border-radius: 14px; background: #f5f2e9; }
 .card-image { display: grid; place-items: center; aspect-ratio: 4 / 5; text-decoration: none; }
 .card-image img { width: 100%; height: 100%; object-fit: cover; }
@@ -70,16 +76,20 @@ html { scrollbar-gutter: stable; }
 .card-sale { position: absolute; top: 10px; inset-inline-end: 10px; background: #a95039; color: #fff; padding: 3px 10px; border-radius: 20px; font-size: .75rem; }
 .card-wish { position: absolute; top: 10px; inset-inline-start: 10px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: #fff; color: #65705a; border-radius: 50%; padding: 7px; }
 .card-copy { flex: 1; }
-.card-copy h2, .card-copy h3 { font-size: .95rem; margin: 4px 0; }
+.card-copy h2, .card-copy h3 { font-size: .8125rem; line-height: 1.65; margin: 4px 0; overflow-wrap: anywhere; }
 .card-copy a { color: inherit; text-decoration: none; }
 .card-brand, .card-unavailable, .pousta-credit { font-size: .72rem; color: #5a6052; }
 .pousta-credit { overflow-wrap: anywhere; }
-.card-bottom { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px; }
-.card-price { flex: 1 1 110px; min-width: 0; direction: rtl; font-weight: 700; }
-.card-price .amount { white-space: nowrap; unicode-bidi: isolate; }
+.card-bottom { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; margin-block-start: auto; }
+.pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr) 44px; align-items: end; }
+.pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr); }
+.card-price { min-width: 0; direction: rtl; font-weight: 700; line-height: 1.6; overflow-x: auto; }
+.card-price[tabindex="0"]:focus-visible { outline: 3px solid var(--pousta-olive-dark); outline-offset: 2px; }
+.card-price .amount { display: inline-block; white-space: nowrap; overflow-wrap: normal; unicode-bidi: isolate; }
+.card-price .woocommerce-Price-currencySymbol { margin-inline-start: .2em; unicode-bidi: isolate; }
 .card-price del { display: block; opacity: .65; font-size: .75rem; font-weight: 400; }
-.card-add { display: grid; place-items: center; flex: 0 0 44px; height: 44px; background: var(--pousta-olive); color: #fff; border-radius: 50%; }
-.card-options { font-size: .8rem; white-space: nowrap; }
+.card-add { display: grid; place-items: center; width: 44px; height: 44px; background: var(--pousta-olive); color: #fff; border-radius: 50%; }
+.card-options { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; font-size: .8rem; }
 @media (min-width: 768px) {
   .site-footer { padding-block-end: 28px; }
   .bottom-nav, .mobile-menu, .mobile-catalog { display: none; }
@@ -91,7 +101,13 @@ html { scrollbar-gutter: stable; }
   .shell-search { flex: 0 1 350px; }
   .footer-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 767px) { body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); } }
+@media (min-width: 1024px) {
+  .shell-brand .site-title { font-size: 1.9rem; }
+  .shell-search { flex-basis: 40%; }
+  .desktop-nav { gap: 16px; }
+}
+@media (max-width: 767px) { html { scroll-padding-block-end: calc(96px + env(safe-area-inset-bottom)); } body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); } :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { scroll-margin-block-end: calc(96px + env(safe-area-inset-bottom)); } }
+@media (max-width: 767px) { .pousta-card--simple .card-bottom { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 782px) { .admin-bar .skip-link:focus { inset-block-start: calc(1rem + 46px); } }
 
 .card-copy h2 a, .card-copy h3 a { display: flex; align-items: center; min-height: 44px; }

@@ -116,7 +116,7 @@ endforeach;
 		if ( $related->posts && wp_get_post_categories( get_the_ID() ) ) {
 			echo '<section class="editorial-wrap"><h2>' . esc_html__( 'نوشته‌های مرتبط', 'pousta' ) . '</h2><div class="editorial-grid">';
 			foreach ( $related->posts as $related_post ) {
-				pousta_editorial_card( $related_post ); }
+				pousta_editorial_card( $related_post, array( 'loading' => 'lazy' ) ); }
 			echo '</div></section>';
 		}
 	}

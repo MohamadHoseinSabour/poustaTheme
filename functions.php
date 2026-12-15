@@ -45,13 +45,33 @@ function pousta_setup() {
 }
 add_action( 'after_setup_theme', 'pousta_setup' );
 
+/** Preload the critical local body font weight and disable unused core emoji assets. */
+function pousta_head_assets() {
+	printf(
+		'<link rel="preload" href="%s" as="font" type="font/woff" crossorigin>' . "\n",
+		esc_url( get_template_directory_uri() . '/assets/fonts/YekanBakh-Regular.woff' )
+	);
+}
+add_action( 'wp_head', 'pousta_head_assets', 2 );
+
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+
 /** Enqueue the local foundation stylesheet. */
 function pousta_enqueue_assets() {
 	$theme_version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-base', get_template_directory_uri() . '/assets/css/base.css', array(), $theme_version );
-	wp_enqueue_style( 'pousta-catalog', get_template_directory_uri() . '/assets/css/catalog.css', array( 'pousta-shell' ), $theme_version );
 	wp_enqueue_style( 'pousta-shell', get_template_directory_uri() . '/assets/css/shell.css', array( 'pousta-base' ), $theme_version );
-	wp_enqueue_script( 'pousta-drawers', get_template_directory_uri() . '/assets/js/drawers.js', array(), $theme_version, true );
+	wp_enqueue_script(
+		'pousta-drawers',
+		get_template_directory_uri() . '/assets/js/drawers.js',
+		array(),
+		$theme_version,
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'pousta_enqueue_assets' );
 

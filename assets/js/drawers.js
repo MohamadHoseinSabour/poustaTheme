@@ -3,6 +3,24 @@
 	const openers = new WeakMap();
 	const buttons = document.querySelectorAll( '[data-drawer]' );
 	const dialogs = document.querySelectorAll( 'dialog.pousta-drawer' );
+	// Only exceptional prices that overflow become keyboard-scrollable regions.
+	function updatePriceRegions() {
+		document.querySelectorAll( '.card-price' ).forEach( ( price ) => {
+			if ( ! price.clientWidth ) return;
+			if ( price.scrollWidth > price.clientWidth + 1 ) {
+				price.tabIndex = 0;
+				price.setAttribute( 'role', 'region' );
+				price.setAttribute( 'aria-label', 'قیمت محصول؛ برای مشاهده مقدار کامل از کلیدهای جهت استفاده کنید' );
+			} else {
+				price.removeAttribute( 'tabindex' );
+				price.removeAttribute( 'role' );
+				price.removeAttribute( 'aria-label' );
+			}
+		} );
+	}
+	window.addEventListener( 'resize', updatePriceRegions );
+	document.addEventListener( 'pousta:cards-added', updatePriceRegions );
+	window.addEventListener( 'load', updatePriceRegions );
 	// Use WooCommerce's nonce-bearing removal URL with a full reload so the header count stays current.
 	document.addEventListener( 'click', ( event ) => {
 		const link = event.target instanceof Element ? event.target.closest( '#pousta-cart a.remove_from_cart_button' ) : null;
@@ -22,6 +40,7 @@
 		if ( document.querySelector( 'dialog.pousta-drawer[open]' ) ) return;
 		openers.set( dialog, button );
 		dialog.showModal();
+		updatePriceRegions();
 		document.body.classList.add( 'drawer-open' );
 		sync( dialog, true );
 		dialog.querySelector( '[data-close-drawer]' )?.focus();

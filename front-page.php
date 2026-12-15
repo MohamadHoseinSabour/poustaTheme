@@ -52,10 +52,24 @@ pousta_home_promotions();
 $featured = pousta_home_curated( isset( $merch['featured'] ) && is_array( $merch['featured'] ) ? $merch['featured'] : array() );
 pousta_home_shelf( 'best-sellers', 'منتخب پوستا', $featured );
 pousta_home_terms( 'popular-brands', 'product_brand', 'برندهای کاتالوگ' );
-pousta_home_shelf( 'new-arrivals', 'تازه‌ترین محصولات', array_slice( $recent, 0, 8 ) );
+if ( pousta_home_enabled( 'new-arrivals' ) && $recent ) {
+	echo '<section id="new-arrivals" class="home-section"><div class="home-section-head"><h2>' . esc_html__( 'تازه‌ترین محصولات', 'pousta' ) . '</h2>';
+	if ( $shop ) {
+		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( $shop ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
+	}
+	echo '</div><div class="home-new-layout"><div class="home-new-feature">';
+	pousta_home_cards( array_slice( $recent, 0, 1 ), true );
+	$new_description = trim( wp_strip_all_tags( $recent[0]->get_short_description() ) );
+	if ( '' !== $new_description ) {
+		echo '<p class="home-new-description">' . esc_html( wp_trim_words( $new_description, 22 ) ) . '</p>';
+	}
+	echo '</div>';
+	pousta_home_cards( array_slice( $recent, 1, 4 ), true );
+	echo '</div></section>';
+}
 // 09–11 discovery links use the actual P05 filter vocabulary and configured currency.
-pousta_home_terms( 'shop-by-concern', 'pa_skin-concern', 'بر اساس نیاز پوست', 'pousta_concern' );
-pousta_home_terms( 'shop-by-skin', 'pa_skin-type', 'بر اساس نوع پوست', 'pousta_skin' );
+pousta_home_terms( 'shop-by-concern', 'pa_skin-concern', 'بر اساس نیاز پوست', 'pousta_concern', $recent );
+pousta_home_terms( 'shop-by-skin', 'pa_skin-type', 'بر اساس نوع پوست', 'pousta_skin', $recent );
 if ( pousta_home_enabled( 'shop-by-budget' ) && $shop && function_exists( 'wc_price' ) ) {
 	$prices = array_values(
 		array_filter(
@@ -69,26 +83,55 @@ if ( pousta_home_enabled( 'shop-by-budget' ) && $shop && function_exists( 'wc_pr
 	);
 	if ( $prices ) {
 		sort( $prices );
-		$limit = $prices[ (int) floor( ( count( $prices ) - 1 ) / 2 ) ];
+		$limits = array_values( array_unique( array( $prices[ (int) floor( ( count( $prices ) - 1 ) / 3 ) ], $prices[ (int) floor( 2 * ( count( $prices ) - 1 ) / 3 ) ], end( $prices ) ) ) );
+		$choice = isset( $_GET['home_budget'] ) && is_scalar( $_GET['home_budget'] ) ? absint( wp_unslash( $_GET['home_budget'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preview selection.
+		$choice = min( $choice, count( $limits ) - 1 );
+		$limit  = $limits[ $choice ];
 		pousta_home_start( 'shop-by-budget', 'خرید با توجه به بودجه', 'home-sand' );
-		printf( '<p>%s</p><a class="home-action" href="%s">%s %s</a>', esc_html__( 'مرور محصولات بر اساس قیمت فعلی فروشگاه', 'pousta' ), esc_url( add_query_arg( 'max_price', $limit, $shop ) ), esc_html__( 'تا', 'pousta' ), wp_kses_post( wc_price( $limit ) ) );
+		echo '<p>' . esc_html__( 'مرور محصولات بر اساس قیمت فعلی فروشگاه', 'pousta' ) . '</p><ul class="home-terms">';
+		foreach ( $limits as $index => $price ) {
+			printf( '<li><a href="%s"%s>%s %s</a></li>', esc_url( add_query_arg( 'home_budget', $index, home_url( '/' ) ) . '#shop-by-budget' ), $index === $choice ? ' aria-current="true"' : '', esc_html__( 'تا', 'pousta' ), wp_kses_post( wc_price( $price ) ) );
+		}
+		echo '</ul>';
+		$affordable = array_filter(
+			$recent,
+			static function ( $product ) use ( $limit ) {
+				$price = (float) wc_get_price_to_display( $product );
+				return $price > 0 && $price <= $limit;
+			}
+		);
+		pousta_home_cards( array_slice( array_values( $affordable ), 0, 4 ), true );
+		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( add_query_arg( 'max_price', $limit, $shop ) ), esc_html__( 'مشاهده در فروشگاه', 'pousta' ) );
 		echo '</section>';
 	}
 }
-// 12 consultation: link to the native private request form.
-if ( pousta_home_enabled( 'consultation-hub' ) && pousta_about_url() ) {
-	pousta_home_start( 'consultation-hub', 'راه ارتباط با پوستا', 'home-olive' );
-	if ( pousta_consultation_intro( $home['consultation'] ?? '' ) ) {
-		echo '<p>' . esc_html( pousta_consultation_intro( $home['consultation'] ) ) . '</p>'; }
+// 12 consultation: pale-olive guidance hub with real quiz trigger and consultation request link.
+$consultation_about = pousta_about_url();
+$consultation_quiz  = pousta_home_enabled( 'skin-quiz' );
+if ( pousta_home_enabled( 'consultation-hub' ) && ( $consultation_quiz || $consultation_about ) ) {
+	$consultation_intro = pousta_consultation_intro( $home['consultation'] ?? '' );
+	echo '<section id="consultation-hub" class="home-section home-olive-light" aria-labelledby="consult-heading"><div class="home-consult-panel"><div class="home-consult-copy">';
+	echo '<h2 id="consult-heading">' . esc_html__( 'مرکز راهنمایی و مشاوره پوستا', 'pousta' ) . '</h2>';
+	if ( $consultation_intro ) {
+		echo '<p>' . esc_html( $consultation_intro ) . '</p>';
+	} else {
+		echo '<p>' . esc_html__( 'مسیر آزمون شناخت پوست برای انتخاب اولیه محصولات، در کنار امکان ثبت درخواست مشاوره با تیم مجموعه.', 'pousta' ) . '</p>';
+	}
 	if ( ! empty( $contact['phone'] ) ) {
-		echo '<p>' . esc_html( $contact['phone'] ) . '</p>'; }
-	printf( '<a href="%s">%s</a>', esc_url( pousta_about_url() . '#consultation' ), esc_html__( 'درخواست مشاوره', 'pousta' ) );
-	echo '</section>';
+		echo '<p class="home-consult-phone">' . esc_html( $contact['phone'] ) . '</p>';
+	}
+	echo '</div><div class="home-consult-actions">';
+	if ( $consultation_quiz ) {
+		echo '<button type="button" class="home-action" data-drawer="pousta-quiz" aria-controls="pousta-quiz" aria-expanded="false">' . esc_html__( 'آزمون شناخت پوست', 'pousta' ) . '</button>';
+	}
+	if ( $consultation_about ) {
+		printf( '<a class="home-action-secondary" href="%s">%s</a>', esc_url( $consultation_about . '#consultation' ), esc_html__( 'درخواست مشاوره انسانی', 'pousta' ) );
+	}
+	echo '</div></div></section>';
 }
 // 13–15 story, fictional or actual configured team, and institute introduction.
 if ( pousta_home_enabled( 'our-story' ) && ! empty( $contact['about'] ) ) {
-	pousta_home_start( 'our-story', 'درباره پوستا', 'home-sand' );
-	echo '<div class="home-split"><div>';
+	echo '<section id="our-story" class="home-section home-story"><div class="home-split"><div><h2>' . esc_html__( 'درباره پوستا', 'pousta' ) . '</h2>';
 	echo '<p>' . esc_html( $contact['about'] ) . '</p>';
 	if ( pousta_about_url() ) {
 		printf( '<p><a href="%s">%s</a></p>', esc_url( pousta_about_url() . '#story' ), esc_html__( 'بیشتر درباره پوستا', 'pousta' ) ); }
@@ -123,8 +166,7 @@ if ( pousta_home_enabled( 'meet-the-team' ) && ! empty( $contact['team'] ) && is
 	echo '</div></section>';
 }
 if ( pousta_home_enabled( 'institute' ) && ! empty( $contact['institute'] ) ) {
-	pousta_home_start( 'institute', 'معرفی مجموعه', 'home-olive' );
-	echo '<div class="home-split"><div><p>' . esc_html( $contact['institute'] ) . '</p>';
+	echo '<section id="institute" class="home-section home-story"><div class="home-split"><div><h2>' . esc_html__( 'معرفی مجموعه', 'pousta' ) . '</h2><p>' . esc_html( $contact['institute'] ) . '</p>';
 	if ( pousta_about_url() ) {
 		printf( '<p><a href="%s">%s</a></p>', esc_url( pousta_about_url() . '#institute' ), esc_html__( 'معرفی مجموعه', 'pousta' ) ); }
 	echo '</div>';
@@ -142,20 +184,28 @@ if ( pousta_home_enabled( 'institute' ) && ! empty( $contact['institute'] ) ) {
 $expert = pousta_home_curated( isset( $merch['expert'] ) && is_array( $merch['expert'] ) ? $merch['expert'] : array() );
 pousta_home_shelf( 'expert-picks', 'پیشنهادهای منتخب مجموعه', $expert );
 if ( pousta_home_enabled( 'seasonal-collection' ) && ! empty( $merch['seasonal_title'] ) ) {
-	pousta_home_start( 'seasonal-collection', $merch['seasonal_title'], 'home-sand' );
+	echo '<section id="seasonal-collection" class="home-section"><div class="home-seasonal-banner">';
 	if ( ! empty( $merch['seasonal_image'] ) ) {
 		pousta_home_image( (int) $merch['seasonal_image'], 'large', array( 'loading' => 'lazy' ) ); }
+	echo '<div class="home-seasonal-copy"><h2>' . esc_html( $merch['seasonal_title'] ) . '</h2>';
 	if ( ! empty( $merch['seasonal_text'] ) ) {
 		echo '<p>' . esc_html( $merch['seasonal_text'] ) . '</p>'; }
 	if ( ! empty( $merch['seasonal_url'] ) ) {
 		printf( '<a class="home-action" href="%s">%s</a>', esc_url( $merch['seasonal_url'] ), esc_html__( 'مشاهده مجموعه', 'pousta' ) ); }
-	pousta_home_cards( pousta_home_curated( isset( $merch['seasonal_products'] ) && is_array( $merch['seasonal_products'] ) ? $merch['seasonal_products'] : array() ) );
+	echo '</div></div>';
+	pousta_home_cards( pousta_home_curated( isset( $merch['seasonal_products'] ) && is_array( $merch['seasonal_products'] ) ? $merch['seasonal_products'] : array() ), true );
 	echo '</section>';
 }
-// 18–19 quiz and the explicitly unavailable future routine builder.
+// 18–19 quiz and routine discovery.
 if ( pousta_home_enabled( 'skin-quiz' ) ) {
 	pousta_home_start( 'skin-quiz', 'آزمون شناخت پوست', 'home-olive' );
+	echo '<p>' . esc_html__( 'با چند انتخاب کوتاه، محصولات متناسب با نیاز خود را بررسی کنید.', 'pousta' ) . '</p>';
+	echo '<button type="button" class="home-action" data-drawer="pousta-quiz" aria-controls="pousta-quiz" aria-expanded="false">' . esc_html__( 'آغاز آزمون کوتاه', 'pousta' ) . '</button>';
+	echo '<dialog class="pousta-drawer home-quiz-dialog" id="pousta-quiz" aria-labelledby="pousta-quiz-title"><div class="drawer-head"><h2 id="pousta-quiz-title">' . esc_html__( 'آزمون شناخت پوست', 'pousta' ) . '</h2><button type="button" data-close-drawer aria-label="' . esc_attr__( 'بستن', 'pousta' ) . '">';
+	pousta_icon( 'close' );
+	echo '</button></div>';
 	pousta_quiz_form();
+	echo '</dialog>';
 	echo '</section>';
 }
 if ( pousta_home_enabled( 'routine-builder' ) ) {
@@ -167,7 +217,18 @@ if ( pousta_home_enabled( 'routine-builder' ) ) {
 if ( pousta_home_enabled( 'bundles' ) && taxonomy_exists( 'product_cat' ) ) {
 	$bundle_term = get_term_by( 'slug', 'bundles', 'product_cat' );
 	if ( $bundle_term ) {
-		pousta_home_shelf( 'bundles', 'مجموعه محصولات', pousta_home_products( array( 'category' => array( $bundle_term->slug ) ) ) ); }
+		$bundle_products = pousta_home_products( array( 'category' => array( $bundle_term->slug ) ) );
+		$bundle_url      = get_term_link( $bundle_term );
+		if ( $bundle_products && ! is_wp_error( $bundle_url ) ) {
+			echo '<section id="bundles" class="home-section home-sand"><div class="home-section-head"><h2>' . esc_html__( 'مجموعه محصولات', 'pousta' ) . '</h2>';
+			printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( $bundle_url ), esc_html__( 'مشاهده مجموعه‌ها', 'pousta' ) );
+			echo '</div><div class="home-new-layout"><div class="home-new-feature">';
+			pousta_home_cards( array_slice( $bundle_products, 0, 1 ), true );
+			echo '</div>';
+			pousta_home_cards( array_slice( $bundle_products, 1, 4 ), true );
+			echo '</div></section>';
+		}
+	}
 }
 pousta_home_terms( 'shop-by-ingredient', 'pa_active-ingredient', 'مواد مؤثر', 'pousta_ingredient' );
 if ( pousta_home_enabled( 'featured-brand' ) && ! empty( $merch['featured_brand'] ) && taxonomy_exists( 'product_brand' ) ) {
@@ -177,8 +238,11 @@ if ( pousta_home_enabled( 'featured-brand' ) && ! empty( $merch['featured_brand'
 		$brand_products = pousta_home_brand_products( $brand );
 		if ( ! is_wp_error( $pousta_link ) && $brand_products ) {
 			pousta_home_start( 'featured-brand', $brand->name, 'home-sand' );
+			if ( ! empty( $brand->description ) ) {
+				echo '<p>' . esc_html( wp_strip_all_tags( $brand->description ) ) . '</p>';
+			}
 			printf( '<a class="home-action" href="%s">%s</a>', esc_url( $pousta_link ), esc_html__( 'مشاهده محصولات برند', 'pousta' ) );
-			pousta_home_cards( array_slice( $brand_products, 0, 4 ) );
+			pousta_home_cards( array_slice( $brand_products, 0, 4 ), true );
 			echo '</section>'; }
 	}
 }
@@ -186,7 +250,7 @@ if ( pousta_home_enabled( 'featured-brand' ) && ! empty( $merch['featured_brand'
 $other_products = array_slice( $recent, 8, 4 );
 if ( pousta_home_enabled( 'trending-restocked' ) && $shop && $other_products ) {
 	pousta_home_start( 'trending-restocked', 'محصولات دیگر فروشگاه' );
-	pousta_home_cards( $other_products );
+	pousta_home_cards( $other_products, true );
 	printf( '<a class="home-action" href="%s">%s</a>', esc_url( $shop ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
 	echo '</section>';
 }

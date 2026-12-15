@@ -16,7 +16,7 @@ $pousta_image       = (int) $pousta_product->get_image_id();
 $pousta_brands      = get_the_terms( $pousta_product_id, 'product_brand' );
 $pousta_title_tag   = isset( $args['heading_level'] ) && 3 === (int) $args['heading_level'] ? 'h3' : 'h2';
 ?>
-<article class="pousta-card">
+<article class="pousta-card<?php echo $pousta_product->is_type( 'simple' ) && $pousta_product->is_purchasable() && $pousta_product->is_in_stock() ? ' pousta-card--simple' : ''; ?>">
 	<div class="card-media">
 		<a href="<?php echo esc_url( $pousta_product_url ); ?>" class="card-image" aria-label="<?php echo esc_attr( $pousta_product->get_name() ); ?>">
 			<?php

@@ -33,7 +33,16 @@ function pousta_about_url() {
 function pousta_about_assets() {
 	if ( is_page( 'pousta-about' ) ) {
 		wp_enqueue_style( 'pousta-about', get_template_directory_uri() . '/assets/css/about.css', array( 'pousta-shell' ), wp_get_theme()->get( 'Version' ) );
-		wp_enqueue_script( 'pousta-consultation', get_template_directory_uri() . '/assets/js/consultation.js', array(), wp_get_theme()->get( 'Version' ), true );
+		wp_enqueue_script(
+			'pousta-consultation',
+			get_template_directory_uri() . '/assets/js/consultation.js',
+			array(),
+			wp_get_theme()->get( 'Version' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
 	}
 }
 add_action( 'wp_enqueue_scripts', 'pousta_about_assets' );
@@ -43,7 +52,7 @@ add_action( 'wp_enqueue_scripts', 'pousta_about_assets' );
  * @param string $name Icon identifier.
  */
 function pousta_icon( $name ) {
-	$allowed = array( 'menu', 'search', 'bag', 'heart', 'home', 'shop', 'user', 'close', 'grid', 'arrow', 'plus' );
+	$allowed = array( 'menu', 'search', 'bag', 'heart', 'home', 'shop', 'user', 'close', 'grid', 'arrow', 'plus', 'routine' );
 	if ( ! in_array( $name, $allowed, true ) ) {
 		return; }
 	$url = get_template_directory_uri() . '/assets/icons.svg#' . $name;

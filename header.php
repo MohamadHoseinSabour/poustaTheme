@@ -84,7 +84,7 @@ endif;
 							?>
 							<a href="<?php echo esc_url( $pousta_shop ); ?>"><?php esc_html_e( 'فروشگاه', 'pousta' ); ?></a><?php endif; ?>
 					<button type="button" data-drawer="pousta-catalog" aria-controls="pousta-catalog" aria-expanded="false"><?php esc_html_e( 'برندها', 'pousta' ); ?></button>
-					<span class="unavailable"><?php esc_html_e( 'روتین پوست · به‌زودی', 'pousta' ); ?></span>
+					<button type="button" data-drawer="pousta-routine" aria-controls="pousta-routine" aria-expanded="false"><?php esc_html_e( 'روتین پوست', 'pousta' ); ?></button>
 						<?php
 						if ( $pousta_journal ) :
 							?>
