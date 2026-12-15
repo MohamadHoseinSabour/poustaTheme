@@ -89,3 +89,8 @@ Independent acceptance of **P12-C** (`151d7327a43bfec67186e34556235f22fce17f94`,
 - Alternative session handlers and Cart-Token compatibility remain unverified.
 - All Section 15 production release blockers (shipping, real payment/callbacks/`order-pay`, live MeliPayamak, identity-key provisioning/backup/recovery, consultation privacy/retention, approved copy/media/font/video rights, server/cache config, unknown extensions, production verification) remain open.
 - **GitHub PR #13 merge limitation:** Authenticated GitHub CLI (`gh`) and API tokens (`GITHUB_TOKEN`, `GH_TOKEN`) are unavailable in this local environment; branch protection is preserved (`main` remains at `60d49475b9627f49e663d11cfb8d2250bafe891f`) and the owner must reconcile PR #13 description, mark ready, merge via normal PR workflow, and start P13 only after merge.
+
+## 8. P12 Approval Record
+
+- **Independent decision:** APPROVED FOR MERGE (local MVP scope) at reviewed head `1a1b49d2020bb7b2bb6a4fe4bd475a7745e43dd6` (push CI `49518517715`, pull_request CI `49518527408`).
+- **Authorized next step:** Docs-only approval closeout on `phase/12-quality-audit`, verify CI on the closeout head, normal merge of PR #13 into `main`, then verify resulting `main` SHA and post-merge CI before beginning P13. Do not treat local MVP acceptance as production release approval.
