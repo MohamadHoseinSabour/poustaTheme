@@ -118,14 +118,17 @@ function pousta_accessible_video() {
 	$raw_text    = isset( $home['video_text'] ) && is_string( $home['video_text'] ) ? $home['video_text'] : '';
 	$text        = trim( $raw_text );
 	$poster      = isset( $media['poster'] ) ? absint( $media['poster'] ) : 0;
-	$expected    = pousta_video_attestation( $video, $caption, $raw_text, $poster );
 	$attestation = isset( $media['_video_attestation'] ) && is_string( $media['_video_attestation'] ) ? $media['_video_attestation'] : '';
-	$matches     = pousta_video_proof_matches( $attestation, $expected );
-	if ( ! empty( $media['video_verified'] ) && $attestation && ! $matches ) {
+	if ( empty( $media['video_verified'] ) || '' === $attestation ) {
+		return;
+	}
+	$expected = pousta_video_attestation( $video, $caption, $raw_text, $poster );
+	$matches  = pousta_video_proof_matches( $attestation, $expected );
+	if ( ! $matches ) {
 		update_option( 'pousta_video_revoked', hash( 'sha256', $attestation ), false );
 	}
 	$revoked = get_option( 'pousta_video_revoked', '' );
-	if ( ! $video || ! $caption || ! $text || empty( $media['video_verified'] ) || ! $matches || ( is_string( $revoked ) && hash_equals( hash( 'sha256', $attestation ), $revoked ) ) ) {
+	if ( ! $video || ! $caption || ! $text || ! $matches || ( is_string( $revoked ) && hash_equals( hash( 'sha256', $attestation ), $revoked ) ) ) {
 		return; }
 	$video_path   = get_attached_file( $video );
 	$caption_path = get_attached_file( $caption );
@@ -146,10 +149,14 @@ function pousta_home_assets() {
 	if ( ! is_front_page() ) {
 		return; }
 	$version = wp_get_theme()->get( 'Version' );
+	$defer   = array(
+		'strategy'  => 'defer',
+		'in_footer' => true,
+	);
 	wp_enqueue_style( 'pousta-home', get_template_directory_uri() . '/assets/css/home.css', array( 'pousta-shell' ), $version );
-	wp_enqueue_script( 'pousta-home', get_template_directory_uri() . '/assets/js/home.js', array(), $version, true );
+	wp_enqueue_script( 'pousta-home', get_template_directory_uri() . '/assets/js/home.js', array(), $version, $defer );
 	wp_enqueue_style( 'pousta-quiz', get_template_directory_uri() . '/assets/css/quiz.css', array( 'pousta-home' ), $version );
-	wp_enqueue_script( 'pousta-quiz', get_template_directory_uri() . '/assets/js/quiz.js', array(), $version, true );
+	wp_enqueue_script( 'pousta-quiz', get_template_directory_uri() . '/assets/js/quiz.js', array(), $version, $defer );
 }
 add_action( 'wp_enqueue_scripts', 'pousta_home_assets' );
 
@@ -186,16 +193,48 @@ function pousta_home_start( $id, $title, $visual_class = '' ) {
 	printf( '<section id="%s" class="home-section %s"><h2>%s</h2>', esc_attr( $id ), esc_attr( $visual_class ), esc_html( $title ) );
 }
 
+/** Batch-prime product terms, images and variation caches to avoid per-card SQL loops.
+ *
+ * @param array $products Candidate products.
+ */
+function pousta_home_prime_products( $products ) {
+	$product_ids = array();
+	$child_ids   = array();
+	$image_ids   = array();
+	foreach ( $products as $product ) {
+		if ( ! $product instanceof WC_Product ) {
+			continue; }
+		$product_ids[] = $product->get_id();
+		$image_id      = (int) $product->get_image_id();
+		if ( $image_id > 0 ) {
+			$image_ids[] = $image_id; }
+		if ( $product->is_type( 'variable' ) ) {
+			foreach ( array_slice( $product->get_children(), 0, 40 ) as $child_id ) {
+				$child_ids[] = (int) $child_id; }
+		}
+	}
+	if ( $product_ids ) {
+		update_object_term_cache( array_unique( $product_ids ), 'product' );
+	}
+	if ( $child_ids ) {
+		_prime_post_caches( array_values( array_unique( $child_ids ) ), false, true );
+	}
+	if ( $image_ids ) {
+		_prime_post_caches( array_values( array_unique( $image_ids ) ), false, true );
+	}
+}
+
 /** Reuse the canonical card with a contextual heading.
  *
  * @param array $products Product objects.
+ * @param bool  $verified Whether eligibility was already verified in this request.
  */
-function pousta_home_cards( $products ) {
+function pousta_home_cards( $products, $verified = false ) {
 	if ( ! $products ) {
 		return; }
 	echo '<ul class="home-products">';
 	foreach ( $products as $product ) {
-		if ( ! $product instanceof WC_Product || ! pousta_recommend_eligible( $product ) ) {
+		if ( ! $product instanceof WC_Product || ( ! $verified && ! pousta_recommend_eligible( $product ) ) ) {
 			continue; }
 		echo '<li>';
 		get_template_part(
@@ -219,7 +258,7 @@ function pousta_home_cards( $products ) {
 function pousta_home_products( $args = array() ) {
 	if ( ! function_exists( 'wc_get_products' ) ) {
 		return array(); }
-	$args = array_merge(
+	$args     = array_merge(
 		array(
 			'limit'   => 8,
 			'status'  => 'publish',
@@ -228,7 +267,9 @@ function pousta_home_products( $args = array() ) {
 		),
 		$args
 	);
-	return array_values( array_filter( wc_get_products( $args ), 'pousta_recommend_eligible' ) );
+	$products = wc_get_products( $args );
+	pousta_home_prime_products( $products );
+	return array_values( array_filter( $products, 'pousta_recommend_eligible' ) );
 }
 
 /** Resolve a bounded curated product list.
@@ -240,9 +281,20 @@ function pousta_home_curated( $ids ) {
 	$out = array();
 	if ( ! function_exists( 'wc_get_product' ) ) {
 		return $out; }
-	foreach ( array_slice( $ids, 0, 8 ) as $id ) {
-		$product = wc_get_product( (int) $id );
-		if ( $product && pousta_recommend_eligible( $product ) ) {
+	$clean_ids = array_values( array_filter( array_map( 'absint', array_slice( $ids, 0, 8 ) ) ) );
+	if ( ! $clean_ids ) {
+		return $out; }
+	_prime_post_caches( $clean_ids, false, true );
+	update_object_term_cache( $clean_ids, 'product' );
+	$candidates = array();
+	foreach ( $clean_ids as $id ) {
+		$product = wc_get_product( $id );
+		if ( $product instanceof WC_Product ) {
+			$candidates[] = $product; }
+	}
+	pousta_home_prime_products( $candidates );
+	foreach ( $candidates as $product ) {
+		if ( pousta_recommend_eligible( $product ) ) {
 			$out[] = $product; }
 	}
 	return $out;
@@ -373,7 +425,7 @@ function pousta_home_terms( $section, $taxonomy, $title, $param = '', $products 
 		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( add_query_arg( $param, $selected->term_id, pousta_wc_page_url( 'shop' ) ) ), esc_html__( 'مشاهده در فروشگاه', 'pousta' ) );
 		echo '</div>';
 		if ( $matches ) {
-			pousta_home_cards( array_slice( array_values( $matches ), 0, 4 ) );
+			pousta_home_cards( array_slice( array_values( $matches ), 0, 4 ), true );
 		} else {
 			echo '<p>' . esc_html__( 'در محصولات اخیر، موردی برای این انتخاب وجود ندارد.', 'pousta' ) . '</p>';
 		}
@@ -507,6 +559,6 @@ function pousta_home_shelf( $id, $title, $products, $optional = true ) {
 		printf( '<a class="home-view-all" href="%s">%s</a>', esc_url( pousta_wc_page_url( 'shop' ) ), esc_html__( 'مشاهده همه محصولات', 'pousta' ) );
 	}
 	echo '</div>';
-	pousta_home_cards( $products );
+	pousta_home_cards( $products, true );
 	echo '</section>';
 }

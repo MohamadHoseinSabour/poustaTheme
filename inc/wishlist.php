@@ -202,7 +202,16 @@ function pousta_wishlist_assets() {
 		return; }
 	$version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-wishlist', get_template_directory_uri() . '/assets/css/wishlist.css', array( 'pousta-shell' ), $version );
-	wp_enqueue_script( 'pousta-wishlist', get_template_directory_uri() . '/assets/js/wishlist.js', array(), $version, true );
+	wp_enqueue_script(
+		'pousta-wishlist',
+		get_template_directory_uri() . '/assets/js/wishlist.js',
+		array(),
+		$version,
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
 	$config = array(
 		'base'     => esc_url_raw( rest_url( 'pousta/v1/wishlist' ) ),
 		'verified' => pousta_checkout_has_otp_proof(),

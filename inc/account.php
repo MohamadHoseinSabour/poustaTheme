@@ -232,7 +232,16 @@ function pousta_account_assets() {
 	}
 	$version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-account', get_template_directory_uri() . '/assets/css/account.css', array( 'pousta-shell' ), $version );
-	wp_enqueue_script( 'pousta-account', get_template_directory_uri() . '/assets/js/account.js', array(), $version, true );
+	wp_enqueue_script(
+		'pousta-account',
+		get_template_directory_uri() . '/assets/js/account.js',
+		array(),
+		$version,
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
 	$config = array(
 		'base'  => esc_url_raw( rest_url( 'pousta/v1/otp/' ) ),
 		'nonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',

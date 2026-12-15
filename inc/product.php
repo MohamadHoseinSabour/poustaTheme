@@ -18,7 +18,16 @@ function pousta_product_assets() {
 		return; }
 	$version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-product', get_template_directory_uri() . '/assets/css/product.css', array( 'pousta-shell' ), $version );
-	wp_enqueue_script( 'pousta-product', get_template_directory_uri() . '/assets/js/product.js', array( 'wc-single-product' ), $version, true );
+	wp_enqueue_script(
+		'pousta-product',
+		get_template_directory_uri() . '/assets/js/product.js',
+		array( 'wc-single-product' ),
+		$version,
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'pousta_product_assets' );
 

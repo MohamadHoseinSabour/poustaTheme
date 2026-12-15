@@ -127,6 +127,14 @@ function pousta_is_catalog_view() {
 	return function_exists( 'is_woocommerce' ) && ( is_shop() || is_product_taxonomy() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) );
 }
 
+/** Enqueue catalog styles only on catalog and product-search views. */
+function pousta_catalog_assets() {
+	if ( pousta_is_catalog_view() ) {
+		wp_enqueue_style( 'pousta-catalog', get_template_directory_uri() . '/assets/css/catalog.css', array( 'pousta-shell' ), wp_get_theme()->get( 'Version' ) );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'pousta_catalog_assets' );
+
 /** Scope catalog styles to archive and product-search views.
  *
  * @param string[] $classes Existing body classes.
@@ -161,6 +169,7 @@ function pousta_catalog_hooks() {
 	add_action( 'woocommerce_shop_loop_header', 'pousta_catalog_categories', 20 );
 	add_action( 'woocommerce_shop_loop_header', 'pousta_catalog_header_close', 30 );
 	add_filter( 'woocommerce_page_title', 'pousta_catalog_title' );
+	add_action( 'woocommerce_before_shop_loop', 'pousta_catalog_prime', 1 );
 	add_action( 'woocommerce_before_shop_loop', 'pousta_catalog_filter_trigger', 15 );
 	add_action( 'woocommerce_no_products_found', 'pousta_catalog_filter_trigger', 5 );
 	remove_action( 'woocommerce_no_products_found', 'wc_no_products_found', 10 );
@@ -168,6 +177,17 @@ function pousta_catalog_hooks() {
 	add_action( 'wp_footer', 'pousta_catalog_filter_dialog', 5 );
 }
 add_action( 'wp', 'pousta_catalog_hooks' );
+
+/** Batch-prime brand terms for products in the current native catalog loop. */
+function pousta_catalog_prime() {
+	global $wp_query;
+	if ( empty( $wp_query->posts ) || ! is_array( $wp_query->posts ) ) {
+		return; }
+	$ids = array_values( array_filter( array_map( 'absint', wp_list_pluck( $wp_query->posts, 'ID' ) ) ) );
+	if ( $ids ) {
+		update_object_term_cache( $ids, 'product' );
+	}
+}
 
 /** Render native WooCommerce ordering with its visible label. */
 function pousta_catalog_ordering() {

@@ -295,8 +295,8 @@ function pousta_settings_schema() {
  * @return array Saved settings.
  */
 function pousta_get_settings( $group ) {
-	$schema = pousta_settings_schema();
-	if ( ! isset( $schema[ $group ] ) ) {
+	static $groups = array( 'identity', 'announcement', 'hero', 'promotion', 'merchandising', 'media', 'contact', 'homepage', 'footer', 'faq', 'sections', 'chat' );
+	if ( ! in_array( $group, $groups, true ) ) {
 		return array(); }
 	$value = get_option( 'pousta_' . $group, array() );
 	$value = is_array( $value ) ? $value : array();

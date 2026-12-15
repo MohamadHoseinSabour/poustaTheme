@@ -193,7 +193,16 @@ add_action( 'rest_api_init', 'pousta_routine_register_route' );
 function pousta_routine_assets() {
 	$version = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'pousta-routine', get_template_directory_uri() . '/assets/css/routine.css', array( 'pousta-shell' ), $version );
-	wp_enqueue_script( 'pousta-routine', get_template_directory_uri() . '/assets/js/routine.js', array( 'pousta-drawers' ), $version, true );
+	wp_enqueue_script(
+		'pousta-routine',
+		get_template_directory_uri() . '/assets/js/routine.js',
+		array( 'pousta-drawers' ),
+		$version,
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'pousta_routine_assets' );
 

@@ -64,14 +64,15 @@ add_action( 'wp_enqueue_scripts', 'pousta_editorial_assets' );
 /** Render a real public article card.
  *
  * @param WP_Post $post Article.
+ * @param array   $image_attrs Optional thumbnail attributes.
  */
-function pousta_editorial_card( $post ) {
+function pousta_editorial_card( $post, $image_attrs = array() ) {
 	?>
 	<article class="editorial-card">
 		<?php
 		if ( has_post_thumbnail( $post ) ) :
 			?>
-			<a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo get_the_post_thumbnail( $post, 'medium_large' ); ?></a><?php endif; ?>
+			<a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo get_the_post_thumbnail( $post, 'medium_large', $image_attrs ); ?></a><?php endif; ?>
 		<div><p class="editorial-meta"><?php echo esc_html( get_the_date( '', $post ) ); ?></p><h2><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( get_the_title( $post ) ); ?></a></h2><p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $post->post_excerpt ? $post->post_excerpt : strip_shortcodes( $post->post_content ) ), 25 ) ); ?></p><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php esc_html_e( 'ادامه مطلب', 'pousta' ); ?></a></div>
 	</article>
 	<?php
