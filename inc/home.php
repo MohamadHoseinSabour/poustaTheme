@@ -144,15 +144,31 @@ function pousta_accessible_video() {
 	printf( '<details><summary>%s</summary><p>%s</p></details></section>', esc_html__( 'متن جایگزین ویدیو', 'pousta' ), nl2br( esc_html( $text ) ) );
 }
 
-/** Load local homepage-only styles and controls. */
+/** Load local homepage-only styles and controls, plus privacy-safe recently-viewed tracker on product views. */
 function pousta_home_assets() {
-	if ( ! is_front_page() ) {
-		return; }
 	$version = wp_get_theme()->get( 'Version' );
 	$defer   = array(
 		'strategy'  => 'defer',
 		'in_footer' => true,
 	);
+	$is_prod = function_exists( 'is_product' ) && is_product();
+	if ( is_front_page() || $is_prod ) {
+		wp_enqueue_script( 'pousta-recent', get_template_directory_uri() . '/assets/js/recently-viewed.js', array(), $version, $defer );
+		$recent_id = 0;
+		if ( $is_prod ) {
+			$candidate_id = get_queried_object_id();
+			if ( $candidate_id && function_exists( 'pousta_is_public_product' ) && pousta_is_public_product( $candidate_id ) ) {
+				$recent_id = (int) $candidate_id;
+			}
+		}
+		$config = array(
+			'productId' => $recent_id,
+			'endpoint'  => esc_url_raw( rest_url( 'pousta/v1/wishlist/products' ) ),
+		);
+		wp_add_inline_script( 'pousta-recent', 'window.poustaRecent=' . wp_json_encode( $config ) . ';', 'before' );
+	}
+	if ( ! is_front_page() ) {
+		return; }
 	wp_enqueue_style( 'pousta-home', get_template_directory_uri() . '/assets/css/home.css', array( 'pousta-shell' ), $version );
 	wp_enqueue_script( 'pousta-home', get_template_directory_uri() . '/assets/js/home.js', array(), $version, $defer );
 	wp_enqueue_style( 'pousta-quiz', get_template_directory_uri() . '/assets/css/quiz.css', array( 'pousta-home' ), $version );
@@ -228,14 +244,19 @@ function pousta_home_prime_products( $products ) {
  *
  * @param array $products Product objects.
  * @param bool  $verified Whether eligibility was already verified in this request.
+ * @param bool  $featured Whether to render the cards in featured layout.
  */
-function pousta_home_cards( $products, $verified = false ) {
-	if ( ! $products ) {
-		return; }
-	echo '<ul class="home-products">';
+function pousta_home_cards( $products, $verified = false, $featured = false ) {
+	$eligible = array();
 	foreach ( $products as $product ) {
 		if ( ! $product instanceof WC_Product || ( ! $verified && ! pousta_recommend_eligible( $product ) ) ) {
 			continue; }
+		$eligible[] = $product;
+	}
+	if ( ! $eligible ) {
+		return; }
+	echo '<ul class="home-products">';
+	foreach ( $eligible as $product ) {
 		echo '<li>';
 		get_template_part(
 			'template-parts/product/card',
@@ -243,11 +264,48 @@ function pousta_home_cards( $products, $verified = false ) {
 			array(
 				'product'       => $product,
 				'heading_level' => 3,
+				'featured'      => $featured,
 			)
 		);
 		echo '</li>';
 	}
 	echo '</ul>';
+}
+
+/** Resolve real best-selling products (total_sales > 0), falling back cleanly to curated picks.
+ *
+ * @param array $fallback_ids Curated product IDs when no real sales exist yet.
+ * @return array{products: array, is_real: bool}
+ */
+function pousta_home_best_sellers( $fallback_ids ) {
+	$sold = array();
+	if ( function_exists( 'wc_get_products' ) ) {
+		$candidates = wc_get_products(
+			array(
+				'limit'    => 12,
+				'status'   => 'publish',
+				'orderby'  => 'popularity',
+				'order'    => 'DESC',
+				'meta_key' => 'total_sales', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Bounded WC sales lookup.
+			)
+		);
+		foreach ( $candidates as $candidate ) {
+			if ( $candidate instanceof WC_Product && (int) $candidate->get_total_sales() > 0 && pousta_recommend_eligible( $candidate ) ) {
+				$sold[] = $candidate;
+			}
+		}
+		if ( $sold ) {
+			pousta_home_prime_products( $sold );
+			return array(
+				'products' => array_slice( $sold, 0, 8 ),
+				'is_real'  => true,
+			);
+		}
+	}
+	return array(
+		'products' => pousta_home_curated( $fallback_ids ),
+		'is_real'  => false,
+	);
 }
 
 /** Small bounded native product query.
@@ -337,6 +395,7 @@ function pousta_home_category_icon( $slug ) {
 	$paths = array(
 		'sunscreen'    => '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',
 		'cleansers'    => '<path d="M12 3S5 11 5 15a7 7 0 0 0 14 0c0-4-7-12-7-12z"/><path d="M8 15a4 4 0 0 0 4 4"/>',
+		'treatments'   => '<path d="M9 3h6v4l3 6v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6l3-6V3zM9 13h6"/>',
 		'serums'       => '<path d="M10 3h4v5l2 2v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9l2-2zM10 6h4M10 14h4"/>',
 		'moisturizers' => '<path d="M4 10h16l-1 9H5zM6 10V7h12v3M8 7V5h8v2"/><path d="M12 12s-2 2-2 3a2 2 0 0 0 4 0c0-1-2-3-2-3z"/>',
 		'toners'       => '<path d="M9 3h6v3H9zM8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9zM9 13h6"/>',
@@ -360,13 +419,15 @@ function pousta_home_category_icon( $slug ) {
 function pousta_home_terms( $section, $taxonomy, $title, $param = '', $products = array() ) {
 	if ( ! pousta_home_enabled( $section ) || ! taxonomy_exists( $taxonomy ) || ( $param && ! pousta_wc_page_url( 'shop' ) ) ) {
 		return; }
-	$terms = get_terms(
-		array(
-			'taxonomy'   => $taxonomy,
-			'hide_empty' => true,
-			'number'     => 12,
-		)
+	$term_args = array(
+		'taxonomy'   => $taxonomy,
+		'hide_empty' => true,
+		'number'     => 12,
 	);
+	if ( 'product_cat' === $taxonomy ) {
+		$term_args['parent'] = 0;
+	}
+	$terms = get_terms( $term_args );
 	if ( is_wp_error( $terms ) || ! $terms ) {
 		return; }
 	$preview = $param && in_array( $section, array( 'shop-by-concern', 'shop-by-skin' ), true );
@@ -468,6 +529,7 @@ function pousta_home_hero() {
 			array(
 				'alt'           => isset( $slide['alt'] ) ? $slide['alt'] : '',
 				'loading'       => 0 === $index ? 'eager' : 'lazy',
+				'decoding'      => 'async',
 				'fetchpriority' => 0 === $index ? 'high' : 'low',
 			)
 		);

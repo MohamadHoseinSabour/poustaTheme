@@ -25,7 +25,8 @@ add_action( 'admin_enqueue_scripts', 'pousta_settings_assets' );
 function pousta_settings_screen() {
 	$schema = pousta_settings_schema();
 	$group  = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'identity'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab navigation.
-	if ( ! isset( $schema[ $group ] ) ) {
+	$is_sms = ( 'sms' === $group );
+	if ( ! $is_sms && ! isset( $schema[ $group ] ) ) {
 		$group = 'identity'; }
 	settings_errors();
 	echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'بخش‌های تنظیمات', 'pousta' ) . '">';
@@ -37,9 +38,23 @@ function pousta_settings_screen() {
 			),
 			admin_url( 'admin.php' )
 		);
-		printf( '<a class="nav-tab %1$s" href="%2$s">%3$s</a>', $key === $group ? 'nav-tab-active' : '', esc_url( $link ), esc_html( $definition['label'] ) );
+		printf( '<a class="nav-tab %1$s" href="%2$s">%3$s</a>', ! $is_sms && $key === $group ? 'nav-tab-active' : '', esc_url( $link ), esc_html( $definition['label'] ) );
 	}
+	$sms_link = add_query_arg(
+		array(
+			'page' => 'pousta-settings',
+			'tab'  => 'sms',
+		),
+		admin_url( 'admin.php' )
+	);
+	printf( '<a class="nav-tab %1$s" href="%2$s">%3$s</a>', $is_sms ? 'nav-tab-active' : '', esc_url( $sms_link ), esc_html__( 'پیامک (ملی‌پیامک)', 'pousta' ) );
 	echo '</nav>';
+	if ( $is_sms ) {
+		if ( function_exists( 'pousta_sms_render_screen' ) ) {
+			pousta_sms_render_screen();
+		}
+		return;
+	}
 	if ( 'identity' === $group ) {
 		printf( '<p><a href="%s">%s</a> | <a href="%s">%s</a></p>', esc_url( admin_url( 'customize.php?autofocus[control]=custom_logo' ) ), esc_html__( 'تنظیم نشان اصلی وردپرس', 'pousta' ), esc_url( admin_url( 'options-general.php' ) ), esc_html__( 'تنظیم نماد سایت وردپرس', 'pousta' ) );
 	}

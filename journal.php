@@ -10,7 +10,7 @@ get_header();
 $journal_search   = isset( $_GET['journal_search'] ) && is_string( $_GET['journal_search'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['journal_search'] ) ), 0, 120 ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $journal_category = isset( $_GET['journal_category'] ) && is_scalar( $_GET['journal_category'] ) ? min( 1000000, absint( $_GET['journal_category'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $journal_tag      = isset( $_GET['journal_tag'] ) && is_scalar( $_GET['journal_tag'] ) ? min( 1000000, absint( $_GET['journal_tag'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$journal_page     = isset( $_GET['journal_page'] ) && is_scalar( $_GET['journal_page'] ) ? min( 10000, max( 1, absint( $_GET['journal_page'] ) ) ) : max( 1, (int) get_query_var( 'paged' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$journal_page     = get_query_var( 'journal_page' ) ? min( 10000, max( 1, absint( get_query_var( 'journal_page' ) ) ) ) : ( isset( $_GET['journal_page'] ) && is_scalar( $_GET['journal_page'] ) ? min( 10000, max( 1, absint( $_GET['journal_page'] ) ) ) : max( 1, (int) get_query_var( 'paged' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 if ( is_category() ) {
 	$journal_category = get_queried_object_id(); }
 if ( is_tag() ) {
@@ -42,7 +42,10 @@ $tags       = get_tags(
 <section class="editorial-wrap">
 	<nav aria-label="<?php esc_attr_e( 'مسیر صفحه', 'pousta' ); ?>"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'خانه', 'pousta' ); ?></a> / <?php esc_html_e( 'مجله پوستا', 'pousta' ); ?></nav>
 	<h1><?php esc_html_e( 'مجله آگاهی و مراقبت پوستا', 'pousta' ); ?></h1><p><?php esc_html_e( 'نوشته‌هایی درباره مراقبت روزانه و محصولات پوست.', 'pousta' ); ?></p>
-	<form class="editorial-search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>"><input type="hidden" name="pousta_journal" value="1">
+	<form class="editorial-search" method="get" action="<?php echo esc_url( pousta_journal_url() ); ?>">
+	<?php if ( ! get_option( 'permalink_structure' ) ) : ?>
+		<input type="hidden" name="pousta_journal" value="1">
+	<?php endif; ?>
 	<?php
 	if ( $journal_category ) :
 		?>
@@ -94,10 +97,20 @@ $tags       = get_tags(
 </div>
 		<?php endif; ?>
 		<?php
+		$journal_filter_args = array_filter(
+			array(
+				'journal_search'   => $journal_search,
+				'journal_category' => $journal_category,
+				'journal_tag'      => $journal_tag,
+			)
+		);
+		$journal_base        = get_option( 'permalink_structure' ) && ! is_category() && ! is_tag()
+			? add_query_arg( $journal_filter_args, home_url( '/journal/page/%#%/' ) )
+			: add_query_arg( 'journal_page', '%#%' );
 		echo wp_kses_post(
 			paginate_links(
 				array(
-					'base'    => add_query_arg( 'journal_page', '%#%' ),
+					'base'    => $journal_base,
 					'format'  => '',
 					'current' => $journal_page,
 					'total'   => $query->max_num_pages,

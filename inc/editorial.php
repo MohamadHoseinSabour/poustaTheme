@@ -6,16 +6,67 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** Register a query-based magazine route without changing reading settings.
+/** Register query vars for the magazine route without changing reading settings.
  *
  * @param array $vars Public query variables.
  * @return array Query variables.
  */
 function pousta_editorial_query_vars( $vars ) {
 	$vars[] = 'pousta_journal';
+	$vars[] = 'journal_page';
 	return $vars;
 }
 add_filter( 'query_vars', 'pousta_editorial_query_vars' );
+
+/** Add clean English /journal/ rewrite rules and flush on theme version change. */
+function pousta_editorial_rewrite_rules() {
+	add_rewrite_rule( '^journal/page/([0-9]{1,})/?$', 'index.php?pousta_journal=1&journal_page=$matches[1]', 'top' );
+	add_rewrite_rule( '^journal/?$', 'index.php?pousta_journal=1', 'top' );
+}
+add_action( 'init', 'pousta_editorial_rewrite_rules', 10 );
+
+/** Redirect legacy ?pousta_journal=1 URLs to clean /journal/ when pretty permalinks are enabled. */
+function pousta_editorial_redirect_legacy_journal() {
+	if ( is_admin() || ! get_option( 'permalink_structure' ) ) {
+		return;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect from legacy URL.
+	$journal_flag = isset( $_GET['pousta_journal'] ) && is_string( $_GET['pousta_journal'] ) ? sanitize_text_field( wp_unslash( $_GET['pousta_journal'] ) ) : '';
+	if ( '1' !== $journal_flag ) {
+		return;
+	}
+	// Preserve clean pagination only when no legacy search/filter prevents a safe canonical redirect.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL building.
+	$page = isset( $_GET['journal_page'] ) ? absint( $_GET['journal_page'] ) : 0;
+	$args = array();
+	foreach ( array( 'journal_search', 'journal_category', 'journal_tag' ) as $param ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL building.
+		if ( isset( $_GET[ $param ] ) && is_string( $_GET[ $param ] ) && '' !== $_GET[ $param ] ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL building.
+			$args[ $param ] = sanitize_text_field( wp_unslash( $_GET[ $param ] ) );
+		}
+	}
+	$target = $page > 1 ? home_url( '/journal/page/' . $page . '/' ) : home_url( '/journal/' );
+	if ( $args ) {
+		$target = add_query_arg( $args, $target );
+	}
+	wp_safe_redirect( $target, 301 );
+	exit;
+}
+add_action( 'template_redirect', 'pousta_editorial_redirect_legacy_journal', 1 );
+
+/** Set clean document title for the /journal/ archive.
+ *
+ * @param array<string,string> $parts Title parts.
+ * @return array<string,string> Updated title parts.
+ */
+function pousta_editorial_document_title( $parts ) {
+	if ( pousta_is_journal_request() ) {
+		$parts['title'] = __( 'مجله پوستا', 'pousta' );
+	}
+	return $parts;
+}
+add_filter( 'document_title_parts', 'pousta_editorial_document_title' );
 
 /** Select the editorial template before front-page.php can replace it.
  *

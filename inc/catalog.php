@@ -170,7 +170,9 @@ function pousta_catalog_hooks() {
 	add_action( 'woocommerce_shop_loop_header', 'pousta_catalog_header_close', 30 );
 	add_filter( 'woocommerce_page_title', 'pousta_catalog_title' );
 	add_action( 'woocommerce_before_shop_loop', 'pousta_catalog_prime', 1 );
+	add_action( 'woocommerce_before_shop_loop', 'pousta_catalog_toolbar_open', 14 );
 	add_action( 'woocommerce_before_shop_loop', 'pousta_catalog_filter_trigger', 15 );
+	add_action( 'woocommerce_before_shop_loop', 'pousta_catalog_toolbar_close', 31 );
 	add_action( 'woocommerce_no_products_found', 'pousta_catalog_filter_trigger', 5 );
 	remove_action( 'woocommerce_no_products_found', 'wc_no_products_found', 10 );
 	add_action( 'woocommerce_no_products_found', 'pousta_catalog_empty', 10 );
@@ -187,6 +189,16 @@ function pousta_catalog_prime() {
 	if ( $ids ) {
 		update_object_term_cache( $ids, 'product' );
 	}
+}
+
+/** Open the aligned catalog toolbar container. */
+function pousta_catalog_toolbar_open() {
+	echo '<div class="catalog-toolbar">';
+}
+
+/** Close the aligned catalog toolbar container. */
+function pousta_catalog_toolbar_close() {
+	echo '</div>';
 }
 
 /** Render native WooCommerce ordering with its visible label. */
@@ -213,28 +225,68 @@ function pousta_catalog_header_close() {
 	echo '</div>';
 }
 
-/** Real category links follow the current catalog heading. */
+/** Real top-level category links plus contextual child pills when browsing a category. */
 function pousta_catalog_categories() {
 	$terms = get_terms(
 		array(
 			'taxonomy'   => 'product_cat',
 			'hide_empty' => true,
+			'parent'     => 0,
 			'number'     => 20,
 		)
 	);
 	if ( is_wp_error( $terms ) || empty( $terms ) ) {
 		return;
 	}
-	echo '<p class="catalog-intro">' . esc_html__( 'محصولات مراقبت پوست را بر اساس نیازتان پیدا کنید.', 'pousta' ) . '</p>';
+	$current_cat = is_tax( 'product_cat' ) ? get_queried_object() : null;
+	$active_root = $current_cat instanceof WP_Term ? ( $current_cat->parent ? get_term( $current_cat->parent, 'product_cat' ) : $current_cat ) : null;
+	$subterms    = array();
+	if ( $current_cat instanceof WP_Term ) {
+		$children = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => true,
+				'parent'     => $current_cat->term_id,
+				'number'     => 20,
+			)
+		);
+		if ( ! is_wp_error( $children ) && $children ) {
+			$subterms = $children;
+		} elseif ( $current_cat->parent ) {
+			$siblings = get_terms(
+				array(
+					'taxonomy'   => 'product_cat',
+					'hide_empty' => true,
+					'parent'     => $current_cat->parent,
+					'number'     => 20,
+				)
+			);
+			if ( ! is_wp_error( $siblings ) && $siblings ) {
+				$subterms = $siblings;
+			}
+		}
+	}
+	echo '<p class="catalog-intro">' . esc_html__( 'محصولات مراقبت پوست را بر اساس دسته‌بندی، نوع پوست و نیازتان پیدا کنید.', 'pousta' ) . '</p>';
 	echo '<nav class="catalog-categories" aria-label="' . esc_attr__( 'دسته‌بندی محصولات', 'pousta' ) . '">';
 	printf( '<a href="%s" %s>%s</a>', esc_url( pousta_wc_page_url( 'shop' ) ), is_shop() && ! is_search() ? 'aria-current="page"' : '', esc_html__( 'همه محصولات', 'pousta' ) );
 	foreach ( $terms as $term ) {
 		$link = get_term_link( $term );
 		if ( ! is_wp_error( $link ) ) {
-			printf( '<a href="%s" %s>%s</a>', esc_url( $link ), is_tax( 'product_cat', $term->term_id ) ? 'aria-current="page"' : '', esc_html( $term->name ) );
+			$is_current = $current_cat instanceof WP_Term && ( $term->term_id === $current_cat->term_id || ( $active_root instanceof WP_Term && $term->term_id === $active_root->term_id ) );
+			printf( '<a href="%s" %s>%s</a>', esc_url( $link ), $is_current ? 'aria-current="page"' : '', esc_html( $term->name ) );
 		}
 	}
 	echo '</nav>';
+	if ( $subterms ) {
+		echo '<nav class="catalog-categories catalog-subcategories" aria-label="' . esc_attr__( 'زیردسته‌ها', 'pousta' ) . '">';
+		foreach ( $subterms as $sub ) {
+			$link = get_term_link( $sub );
+			if ( ! is_wp_error( $link ) ) {
+				printf( '<a href="%s" %s>%s</a>', esc_url( $link ), is_tax( 'product_cat', $sub->term_id ) ? 'aria-current="page"' : '', esc_html( $sub->name ) );
+			}
+		}
+		echo '</nav>';
+	}
 }
 
 /** Render filter entry point and no-JS access. */
@@ -370,9 +422,11 @@ function pousta_catalog_filter_form( $prefix ) {
 /** Reuse the shared accessible dialog controller. */
 function pousta_catalog_filter_dialog() {
 	?>
-	<dialog class="pousta-drawer" id="pousta-filters" aria-labelledby="pousta-filters-title">
+	<dialog class="pousta-drawer pousta-drawer--end" id="pousta-filters" aria-labelledby="pousta-filters-title">
 		<div class="drawer-head"><h2 id="pousta-filters-title"><?php esc_html_e( 'فیلتر محصولات', 'pousta' ); ?></h2><button type="button" data-close-drawer aria-label="<?php esc_attr_e( 'بستن', 'pousta' ); ?>"><?php pousta_icon( 'close' ); ?></button></div>
+		<div class="drawer-body">
 		<?php pousta_catalog_filter_form( 'drawer' ); ?>
+		</div>
 	</dialog>
 	<?php
 }

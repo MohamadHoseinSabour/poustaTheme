@@ -50,7 +50,7 @@
       const data = await response.json();
       if (version !== thisVersion) return;
       results.replaceChildren();
-      if (form.elements.skin.value === 'unknown') results.append(node('p', 'چون نوع پوست مشخص نشده، فقط محصولات دارای برچسب «مناسب همهٔ انواع پوست» نمایش داده می‌شوند.'));
+      if (form.elements.skin.value === 'unknown') { const disclaimer = node('p', 'چون نوع پوست مشخص نشده، فقط محصولات دارای برچسب «مناسب همهٔ انواع پوست» نمایش داده می‌شوند.'); disclaimer.className = 'routine-disclaimer'; results.append(disclaimer); }
       const selected = [];
       let operation = null;
       let token = null;
@@ -89,9 +89,12 @@
         slot.items.forEach((item, index) => { const option = node('option', item.name); option.value = String(index); select.append(option); });
         selectLabel.append(select); panel.append(selectLabel);
         const detail = node('div'); detail.className = 'routine-product'; panel.append(detail);
-        const enabledLabel = node('label'); const enabled = node('input'); enabled.type = 'checkbox'; enabled.checked = true;
-        enabledLabel.append(enabled, document.createTextNode(' انتخاب این محصول')); panel.append(enabledLabel);
-        const quantityLabel = node('label', 'تعداد'); const quantity = node('input'); quantity.type = 'number'; quantity.min = '1'; quantity.max = '20'; quantity.value = '1'; quantityLabel.append(quantity); panel.append(quantityLabel);
+        const controls = node('div'); controls.className = 'routine-slot-controls';
+        const enabledLabel = node('label'); enabledLabel.className = 'routine-check'; const enabled = node('input'); enabled.type = 'checkbox'; enabled.checked = true;
+        enabledLabel.append(enabled, document.createTextNode(' انتخاب این محصول'));
+        const quantityLabel = node('label', 'تعداد'); quantityLabel.className = 'routine-qty'; const quantity = node('input'); quantity.type = 'number'; quantity.min = '1'; quantity.max = '20'; quantity.value = '1'; quantityLabel.append(quantity);
+        controls.append(enabledLabel, quantityLabel);
+        panel.append(controls);
         const entry = { enabled, quantity, item: null, choice: null, period: slot.period, slot: slot.slot };
         selected.push(entry);
         const displayItem = () => {
@@ -108,6 +111,7 @@
             refresh(); return;
           }
           const variationLabel = node('label', 'انتخاب تنوع');
+          variationLabel.className = 'routine-variation';
           const variation = node('select');
           item.choices.forEach((choice, index) => { const option = node('option', `${choice.label || item.name} — ${choice.price_text}`); option.value = String(index); variation.append(option); });
           variationLabel.append(variation); detail.append(variationLabel);
@@ -118,11 +122,15 @@
         displayItem(); periodGroup.append(panel);
       });
       const summary = node('div'); summary.className = 'routine-summary'; summary.append(total);
-      add = node('button', 'افزودن انتخاب‌ها به سبد خرید'); add.type = 'button';
+      add = node('button', 'افزودن انتخاب‌ها به سبد خرید'); add.type = 'button'; add.className = 'routine-add';
       const status = node('div'); status.className = 'routine-status'; status.setAttribute('role', 'status');
-      const cartLink = node('a', 'مشاهده سبد خرید'); cartLink.href = form.dataset.cart;
-      const reset = node('button', 'سبد را بررسی کردم؛ بازنشانی روتین'); reset.type = 'button'; reset.hidden = true;
-      const close = node('button', 'ادامه خرید'); close.type = 'button';
+      const cartLink = node('a', 'مشاهده سبد خرید'); cartLink.href = form.dataset.cart; cartLink.className = 'routine-btn-secondary';
+      const reset = node('button', 'سبد را بررسی کردم؛ بازنشانی روتین'); reset.type = 'button'; reset.className = 'routine-reset'; reset.hidden = true;
+      const close = node('button', 'ادامه خرید'); close.type = 'button'; close.className = 'routine-btn-secondary';
+      const secondaryActions = node('div'); secondaryActions.className = 'routine-secondary-actions';
+      secondaryActions.append(cartLink, close);
+      const sharedNote = node('p', 'محصول مشترک صبح و شب یک بار با بیشترین تعداد انتخاب‌شده افزوده می‌شود.');
+      sharedNote.className = 'routine-shared-note';
       close.addEventListener('click', () => form.closest('dialog')?.close());
       const lockControls = (locked) => {
         form.querySelectorAll('select, input, button[type="submit"]').forEach((control) => { control.disabled = locked || control.dataset.routineCompleted === '1'; });
@@ -185,8 +193,8 @@
         if (queuedPreferences) { const queued = queuedPreferences; queuedPreferences = null; applyPreferences(queued); }
         else { version += 1; results.replaceChildren(); }
       });
-      summary.append(add, cartLink);
-      results.append(node('p', 'محصول مشترک صبح و شب یک بار با بیشترین تعداد انتخاب‌شده افزوده می‌شود.'), summary, status, reset, close);
+      summary.append(add);
+      results.append(sharedNote, summary, status, reset, secondaryActions);
       refresh();
     } catch (error) { if (error.name !== 'AbortError' && version === thisVersion) results.textContent = 'دریافت روتین ممکن نشد. دوباره تلاش کنید.'; }
   });
