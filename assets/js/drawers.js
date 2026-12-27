@@ -205,4 +205,34 @@
 			window.scrollTo( { top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' } );
 		} );
 	} );
+	document.querySelectorAll( '.home-products, .home-terms, .catalog-categories' ).forEach( ( strip ) => {
+		let down = false;
+		let dragged = false;
+		let startX = 0;
+		let startScroll = 0;
+		strip.addEventListener( 'pointerdown', ( event ) => {
+			if ( event.pointerType !== 'mouse' || event.button !== 0 ) return;
+			down = true;
+			dragged = false;
+			startX = event.clientX;
+			startScroll = strip.scrollLeft;
+		} );
+		strip.addEventListener( 'pointermove', ( event ) => {
+			if ( ! down ) return;
+			const dx = event.clientX - startX;
+			if ( ! dragged && Math.abs( dx ) > 6 ) dragged = true;
+			if ( dragged ) strip.scrollLeft = startScroll - dx;
+		} );
+		const endDrag = () => { down = false; };
+		strip.addEventListener( 'pointerup', endDrag );
+		strip.addEventListener( 'pointercancel', endDrag );
+		strip.addEventListener( 'pointerleave', endDrag );
+		strip.addEventListener( 'click', ( event ) => {
+			if ( dragged ) {
+				event.preventDefault();
+				event.stopPropagation();
+				dragged = false;
+			}
+		}, true );
+	} );
 }() );

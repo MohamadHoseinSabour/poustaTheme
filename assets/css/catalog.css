@@ -19,8 +19,8 @@
 @media (min-width: 1024px) { .pousta-catalog-page ul.products { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .catalog-intro { color: #4e5944; margin: 0 0 14px; }
-.catalog-categories { display: flex; gap: 8px; overflow-x: auto; padding-block: 4px 12px; scrollbar-width: none; -ms-overflow-style: none; }
-.catalog-categories::-webkit-scrollbar { display: none; }
+.catalog-categories { display: flex; gap: 8px; overflow-x: auto; padding-block: 4px 12px; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+.catalog-categories::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .catalog-categories a { display: inline-flex; align-items: center; min-height: 44px; flex: none; padding: 8px 14px; border-radius: 30px; background: #fff; color: var(--pousta-ink); text-decoration: none; }
 .catalog-categories a[aria-current="page"] { background: var(--pousta-olive); color: #fff; }
 .pousta-catalog-page ul.products::before, .pousta-catalog-page ul.products::after { display: none; }
