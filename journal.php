@@ -53,7 +53,7 @@ $tags       = get_tags(
 		<?php
 		if ( $journal_tag ) :
 			?>
-		<input type="hidden" name="journal_tag" value="<?php echo esc_attr( $journal_tag ); ?>"><?php endif; ?><label for="journal-search"><?php esc_html_e( 'جستجو در مقالات', 'pousta' ); ?></label><input id="journal-search" name="journal_search" type="search" maxlength="120" value="<?php echo esc_attr( $journal_search ); ?>"><button type="submit"><?php esc_html_e( 'جستجو', 'pousta' ); ?></button>
+		<input type="hidden" name="journal_tag" value="<?php echo esc_attr( $journal_tag ); ?>"><?php endif; ?><label for="journal-search"><?php esc_html_e( 'جستجو در مقالات', 'pousta' ); ?></label><input id="journal-search" name="journal_search" type="search" maxlength="120" value="<?php echo esc_attr( $journal_search ); ?>" placeholder="<?php esc_attr_e( 'عنوان یا موضوع مقاله…', 'pousta' ); ?>"><button type="submit"><?php esc_html_e( 'جستجو', 'pousta' ); ?></button>
 		<?php
 		if ( $journal_search || $journal_category || $journal_tag ) :
 			?>

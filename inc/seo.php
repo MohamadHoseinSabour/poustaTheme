@@ -110,6 +110,12 @@ function pousta_seo_description() {
 			$raw  = '' !== trim( $post->post_excerpt ) ? $post->post_excerpt : strip_shortcodes( $post->post_content );
 			$text = wp_strip_all_tags( $raw );
 		}
+		if ( '' === trim( $text ) && is_page( array( 'about', 'pousta-about' ) ) ) {
+			$contact = pousta_get_settings( 'contact' );
+			$text    = ! empty( $contact['about'] ) && is_string( $contact['about'] )
+				? $contact['about']
+				: 'آشنایی با فروشگاه تخصصی مراقبت از پوست پوستا، تیم مشاوره و راه‌های ارتباط و پشتیبانی.';
+		}
 	}
 	$text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $text ) ) );
 	return mb_substr( $text, 0, 160 );

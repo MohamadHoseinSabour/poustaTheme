@@ -155,6 +155,20 @@
 		document.body.classList.add( 'drawer-open' );
 		sync( dialog, true );
 		dialog.querySelector( '[data-close-drawer]' )?.focus();
+		if ( dialog.id === 'pousta-cart' && document.body.classList.contains( 'woocommerce-cart' ) ) {
+			const container = dialog.querySelector( '[data-routine-minicart]' );
+			const ajaxUrl = document.querySelector( '[data-routine]' )?.dataset.ajax || '';
+			if ( container && ajaxUrl ) {
+				const wcAjax = ajaxUrl.replace( /wp-admin\/admin-ajax\.php.*$/, '?wc-ajax=get_refreshed_fragments' );
+				window.fetch( wcAjax, { method: 'POST', credentials: 'same-origin', cache: 'no-store' } )
+					.then( ( r ) => ( r.ok ? r.json() : null ) )
+					.then( ( data ) => {
+						const html = data?.fragments?.['div.widget_shopping_cart_content'];
+						if ( html ) container.innerHTML = html;
+					} )
+					.catch( () => {} );
+			}
+		}
 	} ) );
 	dialogs.forEach( ( dialog ) => {
 		dialog.querySelector( '[data-close-drawer]' )?.addEventListener( 'click', () => requestClose( dialog ) );

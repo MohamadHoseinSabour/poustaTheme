@@ -35,7 +35,7 @@ html { scrollbar-gutter: auto; }
 .footer-intro { padding-block: 6px 20px; border-bottom: 1px solid #ffffff24; margin-block-end: 18px; }
 .footer-brand { font-size: 1.65rem; display: block; line-height: 1.3; }
 .footer-brand-link { display: inline-block; text-decoration: none; }
-.footer-brand-logo { display: block; width: auto; height: 38px; max-width: 150px; filter: brightness(0) invert(1); }
+.site-footer .footer-brand-logo { display: block; width: 114px; max-width: 140px; height: auto; max-height: 44px; object-fit: contain; filter: brightness(0) invert(1); }
 .footer-intro-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .footer-scroll-top { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 8px 14px; border: 1px solid #ffffff2b; border-radius: 999px; background: #ffffff14; color: #fff; font-size: .8rem; font-weight: 700; transition: background-color .18s ease, border-color .18s ease; }
 .footer-scroll-top:hover { background: #ffffff26; border-color: #ffffff44; }
@@ -79,13 +79,13 @@ html { scrollbar-gutter: auto; }
 .bottom-nav.has-drawer-active [aria-current=page]:not([aria-expanded=true]) .pousta-icon { background: transparent; color: currentColor; padding: 4px; transform: translateY(0); box-shadow: none; }
 .bottom-disabled { opacity: .55; }
 .drawer-open { overflow: hidden; }
-.pousta-drawer { position: fixed; inset-block: 0; inset-inline: auto 0; margin: 0; width: min(90vw, 420px); max-width: 100%; max-height: 100dvh; height: 100dvh; border: 0; padding: 0; background: #fffdf8; color: var(--pousta-ink); overflow: hidden; display: none; flex-direction: column; box-shadow: 0 24px 60px #171c1542; opacity: 0; transform: translateX(-100%); transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .24s ease; }
+.pousta-drawer { position: fixed; inset-block: 0; inset-inline: auto 0; margin: 0; width: min(90vw, 420px); max-width: 100%; max-height: 100dvh; height: 100dvh; border: 0; padding: 0; background: #fffdf8; background-color: #fffdf8; color: var(--pousta-ink); overflow: hidden; display: none; flex-direction: column; box-shadow: 0 24px 60px #171c1542; transform: translateX(-100%); transition: transform .32s cubic-bezier(.22, 1, .36, 1); }
 .pousta-drawer--start { right: 0; left: auto; inset-inline: 0 auto; transform: translateX(100%); }
 .pousta-drawer--end { left: 0; right: auto; inset-inline: auto 0; transform: translateX(-100%); }
 .pousta-drawer--sheet { left: 0; right: 0; bottom: 0; top: auto; inset: auto 0 0; width: 100vw; max-width: 100vw; height: auto; max-height: 92dvh; border-radius: 26px 26px 0 0; transform: translateY(100%); }
-.pousta-drawer[open] { display: flex; }
-.pousta-drawer.is-open { opacity: 1; transform: translate3d(0, 0, 0); }
-.pousta-drawer.is-closing { opacity: 0; pointer-events: none; }
+.pousta-drawer[open] { display: flex; opacity: 1; }
+.pousta-drawer.is-open { transform: translate3d(0, 0, 0); }
+.pousta-drawer.is-closing { pointer-events: none; }
 .pousta-drawer--start.is-closing { transform: translateX(100%); }
 .pousta-drawer--end.is-closing { transform: translateX(-100%); }
 .pousta-drawer--sheet.is-closing { transform: translateY(100%); }
@@ -146,7 +146,7 @@ html { scrollbar-gutter: auto; }
 .pousta-card { min-width: 0; height: 100%; display: flex; flex-direction: column; gap: 10px; background: #fff; color: var(--pousta-ink); border-radius: 20px; padding: 10px; border: 1px solid #e4e9df; text-align: start; transition: border-color .2s ease, box-shadow .22s ease, transform .22s ease; }
 .pousta-card:hover { border-color: #c5d6be; box-shadow: 0 10px 24px #2a35200f; transform: translateY(-2px); }
 .card-media { position: relative; overflow: hidden; border-radius: 15px; background: #f2f4ee; flex: none; }
-.card-image { display: grid; place-items: center; aspect-ratio: 4 / 5; text-decoration: none; }
+.card-image { display: grid; place-items: center; aspect-ratio: 1 / 1; text-decoration: none; }
 .card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
 .pousta-card:hover .card-image img { transform: scale(1.03); }
 .card-no-image { text-align: center; font-size: .8rem; padding: 1rem; color: #54604c; }

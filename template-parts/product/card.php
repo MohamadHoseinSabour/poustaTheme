@@ -70,7 +70,12 @@ if ( $pousta_featured ) {
 		<div class="card-bottom">
 			<div class="card-price"><?php echo wp_kses_post( $pousta_product->get_price_html() ); ?></div>
 			<?php if ( $pousta_simple_buy ) : ?>
-				<a class="card-add" href="<?php echo esc_url( $pousta_product->add_to_cart_url() ); ?>" aria-label="<?php echo esc_attr( sprintf( 'افزودن %s به سبد خرید', $pousta_product->get_name() ) ); ?>"><?php pousta_icon( 'plus' ); ?><span class="card-add-label"><?php esc_html_e( 'افزودن به سبد', 'pousta' ); ?></span></a>
+				<?php
+				$pousta_add_url = ( defined( 'REST_REQUEST' ) && REST_REQUEST )
+					? add_query_arg( 'add-to-cart', $pousta_product_id, pousta_wc_page_url( 'shop' ) ? pousta_wc_page_url( 'shop' ) : home_url( '/' ) )
+					: $pousta_product->add_to_cart_url();
+				?>
+				<a class="card-add" href="<?php echo esc_url( $pousta_add_url ); ?>" aria-label="<?php echo esc_attr( sprintf( 'افزودن %s به سبد خرید', $pousta_product->get_name() ) ); ?>"><?php pousta_icon( 'plus' ); ?><span class="card-add-label"><?php esc_html_e( 'افزودن به سبد', 'pousta' ); ?></span></a>
 			<?php elseif ( $pousta_variable ) : ?>
 				<a class="card-options card-options--select" href="<?php echo esc_url( $pousta_product_url ); ?>"><?php esc_html_e( 'انتخاب گزینه', 'pousta' ); ?></a>
 			<?php else : ?>
