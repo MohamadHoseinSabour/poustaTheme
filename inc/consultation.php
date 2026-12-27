@@ -49,7 +49,7 @@ add_filter( 'map_meta_cap', 'pousta_consultation_map_cap', 10, 4 );
 
 /** Avoid serving a shared cached form token. */
 function pousta_consultation_no_cache() {
-	if ( is_page( 'pousta-about' ) ) {
+	if ( is_page( array( 'about', 'pousta-about' ) ) ) {
 		nocache_headers();
 	}
 }
@@ -191,6 +191,7 @@ function pousta_consultation_submit() {
 							'consent_version' => '1',
 						);
 						if ( add_post_meta( $id, '_pousta_consultation', $data, true ) ) {
+							do_action( 'pousta_consultation_created', $id, $data );
 							$receipt = strtolower( wp_generate_password( 40, false, false ) );
 							if ( set_transient( 'pousta_consult_receipt_' . hash_hmac( 'sha256', $receipt, wp_salt( 'nonce' ) ), 1, 300 ) ) {
 								$result = $receipt;

@@ -7,12 +7,12 @@
 
 /* A saved product is a compact shopping row in the drawer. */
 #pousta-wishlist .pousta-wishlist-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-block-start: 16px; }
-#pousta-wishlist .pousta-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: 'media copy' 'media bottom' 'credit credit'; gap: 10px 14px; align-items: start; }
+#pousta-wishlist .pousta-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: 'media body' 'credit credit'; gap: 10px 12px; align-items: stretch; }
 #pousta-wishlist .card-media { grid-area: media; }
-#pousta-wishlist .card-image { aspect-ratio: 1; }
-#pousta-wishlist .card-wish { width: 40px; height: 40px; top: 4px; inset-inline-start: 4px; }
-#pousta-wishlist .card-copy { grid-area: copy; }
-#pousta-wishlist .card-copy h3, #pousta-wishlist .card-copy h2 { margin: 0; }
-#pousta-wishlist .card-bottom { grid-area: bottom; margin: 0; }
+#pousta-wishlist .card-image { aspect-ratio: 1; height: 100%; }
+#pousta-wishlist .card-wish { width: 36px; height: 36px; top: 4px; inset-inline-start: 4px; padding: 6px; }
+#pousta-wishlist .card-body { grid-area: body; padding: 0; }
+#pousta-wishlist .card-title a { min-height: 0; }
+#pousta-wishlist .card-bottom { padding-block-start: 6px; }
 #pousta-wishlist .pousta-credit { grid-area: credit; }
 #pousta-wishlist [data-wishlist-status] { line-height: 1.8; }

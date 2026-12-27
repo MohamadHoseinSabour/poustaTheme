@@ -49,13 +49,13 @@ function pousta_auth_form( $destination = 'account' ) {
 	return (string) ob_get_clean();
 }
 
-/** Replace only unverified customer account page output.
+/** Replace only unverified non-admin customer account page output.
  *
  * @param string $content Page content.
  * @return string Filtered content.
  */
 function pousta_account_auth_content( $content ) {
-	if ( is_admin() || ! in_the_loop() || ! is_main_query() || ! function_exists( 'is_account_page' ) || ! is_account_page() || pousta_checkout_has_otp_proof() || is_wc_endpoint_url( 'customer-logout' ) ) {
+	if ( is_admin() || ! in_the_loop() || ! is_main_query() || ! function_exists( 'is_account_page' ) || ! is_account_page() || pousta_checkout_has_otp_proof() || current_user_can( 'manage_options' ) || is_wc_endpoint_url( 'customer-logout' ) ) {
 		return $content;
 	}
 	return pousta_auth_form();

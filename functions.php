@@ -21,6 +21,9 @@ require_once get_template_directory() . '/inc/product.php';
 require_once get_template_directory() . '/inc/home.php';
 require_once get_template_directory() . '/inc/checkout.php';
 require_once get_template_directory() . '/inc/phone.php';
+require_once get_template_directory() . '/inc/sms-melipayamak.php';
+require_once get_template_directory() . '/inc/sms-events.php';
+require_once get_template_directory() . '/inc/admin/sms-screen.php';
 require_once get_template_directory() . '/inc/otp.php';
 require_once get_template_directory() . '/inc/consultation.php';
 require_once get_template_directory() . '/inc/admin/consultation-screen.php';
@@ -28,6 +31,7 @@ require_once get_template_directory() . '/inc/account.php';
 require_once get_template_directory() . '/inc/wishlist.php';
 require_once get_template_directory() . '/inc/editorial.php';
 require_once get_template_directory() . '/inc/admin/editorial.php';
+require_once get_template_directory() . '/inc/seo.php';
 
 /** Register core theme support. */
 function pousta_setup() {

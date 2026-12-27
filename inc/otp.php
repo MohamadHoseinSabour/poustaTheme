@@ -257,19 +257,21 @@ function pousta_otp_ip() {
 	return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
 }
 
-/** Fake delivery exists only inside an explicitly opted-in local WP-CLI test.
+/** Deliver OTP via local WP-CLI test guard or live MeliPayamak pattern API.
  *
- * No public endpoint returns this code. Production delivery remains disabled
- * until account and provider response semantics have been verified.
+ * Production delivery fails closed whenever MeliPayamak is disabled or unconfigured.
  *
  * @param string $phone Canonical mobile.
- * @param string $code Synthetic one-time code.
+ * @param string $code One-time verification code.
  * @return bool Whether delivery was accepted.
  */
 function pousta_otp_deliver( $phone, $code ) {
 	if ( defined( 'WP_CLI' ) && WP_CLI && defined( 'POUSTA_LOCAL_OTP_TEST' ) && true === POUSTA_LOCAL_OTP_TEST
 		&& 'local' === wp_get_environment_type() && 'localhost' === wp_parse_url( home_url(), PHP_URL_HOST ) ) {
 		return (bool) apply_filters( 'pousta_local_otp_test_delivery', false, $phone, $code );
+	}
+	if ( function_exists( 'pousta_sms_send_otp' ) ) {
+		return pousta_sms_send_otp( $phone, $code );
 	}
 	return false;
 }
