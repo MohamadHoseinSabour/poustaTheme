@@ -163,7 +163,7 @@ $pousta_account = pousta_wc_page_url( 'myaccount' );
 		</section>
 	<?php endif; ?>
 	<div class="footer-bottom">
-		<p class="footer-designer"><?php esc_html_e( 'طراحی و اجرا محمدحسین صبور', 'pousta' ); ?></p>
+		<p class="footer-designer"><a href="https://mohamadhoseinsabour.github.io/myResume/" rel="nofollow noopener noreferrer" target="_blank"><?php esc_html_e( 'طراحی و اجرا محمدحسین صبور', 'pousta' ); ?></a></p>
 		<p class="footer-copyright">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?></p>
 	</div>
 </div></footer>
